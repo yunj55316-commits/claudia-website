@@ -1,0 +1,13 @@
+# Local-only files: do not upload to Vercel
+.env
+.env.*
+data/
+__pycache__/
+*.py
+*.pyc
+workspace/
+workspace_sites/
+ui.log
+_*.py
+_*.log
+lib/

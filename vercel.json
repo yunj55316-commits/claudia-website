@@ -1,0 +1,84 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": [
+    "hnd1"
+  ],
+  "functions": {
+    "api/chat.js": {
+      "maxDuration": 300
+    },
+    "api/solana.js": {
+      "maxDuration": 60
+    },
+    "api/auth.js": {
+      "maxDuration": 30
+    },
+    "api/account.js": {
+      "maxDuration": 30
+    },
+    "api/content.js": {
+      "maxDuration": 30
+    },
+    "api/workspace.js": {
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/login",
+      "destination": "/login.html"
+    },
+    {
+      "source": "/signup",
+      "destination": "/login.html"
+    },
+    {
+      "source": "/upgrade",
+      "destination": "/upgrade.html"
+    },
+    {
+      "source": "/pricing",
+      "destination": "/upgrade.html"
+    },
+    {
+      "source": "/api/auth/:action",
+      "destination": "/api/auth?action=:action"
+    },
+    {
+      "source": "/api/skills",
+      "destination": "/api/content?type=skills"
+    },
+    {
+      "source": "/api/skills/:id",
+      "destination": "/api/content?type=skill&id=:id"
+    },
+    {
+      "source": "/api/plugins",
+      "destination": "/api/content?type=plugins"
+    },
+    {
+      "source": "/api/plans",
+      "destination": "/api/account?action=plans"
+    },
+    {
+      "source": "/api/models",
+      "destination": "/api/account?action=models"
+    },
+    {
+      "source": "/api/billing/:action",
+      "destination": "/api/account?action=billing-:action"
+    },
+    {
+      "source": "/api/solana/order",
+      "destination": "/api/solana?action=order"
+    },
+    {
+      "source": "/api/solana/orders",
+      "destination": "/api/solana?action=orders"
+    },
+    {
+      "source": "/api/solana/confirm",
+      "destination": "/api/solana?action=confirm"
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Claudia · 3D SDK showcase</title>
+<style>
+  :root{ --ink:#f4f1ea; --dim:rgba(244,241,234,.66); --accent:#ff8a50; }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; height:100%; background:#05070f; color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; overflow:hidden; }
+  #scene{ position:fixed; inset:0; z-index:0; }
+  .vignette{ position:fixed; inset:0; z-index:1; pointer-events:none;
+    background:radial-gradient(ellipse at 50% 40%, transparent 32%, rgba(3,5,12,.55) 72%, rgba(3,5,12,.92) 100%); }
+  header{ position:fixed; z-index:3; top:0; left:0; right:0; display:flex; align-items:center; justify-content:space-between;
+    padding:calc(16px + env(safe-area-inset-top)) clamp(16px,4vw,48px) 16px; }
+  .brand{ display:flex; align-items:center; gap:10px; font-weight:600; letter-spacing:.16em; font-size:13px; text-transform:uppercase; }
+  .brand i{ width:10px; height:10px; border-radius:50%; background:var(--accent); box-shadow:0 0 18px 4px rgba(255,138,80,.65); }
+  .tag{ font-size:12.5px; color:var(--dim); }
+  main{ position:fixed; z-index:2; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+    text-align:center; padding:clamp(88px,14vh,150px) 20px 0; pointer-events:none; }
+  .eyebrow{ font-size:12px; letter-spacing:.24em; text-transform:uppercase; color:var(--accent); margin-bottom:14px; }
+  h1{ font-family:Georgia,"Times New Roman",serif; font-weight:400; font-size:clamp(40px,8vw,96px); line-height:1; margin:0 0 14px; text-shadow:0 4px 40px rgba(0,0,0,.45); }
+  p.sub{ max-width:520px; margin:0; color:var(--dim); font-size:clamp(14px,1.6vw,17px); line-height:1.55; }
+  .hint{ position:fixed; z-index:3; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translateX(-50%);
+    font-size:12.5px; color:var(--dim); background:rgba(10,14,28,.55); border:1px solid rgba(255,255,255,.1);
+    padding:8px 14px; border-radius:999px; white-space:nowrap; max-width:92vw; overflow:hidden; text-overflow:ellipsis; }
+  #pick-tip{ position:fixed; z-index:3; left:50%; top:50%; transform:translate(-50%,-50%) scale(.96);
+    background:rgba(10,14,28,.85); border:1px solid rgba(255,255,255,.14); color:var(--ink); font-size:14px;
+    padding:10px 16px; border-radius:12px; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; }
+  #pick-tip.show{ opacity:1; transform:translate(-50%,-50%) scale(1); }
+  #loader{ position:fixed; z-index:4; inset:0; display:flex; align-items:center; justify-content:center; background:#05070f;
+    color:var(--dim); font-size:14px; letter-spacing:.08em; transition:opacity .5s; }
+  #loader.done{ opacity:0; pointer-events:none; }
+  #fallback{ display:none; position:fixed; z-index:5; left:50%; top:50%; transform:translate(-50%,-50%); text-align:center;
+    max-width:80vw; color:var(--dim); font-size:14px; line-height:1.5; }
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<div class="vignette"></div>
+<header>
+  <div class="brand"><i></i> Claudia</div>
+  <div class="tag">3D SDK v1.1 · showcase</div>
+</header>
+<main>
+  <div class="eyebrow">Claudia 3D SDK</div>
+  <h1>Worlds in one file.</h1>
+  <p class="sub">A glossy stage, a spiral galaxy, an orbiting system and clickable 3D objects. Built with the Claudia 3D SDK helpers: floor, grid, text, tube, orbit and pick.</p>
+</main>
+<div class="hint" id="hint">Drag to orbit · scroll to zoom · click an object</div>
+<div id="pick-tip"></div>
+<div id="loader">Loading 3D showcase…</div>
+<div id="fallback"></div>
+
+<script type="module">
+  const loader = document.getElementById("loader");
+  const fallback = document.getElementById("fallback");
+  const tip = document.getElementById("pick-tip");
+  let tipTimer = 0;
+
+  function fail(msg){
+    loader.classList.add("done");
+    fallback.style.display = "block";
+    fallback.textContent = msg;
+  }
+  function toastPick(text){
+    tip.textContent = text;
+    tip.classList.add("show");
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => tip.classList.remove("show"), 1500);
+  }
+
+  try {
+    const { createScene } = await import("/sdk/claudia-3d.js");
+    const scene = await createScene({
+      container: "#scene",
+      background: ["#0a0f24", "#03040b"],
+      fog: { color: "#05070f", near: 12, far: 34 },
+      camera: { fov: 44, position: [0, 2.4, 10.5], target: [0, 0.4, 0] },
+      orbit: { autoRotate: true, speed: 0.12, minDistance: 6, maxDistance: 22 },
+    });
+
+    // Reflective floor + grid
+    scene.floor({ y: -1.9, size: 40, color: "#0c1230", metalness: 0.85, roughness: 0.18, gridColor: "#3b4a86", gridOpacity: 0.3 });
+
+    // Central torus knot
+    const knot = scene.knot({
+      radius: 1.15, tube: 0.34, color: "#ff8a50", emissive: "#ff5a1f",
+      emissiveIntensity: 0.75, metalness: 0.7, roughness: 0.16, position: [0, 0.45, 0],
+    });
+    knot.userData.name = "Torus knot · click me";
+    scene.float(knot, { amp: 0.1, speed: 0.9 });
+    scene.spin(knot, { y: 0.25, x: 0.08 });
+    scene.glow({ color: "#ff7a45", size: 7, opacity: 0.5, position: [0, 0.4, -1] });
+    scene.ring({ inner: 2.1, outer: 2.18, color: "#ffb38a", position: [0, -1.88, 0], rotation: [-Math.PI / 2, 0, 0] });
+
+    // Orbit system: small planets around the knot
+    const planetColors = ["#ffb38a", "#a9c1ff", "#8ff0d0", "#ffd166"];
+    for (let i = 0; i < 4; i++) {
+      const planet = scene.sphere({
+        radius: 0.2 + i * 0.05, color: planetColors[i], emissive: planetColors[i],
+        emissiveIntensity: 0.8, metalness: 0.3, roughness: 0.35, position: [3.2, 0.45, 0],
+      });
+      planet.userData.name = "Planet " + (i + 1) + " · click me";
+      scene.orbit(planet, { radius: 3.2 + i * 0.55, speed: 0.42 - i * 0.06, height: 0, tilt: 0.12 + i * 0.06, phase: (i / 4) * Math.PI * 2, spinY: 0.8 });
+    }
+
+    // Traveling light tube (a curve in space)
+    const tube = scene.tube({
+      points: [[-5.2, 1.4, -2.8], [-2.6, 0.2, -1.4], [0, 1.9, -3.4], [2.8, 0.5, -1.6], [5.2, 1.7, -2.6]],
+      tube: 0.045, color: "#7aa2ff", emissive: "#4f74ff", emissiveIntensity: 1.1, opacity: 0.9,
+    });
+    tube.userData.name = "Light trail · click me";
+
+    // Spiral galaxy particles
+    scene.particles({ count: 2600, shape: "spiral", radius: 16, arms: 3, twist: 0.55, color: "#9db4ff", size: 0.06, opacity: 0.75, thickness: 0.6, position: [0, 3.4, 0] });
+    scene.particles({ count: 700, shape: "sphere", radius: 18, color: "#ffb38a", size: 0.035, opacity: 0.55 });
+
+    // 3D label above the stage
+    scene.text({ text: "CLAUDIA", size: 0.62, color: "#fff4ea", glow: "#ff8a50", position: [0, 3.05, 0], opacity: 0.95 });
+    scene.text({ text: "the next-gen Claude", size: 0.26, color: "#ffcfae", position: [0, 2.5, 0], opacity: 0.85, pixelSize: 64, weight: "500", font: "system-ui, sans-serif" });
+
+    // Extra warm rim light for the stage
+    scene.light({ type: "point", color: "#ff9a5c", intensity: 90, position: [-4, 2.2, 3] });
+
+    // Click picking
+    scene.pick((hits) => {
+      if (!hits.length) return;
+      const hit = hits[0].object;
+      const label = hit.userData && hit.userData.name ? hit.userData.name : "";
+      if (!label) return;
+      toastPick(label);
+      scene.pulse(hit, { amount: 0.12, speed: 7 });
+    });
+
+    requestAnimationFrame(() => loader.classList.add("done"));
+  } catch (err) {
+    fail("3D preview unavailable: " + (err && err.message ? err.message : "WebGL is not supported here."));
+  }
+</script>
+</body>
+</html>

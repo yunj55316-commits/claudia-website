@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Claudia">
+<meta name="theme-color" content="#faf9f5">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke='%23D97757' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M12 3v18M4.2 7.5l15.6 9M19.8 7.5L4.2 16.5'/%3E%3C/g%3E%3C/svg%3E">
+<title>Log in · Claudia</title>
+<style>
+@font-face{font-family:"Anthropic Sans";src:url(/fonts/AnthropicSans_Roman_Web-s.p.050e7498.woff2) format("woff2");font-style:normal;font-display:swap}
+@font-face{font-family:"Anthropic Sans";src:url(/fonts/AnthropicSans_Italic_Web-s.p.6550bf15.woff2) format("woff2");font-style:italic;font-display:swap}
+@font-face{font-family:"Anthropic Serif";src:url(/fonts/AnthropicSerif_Roman_Web-s.p.c28786b4.woff2) format("woff2");font-style:normal;font-display:swap}
+@font-face{font-family:"Anthropic Serif";src:url(/fonts/AnthropicSerif_Italic_Web-s.p.43888cc6.woff2) format("woff2");font-style:italic;font-display:swap}
+:root{
+  --ink:#1f1e1d;
+  --ink2:#6b6a66;
+  --ink3:#9a9892;
+  --line:rgba(31,30,29,.13);
+  --line2:rgba(31,30,29,.22);
+  --bg:#faf9f5;
+  --cream:#f0eee6;
+  --card:#fffdf9;
+  --clay:#d97757;
+  --clay-dark:#c4633f;
+  --danger:#b3261e;
+  --danger-bg:#fdecea;
+  --danger-line:#f5c6c2;
+  --sans:"Anthropic Sans","anthropic-sans","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  --serif:"Anthropic Serif","anthropic-serif",Georgia,"Times New Roman",Times,serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{min-height:100%;margin:0}
+body{font-family:var(--sans);color:var(--ink);background:var(--bg);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+
+.page{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:
+  radial-gradient(900px 520px at 50% -140px, #f1e9dd 0%, rgba(241,233,221,0) 70%), var(--bg)}
+.top{display:flex;align-items:center;justify-content:space-between;padding:20px 28px;padding-top:calc(20px + env(safe-area-inset-top))}
+.brand{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
+.brand svg{width:22px;height:22px;color:var(--clay)}
+.wordmark{font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:.1px;line-height:1}
+.top-link{font-size:14px;color:var(--ink2);text-decoration:none;padding:7px 12px;border-radius:9px}
+.top-link:hover{background:rgba(31,30,29,.06);color:var(--ink)}
+
+.auth-wrap{position:relative;flex:1;display:flex;align-items:center;justify-content:center;padding:18px 16px 48px;overflow:hidden}
+.bg-mark{position:absolute;left:50%;top:48%;width:min(720px,120vw);height:min(720px,120vw);transform:translate(-50%,-50%);color:var(--clay);opacity:.055;pointer-events:none;user-select:none}
+.bg-mark svg{width:100%;height:100%;display:block}
+
+.auth-card{position:relative;width:100%;max-width:404px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:34px 32px 26px;box-shadow:0 1px 2px rgba(31,30,29,.04),0 18px 48px -18px rgba(31,30,29,.16)}
+.card-logo{width:40px;height:40px;border-radius:12px;background:var(--cream);display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+.card-logo svg{width:24px;height:24px;color:var(--clay)}
+h1{font-family:var(--serif);font-weight:500;font-size:30px;letter-spacing:-.2px;line-height:1.15;margin:0 0 8px}
+.sub{margin:0 0 22px;color:var(--ink2);font-size:14.5px;line-height:1.5}
+.alert{margin:0 0 16px;padding:10px 12px;border-radius:10px;font-size:13.5px;line-height:1.45;background:var(--danger-bg);border:1px solid var(--danger-line);color:var(--danger)}
+.alert.info{background:#f2f5ef;border-color:#ccd8c8;color:#2e4a2b}
+.field{display:block;margin-bottom:14px}
+.field span{display:block;font-size:13px;font-weight:500;color:var(--ink2);margin-bottom:6px}
+.field input{width:100%;height:46px;border-radius:11px;border:1px solid var(--line2);background:#fff;padding:0 14px;font:inherit;font-size:15px;color:var(--ink);outline:none;transition:border-color .12s ease, box-shadow .12s ease}
+.field input::placeholder{color:var(--ink3)}
+.field input:focus{border-color:var(--clay);box-shadow:0 0 0 3px rgba(217,119,87,.16)}
+.btn-primary{width:100%;height:46px;margin-top:6px;border-radius:11px;background:var(--clay);color:#fff;font-size:15px;font-weight:500;letter-spacing:.1px;transition:background .12s ease, transform .05s ease}
+.btn-primary:hover{background:var(--clay-dark)}
+.btn-primary:active{transform:translateY(1px)}
+.btn-primary:disabled{opacity:.65;cursor:default}
+.switch{margin:20px 0 0;text-align:center;font-size:14px;color:var(--ink2)}
+.switch a{color:var(--clay-dark);font-weight:500;text-decoration:none;margin-left:4px}
+.switch a:hover{text-decoration:underline}
+.plan-note{margin:18px 0 0;padding:11px 13px;border-radius:11px;background:var(--cream);font-size:13px;line-height:1.5;color:var(--ink2)}
+.plan-note b{color:var(--ink);font-weight:550}
+.plan-note a{color:var(--clay-dark);text-decoration:none;font-weight:500}
+.plan-note a:hover{text-decoration:underline}
+.fineprint{margin-top:22px;text-align:center;font-family:var(--serif);font-style:italic;font-size:13px;color:var(--ink3)}
+
+@media (max-width:480px){
+  .top{padding:16px 18px;padding-top:calc(16px + env(safe-area-inset-top))}
+  .auth-wrap{align-items:flex-start;padding:10px 14px 36px}
+  .auth-card{border-radius:20px;padding:26px 20px 22px;margin-top:6px}
+  h1{font-size:26px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <a class="brand" href="/" aria-label="Claudia home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5L4.2 16.5"/></svg>
+      <span class="wordmark">Claudia</span>
+    </a>
+    <a class="top-link" href="/upgrade">Pricing</a>
+  </header>
+
+  <main class="auth-wrap">
+    <div class="bg-mark" aria-hidden="true">
+      <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M20 5v30"/><path d="M20 5v30" transform="rotate(30 20 20)"/><path d="M20 5v30" transform="rotate(60 20 20)"/><path d="M20 5v30" transform="rotate(90 20 20)"/><path d="M20 5v30" transform="rotate(120 20 20)"/><path d="M20 5v30" transform="rotate(150 20 20)"/></svg>
+    </div>
+
+    <section class="auth-card" aria-labelledby="auth-title">
+      <div class="card-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5L4.2 16.5"/></svg>
+      </div>
+      <h1 id="auth-title">Welcome back</h1>
+      <p class="sub" id="auth-sub">Log in to continue to Claudia.</p>
+      <div class="alert" id="auth-alert" role="alert" hidden></div>
+
+      <form id="auth-form" novalidate>
+        <label class="field" id="field-name" hidden>
+          <span>Name</span>
+          <input id="in-name" type="text" name="name" autocomplete="name" placeholder="Your name" maxlength="60">
+        </label>
+        <label class="field">
+          <span>Email</span>
+          <input id="in-email" type="email" name="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input id="in-password" type="password" name="password" autocomplete="current-password" placeholder="At least 8 characters" required minlength="8">
+        </label>
+        <button class="btn-primary" id="auth-submit" type="submit">Log in</button>
+      </form>
+
+      <p class="switch" id="auth-switch"></p>
+
+      <div class="plan-note" id="plan-note" hidden>
+        <b>Free plan</b> for new accounts: Qwen 4 35B A3B with all 15 skills and the 3D SDK. <a href="/upgrade">See Pro and Max</a> to unlock GLM 5.3 Flash.
+      </div>
+      <div class="fineprint">The next-gen Claude. Claude&rsquo;s girlfriend.</div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const params = new URLSearchParams(location.search);
+
+  function safeNext(v){
+    v = String(v || "");
+    if(!v.startsWith("/") || v.startsWith("//") || v.startsWith("/\\")) return "/";
+    if(v.startsWith("/login") || v.startsWith("/signup")) return "/";
+    return v;
+  }
+  const next = safeNext(params.get("next"));
+  let mode = (location.pathname === "/signup" || params.get("mode") === "signup") ? "signup" : "login";
+  let busy = false;
+
+  function withNext(path){
+    return next !== "/" ? path + "?next=" + encodeURIComponent(next) : path;
+  }
+  function alertBox(msg){
+    const el = $("#auth-alert");
+    if(!msg){ el.hidden = true; el.textContent = ""; return; }
+    el.textContent = msg; el.hidden = false;
+  }
+  function applyMode(){
+    const signup = mode === "signup";
+    document.title = (signup ? "Sign up" : "Log in") + " · Claudia";
+    $("#auth-title").textContent = signup ? "Create your account" : "Welcome back";
+    $("#auth-sub").textContent = signup ? "Start with Claudia on the Free plan. No card needed." : "Log in to continue to Claudia.";
+    $("#field-name").hidden = !signup;
+    $("#auth-submit").textContent = signup ? "Create account" : "Log in";
+    $("#in-password").autocomplete = signup ? "new-password" : "current-password";
+    $("#plan-note").hidden = !signup;
+    $("#auth-switch").innerHTML = signup
+      ? 'Already have an account? <a href="' + withNext("/login") + '">Log in</a>'
+      : 'New to Claudia? <a href="' + withNext("/signup") + '">Create an account</a>';
+    history.replaceState(null, "", withNext(signup ? "/signup" : "/login"));
+    alertBox("");
+  }
+  $("#auth-switch").addEventListener("click", (e) => {
+    const a = e.target.closest("a");
+    if(!a) return;
+    e.preventDefault();
+    mode = a.getAttribute("href").startsWith("/signup") ? "signup" : "login";
+    applyMode();
+    $("#in-email").focus();
+  });
+
+  function setBusy(on, label){
+    busy = on;
+    const b = $("#auth-submit");
+    b.disabled = on;
+    if(on){ b.dataset.label = b.textContent; b.textContent = label || "Please wait…"; }
+    else { b.textContent = b.dataset.label || (mode === "signup" ? "Create account" : "Log in"); }
+  }
+
+  $("#auth-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if(busy) return;
+    alertBox("");
+    const email = $("#in-email").value.trim();
+    const password = $("#in-password").value;
+    const name = $("#in-name").value.trim();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ alertBox("Enter a valid email address."); $("#in-email").focus(); return; }
+    if(!password){ alertBox("Enter your password."); $("#in-password").focus(); return; }
+    if(mode === "signup" && password.length < 8){ alertBox("Password must be at least 8 characters."); $("#in-password").focus(); return; }
+    setBusy(true, mode === "signup" ? "Creating account…" : "Logging in…");
+    try {
+      const res = await fetch(mode === "signup" ? "/api/auth/register" : "/api/auth/login", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(mode === "signup" ? {name, email, password} : {email, password})
+      });
+      let data = {};
+      try { data = await res.json(); } catch(e2){}
+      if(!res.ok){ alertBox(data.error || ("Could not log in (HTTP " + res.status + ").")); setBusy(false); return; }
+      location.replace(next);
+    } catch(err){
+      alertBox("Could not reach the Claudia server. Check that it is running.");
+      setBusy(false);
+    }
+  });
+
+  // Already logged in? Go straight on.
+  fetch("/api/auth/me", {cache: "no-store"}).then(r => r.json()).then(d => {
+    if(d && d.user){ location.replace(next); return; }
+    applyMode();
+    $("#in-email").focus();
+  }).catch(() => { applyMode(); });
+})();
+</script>
+</body>
+</html>
