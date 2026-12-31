@@ -113,7 +113,7 @@
       + '<div class="home-grid">' + IDEAS.map(function (i, n) {
         return '<button data-idea="' + n + '"><b>' + i[0] + " " + i[1] + "</b><span>Start this build →</span></button>";
       }).join("") + "</div>"
-      + '<div class="home-tools"><button data-pro="upload">⬆ Upload files</button><button data-pro="new">＋ New file</button><button data-pro="tools">🧰 Plugins</button></div>'
+      + '<div class="home-tools"><button data-pro="upload">⬆ Upload files</button><button data-pro="new">＋ New file</button></div>'
       + (recent.length ? '<div class="home-label">Recent builds</div>' + recent.map(function (r) {
         return '<button class="home-recent" data-chat="' + esc(r.id) + '"><span>' + esc(r.title) + "</span><small>" + r.count + (r.count === 1 ? " file" : " files") + "</small></button>";
       }).join("") : "")

@@ -1,18 +1,15 @@
-/* Pro workspace: slide back, mobile gestures, editing, file tools, plugins and error fixing. */
+/* Pro workspace: slide back, mobile gestures, editing, file tools, error fixing. */
 (function (root) {
   "use strict";
   var $ = function (s) { return document.querySelector(s); };
   var app = root.ClaudiaApp;
   var panel = $("#artifact-panel");
   var phone = root.matchMedia("(max-width: 900px)");
-  var PLUG_KEY = "claudia_plugins_v2", SLID_KEY = "claudia_ws_slid_v1";
-  var catalog = null, errors = [], editing = null, drafts = {};
+  var SLID_KEY = "claudia_ws_slid_v1";
+  var errors = [], editing = null, drafts = {};
 
   function read(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } }
   function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-  /* every plugin starts on; switching one off in Plugins is remembered */
-  var picked = read(PLUG_KEY, null);
-
   function el(tag, attrs, html) {
     var n = document.createElement(tag);
     Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); });
@@ -130,17 +127,12 @@
     '<button data-pro="edit" class="when-view">✏️ Edit</button>' +
     '<button data-pro="save" class="when-edit primary">✓ Save</button>' +
     '<button data-pro="cancel" class="when-edit">Cancel</button>' +
-    '<button data-pro="polish" class="when-view">✨ Polish</button>' +
     '<button data-pro="new">＋ New</button><button data-pro="upload">⬆ Upload</button>' +
-    '<button data-pro="undo">↶ Undo</button><button data-pro="delete">🗑 Delete</button>' +
-    '<button data-pro="tools">🧰 Plugins</button>');
+    '<button data-pro="undo">↶ Undo</button><button data-pro="delete">🗑 Delete</button>');
   $(".ap-head").after(bar);
   var errorBar = el("div", { class: "pro-errors", role: "alert" }, '<span></span><button data-pro="fix">Fix it</button><button data-pro="dismiss" aria-label="Dismiss">✕</button>');
   errorBar.hidden = true;
   $("#ap-body").after(errorBar);
-  var chip = el("button", { class: "chip-plain", type: "button", "data-pro": "tools" }, "🧰 Tools <b></b>");
-  $("#project-chip").after(chip);
-
   /* ---------- slide back ---------- */
   function setSlid(on) {
     document.body.classList.toggle("ws-slid", on);
@@ -199,50 +191,9 @@
     if (phone.matches && e.target.closest("#ap-home [data-idea]")) setTimeout(slideBack, 0);
   }, true);
 
-  /* ---------- plugins and build formats ---------- */
-  function loadCatalog() {
-    if (catalog) return Promise.resolve(catalog);
-    return fetch("/plugins/web-plugins.json").then(function (r) { return r.json(); }).then(function (d) { catalog = d.plugins; return catalog; });
-  }
-  function openTools() {
-    var body = app.modal("Tools & plugins", '<div class="sb-empty">Loading…</div>');
-    loadCatalog().then(function (list) {
-      var groups = {};
-      list.forEach(function (p) { (groups[p.tags] = groups[p.tags] || []).push(p); });
-      body.innerHTML = '<div class="pro-label">Build formats</div><div class="pro-formats">' +
-        root.ClaudiaStudio.formats.map(function (f, i) { return '<button data-format="' + i + '">' + f[0] + " " + esc(f[1]) + "</button>"; }).join("") +
-        '</div><div class="pro-note">Plugins that are on are sent to Qwen or GLM with the correct links.</div>' +
-        Object.keys(groups).map(function (g) {
-          return '<div class="pro-label">' + esc(g) + "</div>" + groups[g].map(function (p) {
-            return '<label class="pro-plug"><span class="ic">' + p.icon + "</span><span><b>" + esc(p.name) + "</b><small>" + esc(p.about) +
-              '</small></span><input type="checkbox" value="' + p.id + '"' + (!picked || picked.indexOf(p.id) >= 0 ? " checked" : "") + "></label>";
-          }).join("");
-        }).join("");
-      body.querySelectorAll("input").forEach(function (box) {
-        box.addEventListener("change", function () {
-          picked = Array.from(body.querySelectorAll("input:checked")).map(function (b) { return b.value; });
-          write(PLUG_KEY, picked); sync();
-        });
-      });
-      body.querySelectorAll("[data-format]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          $("#overlay").hidden = true;
-          if (phone.matches && !panel.hidden) slideBack();
-          setTimeout(function () { app.fill(root.ClaudiaStudio.formats[b.dataset.format][2]); }, 60);
-        });
-      });
-    }).catch(function () { body.innerHTML = '<div class="sb-empty">Could not load plugins.</div>'; });
-  }
-
-  function polish() {
-    if (!withCode().length) return app.toast("Add or build some files first");
-    if (phone.matches) slideBack();
-    setTimeout(function () { app.ask("Polish my whole project: read every file, then fix the design, mobile layout and anything broken."); }, 60);
-  }
   var actions = {
-    polish: polish,
     edit: startEdit, save: saveEdit, cancel: function () { stopEdit(false); }, new: newFile,
-    upload: function () { picker.click(); }, undo: undo, delete: removeFile, tools: openTools,
+    upload: function () { picker.click(); }, undo: undo, delete: removeFile,
     dismiss: function () { errors = []; errorBar.hidden = true; },
     fix: function () {
       var text = "Fix these errors from the preview and send the complete corrected files:\n- " + errors.slice(0, 5).join("\n- ");
@@ -275,11 +226,6 @@
     }
   });
 
-  function allOn() {
-    if (picked) return;
-    loadCatalog().then(function (list) { if (!picked) { picked = list.map(function (p) { return p.id; }); sync(); } }).catch(function () {});
-  }
-
   function sync() {
     var f = app.selected();
     if (editing && (!f || f.path !== editing.path || draftKey(f.path) !== editing.key || !$("#ap-body").classList.contains("show-code"))) stopEdit(true);
@@ -289,13 +235,11 @@
     button.setAttribute("aria-expanded", String(!isClosed()));
     back.innerHTML = phone.matches ? "‹ Chat" : "Close ›";
     bar.classList.toggle("no-file", !f || panel.classList.contains("is-home"));
-    chip.querySelector("b").textContent = (picked && picked.length) || "";
   }
 
-  root.ClaudiaPro = { plugins: function () { return picked || undefined; }, sync: sync, toggle: toggle };
+  root.ClaudiaPro = { sync: sync, toggle: toggle };
   phone.addEventListener("change", sync);
   if (!phone.matches && read(SLID_KEY, false)) setSlid(true);
   new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   sync();
-  allOn();
 })(window);

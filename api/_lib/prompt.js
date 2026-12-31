@@ -29,6 +29,16 @@ const BASE =
   "Websites, apps, games and 3D scenes need an index.html. The preview is a sandbox: do not rely on localStorage or cookies without try/catch.\n" +
   "You have no tool calls in this app: never output <tool> blocks or JSON tool calls, and never claim you ran or tested code.";
 
+/* Every skill is always equipped. The best match leads (below); these habits apply to all requests. */
+const EQUIPPED =
+  "\n\n# Equipped skills (always on: use whichever fit, without announcing them)\n" +
+  "- Website and app studio: finished, high-end pages and apps where every control works.\n" +
+  "- 3D scenes: cinematic Three.js hero sections and scenes when they add something.\n" +
+  "- Polish: tighten hierarchy, spacing, color, motion and empty states.\n" +
+  "- Mobile polish: no horizontal scroll, 44px tap targets, safe areas, bottom sheets for dialogs.\n" +
+  "- Debug and fix: name the root cause first, then send the complete corrected files.\n" +
+  "- Careful coding: read the workspace first and check every selector, link and script reference.";
+
 const BUILD_3D = /\b(3d|three\.?js|webgl|cut ?scene|scene|glb|gltf|orbit camera)\b/i;
 const BUILD_WEB = /\b(website|web ?site|landing page|homepage|portfolio)\b/i;
 const BUILD_APP = /\b(web ?app|app|dashboard|game|tracker|calculator|to-?do)\b/i;
@@ -86,8 +96,9 @@ function systemPrompt(body, req, message) {
   let out = BASE + "\n" + effort.note + "\nToday's date is " + new Date().toISOString().slice(0, 10) + ".";
   const id = pickSkill(String(body.skill || "").trim(), message, body.workspace);
   const sk = id && data.skills[id];
+  out += EQUIPPED;
   if (sk) {
-    out += "\n\n# Active skill: " + sk.name + "\n" + sk.prompt +
+    out += "\n\n# Lead skill: " + sk.name + "\n" + sk.prompt +
       "\n\n(The workspace rules above win over any tool or single-file instructions in this skill; one self-contained index.html is fine for small builds.)";
     if (sk.sdk) {
       let url = String(body.sdk_url || "").trim();
@@ -100,7 +111,11 @@ function systemPrompt(body, req, message) {
   }
   const building = id === "website-studio" || id === "app-studio" || id === "3d-scene" || id === "polish" || BUILD_WEB.test(message) ||
     /\b(build|make|create|design|game|app|page|site)\b/i.test(message) || (Array.isArray(body.workspace) && body.workspace.length > 0);
-  if (building) out += boostText(body, id === "3d-scene");
+  if (building) {
+    // the 3D toolbox travels with every build (the skill that leads it has already added it)
+    if (!(sk && sk.sdk)) out += catalogText();
+    out += boostText(id === "3d-scene");
+  }
   return { system: out, maxTokens: effort.maxTokens, building };
 }
 

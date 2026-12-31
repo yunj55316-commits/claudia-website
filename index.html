@@ -375,41 +375,10 @@ body.dark .sb-search input::placeholder,body.dark .composer textarea::placeholde
 
 .tagline{font-family:var(--serif);font-size:16px;font-style:italic;color:var(--ink2);margin:-12px 0 22px;text-align:center}
 @media (max-width:900px){ .tagline{font-size:14.5px;margin:-6px 0 16px} }
-/* ---------- Skills, slash menu, plugin cards, uploads (added) ---------- */
+/* ---------- uploads ---------- */
 #btn-menu{display:none}
 @media (max-width:900px){ #btn-menu{display:inline-flex} }
 .empty-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
-.skill-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:640px;margin-top:4px}
-.skill-chip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13.5px;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.04)}
-body.dark .skill-chip{background:#30302e;border-color:var(--line)}
-.skill-chip:hover{background:var(--hover)}
-.skill-chip .ic{font-size:15px;line-height:1}
-#skill-active{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
-.skill-pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 6px 0 10px;border-radius:999px;background:rgba(217,119,87,.12);border:1px solid rgba(217,119,87,.35);color:var(--ink);font-size:13px}
-.skill-pill b{font-weight:600}
-.skill-pill button{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--ink2)}
-.skill-pill button:hover{background:rgba(0,0,0,.08)}
-#slash-menu{position:absolute;z-index:45;left:24px;right:24px;bottom:calc(100% - 2px);max-width:704px;margin:0 auto;background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.15),0 2px 8px rgba(0,0,0,.06);padding:6px;font-size:14px;max-height:330px;overflow-y:auto}
-body.dark #slash-menu{background:#30302e;border-color:rgba(255,255,255,.14)}
-#slash-menu[hidden]{display:none !important}
-.slash-head{padding:6px 10px 4px;font-size:12px;color:var(--ink3)}
-.slash-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border-radius:9px}
-.slash-item .ic{width:26px;height:26px;border-radius:8px;background:var(--hover);display:inline-flex;align-items:center;justify-content:center;flex:none;font-size:15px}
-.slash-item .sm{flex:1;min-width:0}
-.slash-item .sn{font-weight:520;font-size:14px}
-.slash-item .sd{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.slash-item.sel,.slash-item:hover{background:var(--hover)}
-.skill-card,.plugin-card{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}
-body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var(--line)}
-.skill-card .sc-head,.plugin-card .pc-head{display:flex;align-items:flex-start;gap:10px}
-.skill-card .ic,.plugin-card .ic{width:34px;height:34px;border-radius:10px;background:var(--hover);display:inline-flex;align-items:center;justify-content:center;font-size:18px;flex:none}
-.skill-card .nm,.plugin-card .nm{font-weight:560;font-size:14.5px}
-.skill-card .ds,.plugin-card .ds{font-size:12.5px;color:var(--ink2);line-height:1.45;margin-top:2px}
-.sc-actions,.pc-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.sc-actions button,.sc-actions a,.pc-actions button,.pc-actions a{display:inline-flex;align-items:center;height:30px;padding:0 11px;border-radius:8px;border:1px solid var(--line);font-size:12.5px;text-decoration:none;color:var(--ink);cursor:pointer;background:transparent}
-.sc-actions .primary,.pc-actions .primary{background:var(--clay);border-color:var(--clay);color:#fff;font-weight:500}
-.pc-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
-.pc-tag{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--hover);color:var(--ink2)}
 .att-chip img{width:26px;height:26px;object-fit:cover;border-radius:6px;display:block}
 .att-chip .att-thumb{display:inline-flex;align-items:center;gap:6px;min-width:0}
 .ap-docs{white-space:pre-wrap;font-family:var(--mono);font-size:12px;line-height:1.55;padding:10px;margin:0;color:var(--ink)}
@@ -459,7 +428,6 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
   #messages{padding:18px 0 8px}
   .a-body{font-size:16px}
   #artifact-panel{height:100dvh}
-  #slash-menu{left:10px;right:10px}
   #recents{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 }
 @media (max-width:640px){
@@ -482,7 +450,6 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
   #proj-name{height:42px !important;font-size:16px !important}
   #proj-add{height:42px !important;flex:none}
   input,select,textarea{font-size:16px}
-  #slash-menu{max-height:44dvh}
   #composer textarea{font-size:16px}
   .bubble{max-width:92%;font-size:15px}
   #toast{bottom:calc(26px + env(safe-area-inset-bottom))}
@@ -500,6 +467,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
 <link rel="stylesheet" href="/css/pro.css">
 <link rel="stylesheet" href="/css/topbar.css">
 <link rel="stylesheet" href="/css/flow.css">
+<link rel="stylesheet" href="/css/scene.css">
 </head>
 <body>
 <div id="app">
@@ -526,17 +494,9 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h4l2 2h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg>
         Projects
       </button>
-      <button class="nav-row" id="btn-skills">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/></svg>
-        Skills
-      </button>
       <button class="nav-row" id="btn-library">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/></svg>
         Your library
-      </button>
-      <button class="nav-row" id="btn-plugins">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14.5 4.5l2.2 4.6 5 .7-3.6 3.6.9 5-4.5-2.4-4.5 2.4.9-5L7.3 9.8l5-.7z"/></svg>
-        Plugins
       </button>
     </nav>
     <div class="recents-head">
@@ -614,6 +574,9 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
     <div id="chat-scroll">
       <div id="empty-state">
         <div class="empty-inner">
+          <div class="hero-slot" data-hero aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M20 5v30M7 12.5l26 15M33 12.5l-26 15"/></svg>
+          </div>
           <div class="greeting">
             <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M20 5v30"/><path d="M20 5v30" transform="rotate(30 20 20)"/><path d="M20 5v30" transform="rotate(60 20 20)"/><path d="M20 5v30" transform="rotate(90 20 20)"/><path d="M20 5v30" transform="rotate(120 20 20)"/><path d="M20 5v30" transform="rotate(150 20 20)"/></svg>
             <span id="greeting-text">Happy holidays</span>
@@ -626,10 +589,9 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
 
     <div id="composer-zone">
       <div class="zone-inner">
-        <div id="skill-active" hidden></div>
         <div id="attachments"></div>
         <div class="composer" id="composer">
-          <textarea id="input" rows="1" placeholder="Type / for skills" aria-label="Message"></textarea>
+          <textarea id="input" rows="1" placeholder="What should we build?" aria-label="Message"></textarea>
           <div class="composer-row">
             <button class="icon-btn" id="attach-btn" aria-label="Add files" title="Add files">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
@@ -645,7 +607,12 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
             </button>
           </div>
         </div>
-        <div id="slash-menu" hidden></div>
+        <div class="starters" aria-label="Quick starts">
+          <button type="button" data-start="0">Landing page</button>
+          <button type="button" data-start="1">Portfolio</button>
+          <button type="button" data-start="7">3D scene</button>
+          <button type="button" data-start="6">Mini game</button>
+        </div>
         <div id="disclaimer">Claudia is AI and can make mistakes.</div>
       </div>
     </div>
@@ -749,10 +716,6 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
   let currentArtifact = null;
   let artifactStore = new Map();
   let sidebarOpenMobile = false;
-  let skills = [];
-  let activeSkill = null;
-  let slashItems = [];
-  let slashSel = 0;
   let account = null;      // logged-in user from /api/auth/me
   let modelAccess = {};    // model id -> allowed on the current plan
 
@@ -970,7 +933,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
     if(has){
       $("#input").placeholder = "Reply";
     } else {
-      $("#input").placeholder = "Type / for skills";
+      $("#input").placeholder = "What should we build?";
     }
   }
   function renderChips(){
@@ -988,17 +951,6 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
     $$(".att-chip .att-name", box).forEach((el,i) => { el.textContent = pendingFiles[i].name; });
     $$(".att-chip button", box).forEach(b => b.addEventListener("click", () => { pendingFiles.splice(+b.dataset.rm, 1); renderAttachments(); updateSend(); }));
   }
-  function renderSkillActive(){
-    const box = $("#skill-active");
-    if(!box) return;
-    const sk = activeSkill ? skills.find(x => x.id === activeSkill) : null;
-    if(!sk){ box.hidden = true; box.innerHTML = ""; return; }
-    box.hidden = false;
-    box.innerHTML = '<span class="skill-pill">' + esc(sk.icon || "✦") + ' Skill: <b>' + esc(sk.name || sk.id) + '</b><button id="skill-clear" aria-label="Remove skill" title="Remove skill">✕</button></span>';
-    const b = $("#skill-clear");
-    if(b) b.addEventListener("click", () => { activeSkill = null; renderSkillActive(); if(!isCoarse()) input.focus(); });
-  }
-
   /* ---------- chat view ---------- */
   function newChat(){
     if(streaming) stopStream();
@@ -1041,32 +993,11 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
     artifactStore.set(s._aid, s);
     return s._aid;
   }
-  function toolIcon(name){
-    if(name === "bash_tool") return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7l5 5-5 5M13 17h6"/></svg>';
-    if(name === "create_file") return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3.5h7l5 5V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/><path d="M13 3.5V9h5"/></svg>';
-    if(name === "view") return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/></svg>';
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 4l1.8 4.7L18.5 10l-4.7 1.8L12 16.5l-1.8-4.7L5.5 10l4.7-1.3z"/><path d="M18 16l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>';
-  }
   function langLabel(lang){
     const m = {html:"HTML", htm:"HTML", svg:"SVG", js:"JavaScript", javascript:"JavaScript", jsx:"React JSX", tsx:"React TSX", ts:"TypeScript", py:"Python", python:"Python", css:"CSS", json:"JSON", md:"Markdown", txt:"Text", text:"Text", csv:"CSV", sh:"Shell", bash:"Shell"};
     return m[(lang||"").toLowerCase()] || (lang ? lang[0].toUpperCase()+lang.slice(1) : "Code");
   }
   function previewableLang(lang){ return ["html","htm","svg"].includes((lang || "").toLowerCase()); }
-  function toolCardHtml(s){
-    const running = s.status === "running";
-    const closed = (s.name !== "bash_tool" || s.status === "error") ? " closed" : "";
-    const hasBody = !!(s.code || s.output || running);
-    let html = '<div class="tool-card' + closed + (s.status === "error" ? " err" : "") + '" data-toolcard="' + esc(s.id) + '">';
-    html += '<button class="tool-head" data-toggle-tool="' + esc(s.id) + '"><span class="tool-ico">' + toolIcon(s.name) + '</span><span class="tool-label">' + esc(s.label || s.name || "Tool") + '</span><span class="tool-state">' + (running ? '<span class="spinner-b"></span>' : (s.status === "error" ? "Failed" : "")) + '</span></button>';
-    if(hasBody){
-      html += '<div class="tool-body">';
-      if(s.code) html += '<div class="tool-code"><pre><code>' + esc(s.code) + '</code></pre></div>';
-      if(s.output) html += '<div class="tool-out"><div class="tool-out-label">Output</div><pre>' + esc(s.output) + '</pre></div>';
-      html += '</div>';
-    }
-    html += '</div>';
-    return html;
-  }
   function artifactCardHtml(s){
     const aid = artifactId(s);
     let html = '<div class="artifact-card">';
@@ -1117,8 +1048,6 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
           if(part.type === "text") html += '<div class="seg-text">' + renderMarkdown(part.text) + '</div>';
           else html += writingCardHtml(part.file);
         }
-      } else if(s.t === "tool"){
-        html += toolCardHtml(s);
       } else if(s.t === "artifact"){
         html += artifactCardHtml(s);
       } else if(s.t === "think"){
@@ -1562,21 +1491,9 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
     if(streaming){ sb.hidden = false; sb.classList.add("stop"); sb.title = "Stop generating"; }
     else { sb.classList.remove("stop"); sb.hidden = !has; sb.title = "Send"; }
   }
-  input.addEventListener("input", () => { autoGrow(); updateSend(); slashFilter(); });
+  input.addEventListener("input", () => { autoGrow(); updateSend(); });
   input.addEventListener("keydown", (e) => {
     if(e.isComposing) return;
-    const menu = $("#slash-menu");
-    if(menu && !menu.hidden && slashItems.length){
-      if(e.key === "ArrowDown"){ e.preventDefault(); slashSel = (slashSel + 1) % slashItems.length; renderSlash(); return; }
-      if(e.key === "ArrowUp"){ e.preventDefault(); slashSel = (slashSel - 1 + slashItems.length) % slashItems.length; renderSlash(); return; }
-      if(e.key === "Tab" || (e.key === "Enter" && !e.shiftKey)){
-        e.preventDefault();
-        const pick = slashItems[slashSel];
-        if(pick){ input.value = ""; autoGrow(); hideSlash(); setSkill(pick.id); updateSend(); }
-        return;
-      }
-      if(e.key === "Escape"){ e.preventDefault(); hideSlash(); return; }
-    }
     // On phones Enter adds a new line; use the send button to send.
     if(e.key === "Enter" && !e.shiftKey && (!isCoarse() || e.ctrlKey || e.metaKey)){ e.preventDefault(); if(!streaming) submit(); }
   });
@@ -1662,12 +1579,11 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
     if(!chat.title){ chat.title = (text || pendingFiles[0].name).replace(/\s+/g, " ").slice(0, 42) || "Untitled"; }
     chat.updatedAt = Date.now();
     saveChats();
-    input.value = ""; autoGrow(); pendingFiles = []; hideSlash(); renderAttachments();
-    const usedSkill = activeSkill; activeSkill = null; renderSkillActive();
+    input.value = ""; autoGrow(); pendingFiles = []; renderAttachments();
     renderTopbar(); renderRecents();
     appendMessage({role:"user", content: display}, true);
     scrollBottom(true);
-    streamReply(chat, text, fileCtx, images, usedSkill);
+    streamReply(chat, text, fileCtx, images);
   }
   function retryFrom(userText){
     const chat = cur(); if(!chat) return;
@@ -1683,7 +1599,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
     streamReply(chat, userText, "", [], null);
   }
 
-  async function streamReply(chat, text, fileCtx, images, skill){
+  async function streamReply(chat, text, fileCtx, images){
     streaming = true; updateSend();
     const msg = {role:"assistant", content:"", segs:[{t:"text", text:""}]};
     const row = appendMessage(msg, false);
@@ -1721,7 +1637,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
       const resp = await fetch("/api/chat", {
         method: "POST",
         headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({ model: chat.model || model, effort: chat.effort || effort, message: text, history: history, file_context: fileCtx, images: images || [], skill: skill || undefined, workspace: workspace, sdk_url: location.origin + "/sdk/claudia-3d.js", plugins: ClaudiaPro.plugins() }),
+        body: JSON.stringify({ model: chat.model || model, effort: chat.effort || effort, message: text, history: history, file_context: fileCtx, images: images || [], workspace: workspace, sdk_url: location.origin + "/sdk/claudia-3d.js" }),
         signal: abortCtl.signal
       });
       if(!resp.ok || !resp.body){
@@ -2029,108 +1945,6 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
   $("#btn-library").addEventListener("click", () => { closeSidebar(); openLibrary(); });
   $("#btn-lib-foot").addEventListener("click", () => { closeSidebar(); openLibrary(); });
 
-  /* ---------- skills ---------- */
-  function skillGroup(){ return "Build & design"; }
-  function loadSkills(){
-    fetch("/api/skills").then(r => r.json()).then(d => {
-      if(d && Array.isArray(d.skills)){ skills = d.skills; renderSkillChips(); renderSkillActive(); }
-    }).catch(() => {});
-  }
-  function setSkill(id){
-    if(!id){ activeSkill = null; renderSkillActive(); return; }
-    activeSkill = id;
-    renderSkillActive();
-    if(!isCoarse()) input.focus();
-  }
-  function renderSkillChips(){
-    const box = $("#skill-chips");
-    if(!box) return;
-    const quick = ["website-studio", "app-studio", "3d-scene", "polish"];
-    const items = skills.filter(s => quick.includes(s.id));
-    box.innerHTML = "";
-    for(const s of items){
-      const b = document.createElement("button");
-      b.className = "skill-chip";
-      b.type = "button";
-      b.innerHTML = '<span class="ic"></span><span></span>';
-      b.querySelector(".ic").textContent = s.icon || "✦";
-      b.lastChild.textContent = s.name || s.id;
-      b.addEventListener("click", () => { setSkill(s.id); updateSend(); toast((s.name || s.id) + " selected"); });
-      box.appendChild(b);
-    }
-  }
-  function openDocs(url){
-    const body = showModal("Docs", '<div class="sb-empty">Loading…</div>');
-    fetch(url).then(r => r.text()).then(t => {
-      body.innerHTML = '<pre class="ap-docs"></pre>';
-      body.querySelector("pre").textContent = t;
-    }).catch(() => { body.innerHTML = '<div class="sb-empty">Could not load docs.</div>'; });
-  }
-  function previewDemo(url, title){
-    return fetch(url).then(r => r.text()).then(html => {
-      $("#overlay").hidden = true;
-      openArtifact({title: title || "Claudia · 3D demo", lang: "html", code: html.replace(/__CLAUDIA_SDK__/g, location.origin + "/sdk/claudia-3d.js")});
-    }).catch(() => toast("Could not load the demo"));
-  }
-  function openSkills(){
-    const body = showModal("Skills", '<div class="sb-empty">Loading…</div>');
-    fetch("/api/skills").then(r => r.json()).then(d => {
-      const list = (d && Array.isArray(d.skills)) ? d.skills : [];
-      if(!list.length){ body.innerHTML = '<div class="sb-empty">No skills found. Add a file in local_ai/skills/.</div>'; return; }
-      body.innerHTML = "";
-      let lastGrp = "";
-      const ordered = list.slice();
-      for(const s of ordered){
-        const grp = skillGroup(s.id);
-        if(grp !== lastGrp){ const h = document.createElement("div"); h.innerHTML = '<div class="mm-sep"></div><div class="mm-note"><b>' + esc(grp) + '</b></div>'; body.appendChild(h); lastGrp = grp; }
-        const card = document.createElement("div");
-        card.className = "skill-card";
-        card.innerHTML = '<div class="sc-head"><span class="ic"></span><div style="flex:1;min-width:0"><div class="nm"></div><div class="ds"></div></div></div><div class="sc-actions">' +
-          '<button class="primary" data-use>Use skill</button><button data-prompt>View prompt</button>' + (s.sdk ? '<button data-demo>Preview demo</button><a href="/sdk/claudia-3d.js" download>Download SDK</a><button data-docs>Docs</button>' : '') + '</div>';
-        card.querySelector(".ic").textContent = s.icon || "✦";
-        card.querySelector(".nm").textContent = s.name || s.id;
-        card.querySelector(".ds").textContent = s.description || "";
-        card.querySelector("[data-use]").addEventListener("click", () => { setSkill(s.id); $("#overlay").hidden = true; toast("Skill selected: " + (s.name || s.id)); });
-        card.querySelector("[data-prompt]").addEventListener("click", () => {
-          fetch("/api/skills/" + encodeURIComponent(s.id)).then(r => r.json()).then(sk => {
-            const b2 = showModal(sk.name || s.id, '<pre class="ap-docs"></pre>');
-            b2.querySelector("pre").textContent = sk.prompt || "";
-          }).catch(() => toast("Could not load the prompt"));
-        });
-        const demo = card.querySelector("[data-demo]");
-        if(demo) demo.addEventListener("click", () => previewDemo("/sdk/demo.html"));
-        const docs = card.querySelector("[data-docs]");
-        if(docs) docs.addEventListener("click", () => openDocs("/sdk/README.md"));
-        body.appendChild(card);
-      }
-    }).catch(() => { body.innerHTML = '<div class="sb-empty">Could not load skills.</div>'; });
-  }
-  function slashFilter(){
-    const v = input.value;
-    if(!v.startsWith("/") || v.includes(" ") || v.includes("\n")){ hideSlash(); return; }
-    const q = v.slice(1).toLowerCase();
-    slashItems = skills.filter(s => !q || String(s.name || "").toLowerCase().includes(q) || String(s.id).includes(q));
-    slashSel = Math.min(slashSel, Math.max(0, slashItems.length - 1));
-    renderSlash();
-  }
-  function renderSlash(){
-    const menu = $("#slash-menu");
-    if(!slashItems.length){ hideSlash(); return; }
-    let html = '<div class="slash-head">Skills · use ↑ ↓ and Enter</div>';
-    slashItems.forEach((s, i) => {
-      html += '<button type="button" class="slash-item' + (i === slashSel ? " sel" : "") + '" data-slash="' + esc(s.id) + '"><span class="ic">' + esc(s.icon || "✦") + '</span><span class="sm"><div class="sn">' + esc(s.name || s.id) + '</div><div class="sd">' + esc(s.description || "") + '</div></span></button>';
-    });
-    menu.innerHTML = html;
-    menu.hidden = false;
-  }
-  function hideSlash(){ const menu = $("#slash-menu"); if(menu){ menu.hidden = true; menu.innerHTML = ""; } slashItems = []; }
-  document.addEventListener("click", (e) => {
-    const it = e.target.closest("[data-slash]");
-    if(it){ const id = it.dataset.slash; input.value = ""; autoGrow(); hideSlash(); setSkill(id); updateSend(); return; }
-    if(!e.target.closest("#slash-menu") && !e.target.closest("#composer")) hideSlash();
-  });
-
-  /* ---------- library modal (workspace files) ---------- */
   function openLibrary(){
     const ov = $("#overlay"); ov.hidden = false;
     const body = $("#modal-body"); body.innerHTML = '<div class="sb-empty">Loading…</div>';
@@ -2165,7 +1979,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
       closeMenus(); $("#overlay").hidden = true;
       const ae = document.activeElement;
       const typing = ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA");
-      if(!typing && $("#slash-menu").hidden && !$("#artifact-panel").hidden && !ClaudiaStudio.docked()) closeArtifact();
+      if(!typing && !$("#artifact-panel").hidden && !ClaudiaStudio.docked()) closeArtifact();
     }
   });
 
@@ -2252,44 +2066,6 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
       }));
     }
     draw();
-  }
-  function openPlugins(){
-    const body = showModal("Plugins & tools", '<div class="sb-empty">Loading…</div>');
-    fetch("/api/plugins").then(r => r.json()).then(d => {
-      const plugs = (d && Array.isArray(d.plugins)) ? d.plugins : [];
-      let html = "";
-      let lastGrp = "";
-      for(const p of plugs){
-        const grp = skillGroup(p.skill);
-        if(grp !== lastGrp){ html += '<div class="mm-sep"></div><div class="mm-note"><b>' + esc(grp) + '</b></div>'; lastGrp = grp; }
-        html += '<div class="plugin-card"><div class="pc-head"><span class="ic">' + esc(p.icon || "🧩") + '</span><div style="flex:1;min-width:0"><div class="nm">' + esc(p.name || p.id) + '</div><div class="ds">' + esc(p.tagline || p.description || "") + '</div></div></div>';
-        if(p.tagline && p.description) html += '<div class="ds" style="margin-top:8px">' + esc(p.description) + '</div>';
-        if(Array.isArray(p.tags) && p.tags.length) html += '<div class="pc-tags">' + p.tags.map(t => '<span class="pc-tag">' + esc(t) + '</span>').join("") + '</div>';
-        if(p.skill || p.sdk || p.demo || p.docs || p.open){
-          html += '<div class="pc-actions">';
-          if(p.skill) html += '<button class="primary" data-use-skill="' + esc(p.skill) + '">Use skill</button>';
-          if(p.open) html += '<a href="' + esc(p.open) + '">Open editor</a>';
-          if(p.demo) html += '<button data-plugin-demo="' + esc(p.demo) + '" data-plugin-title="' + esc((p.name || "3D") + " · demo") + '">Preview demo</button>';
-          if(p.sdk) html += '<a href="' + esc(p.sdk) + '" download>Download SDK</a>';
-          if(p.docs) html += '<button data-plugin-docs="' + esc(p.docs) + '">Docs</button>';
-          html += '</div>';
-        }
-        html += '</div>';
-      }
-      html += '<div class="mm-sep"></div><div class="mm-note"><b>Built in with Claudia:</b><br>Web search · Web fetch · Python, Node and TypeScript runner · Workspace files · Live artifacts and previews · Claudia 3D SDK</div>';
-      html += '<label class="lib-row" style="cursor:pointer"><span class="nm"><b style="font-weight:550">Snow effect</b><div style="font-size:12px;color:var(--ink2)">Falling snow and snow pile on the new chat page</div></span><input type="checkbox" data-plug="snow" ' + (snowOn ? "checked" : "") + '></label>';
-      html += '<label class="lib-row" style="cursor:pointer"><span class="nm"><b style="font-weight:550">Dark theme</b><div style="font-size:12px;color:var(--ink2)">Use the dark colors</div></span><input type="checkbox" data-plug="dark" ' + (darkOn ? "checked" : "") + '></label>';
-      html += '<div class="lib-row"><span class="nm"><b style="font-weight:550">Opening cutscene</b><div style="font-size:12px;color:var(--ink2)">Claudia and Claude, side by side</div></span><button data-intro="1">Replay</button></div>';
-      body.innerHTML = html;
-      body.querySelector("[data-intro]").addEventListener("click", () => { $("#overlay").hidden = true; window.ClaudiaIntro && window.ClaudiaIntro.play(); });
-      body.querySelectorAll("input[data-plug]").forEach(cb => cb.addEventListener("change", () => {
-        if(cb.dataset.plug === "snow"){ if(cb.checked !== snowOn) toggleSnow(); }
-        else if(cb.dataset.plug === "dark"){ darkOn = cb.checked; applyTheme(); }
-      }));
-      body.querySelectorAll("[data-use-skill]").forEach(b => b.addEventListener("click", () => { setSkill(b.dataset.useSkill); $("#overlay").hidden = true; toast("Skill selected"); }));
-      body.querySelectorAll("[data-plugin-docs]").forEach(b => b.addEventListener("click", () => openDocs(b.dataset.pluginDocs)));
-      body.querySelectorAll("[data-plugin-demo]").forEach(b => b.addEventListener("click", () => previewDemo(b.dataset.pluginDemo, b.dataset.pluginTitle)));
-    }).catch(() => { body.innerHTML = '<div class="sb-empty">Could not load plugins.</div>'; });
   }
   function openSettings(){
     const body = showModal("Settings", "");
@@ -2672,9 +2448,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
     const id = b.id;
     let handled = true;
     if(id === "btn-menu"){ setSidebarOpen(!document.body.classList.contains("sb-open")); }
-    else if(id === "btn-skills"){ closeSidebar(); openSkills(); }
     else if(id === "btn-projects"){ closeSidebar(); openProjects(); }
-    else if(id === "btn-plugins"){ closeSidebar(); openPlugins(); }
     else if(id === "btn-share"){ openShare(); }
     else if(id === "btn-activity"){ openActivity(); }
     else if(id === "btn-theme"){ darkOn = !darkOn; applyTheme(); toast(darkOn ? "Dark theme on" : "Light theme on"); }
@@ -2710,7 +2484,6 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
       popMenu(b, [
         {label: paid ? "Manage plan" : "Upgrade plan", onClick: () => { if(paid) location.href = "/upgrade"; else ClaudiaUpgrade.open(); }},
         {label: "Settings", onClick: openSettings},
-        {label: "Plugins & tools", onClick: openPlugins},
         {label: "Clear all chats", danger: true, onClick: async () => { if(await ClaudiaDialog.confirm("Delete all chats?", {text: "This removes every chat on this device.", ok: "Delete all", danger: true})){ chats = []; saveChats(); newChat(); toast("All chats cleared"); } }},
         {label: "Log out", onClick: () => { fetch("/api/auth/logout", {method: "POST"}).catch(() => {}).then(() => { location.href = "/login"; }); }},
         {label: "About", onClick: openAbout}
@@ -2756,8 +2529,6 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
   if(document.body.classList.contains("has-chat")){ snowCanvas.style.display = "none"; } else { snowSync(); }
 
   /* ---------- init ---------- */
-  loadSkills();
-  renderSkillActive();
   fetch("/api/auth/me", {cache: "no-store"}).then(r => r.json()).then(d => {
     if(!d || !d.user){
       location.replace("/login?next=" + encodeURIComponent(location.pathname + location.search + location.hash));
@@ -2809,5 +2580,12 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
 </script>
 <script src="/js/topbar.js"></script>
 <script src="/js/pro.js"></script>
+<script>
+document.querySelector(".starters").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-start]");
+  if (b) ClaudiaApp.fill(ClaudiaStudio.formats[b.dataset.start][2]);
+});
+</script>
+<script src="/js/scene3d.js"></script>
 </body>
 </html>

@@ -21,17 +21,15 @@ const KIT =
   "Parts: .card (.featured) .btn (.btn-ghost) .icon .badge .eyebrow .lead .muted .gradient-text .stat>b .price ul.list .faq>details>summary+p form.form>label>input footer.footer\n" +
   "Behaviour by attribute: class=\"reveal\" (scroll animation), data-toast=\"text\", data-open=\"id\" opens <dialog class=\"ck-modal\" id=\"id\">, data-close, data-theme-toggle, <form class=\"form\" data-demo=\"Thank you!\">, <span data-year>.";
 
-/* Plugins the user ticked in the Tools panel. */
-function pluginText(ids) {
-  const picked = web.plugins.filter((p) => Array.isArray(ids) && ids.includes(p.id) && p.id !== "kit");
-  if (!picked.length) return "";
-  return "\n\n# Plugins the user turned on (add only the ones this project needs, with exactly these URLs, and never mix Tailwind with the UI Kit)\n" +
-    picked.map((p) => "- " + p.name + " (" + p.about + "): " + p.usage).join("\n");
+/* Every plugin is always equipped; the model picks what the project needs. */
+function pluginText() {
+  const list = web.plugins.filter((p) => p.id !== "kit");
+  return "\n\n# Equipped plugins (add only the ones this project needs, with exactly these URLs, and never mix Tailwind with the UI Kit)\n" +
+    list.map((p) => "- " + p.name + " (" + p.about + "): " + p.usage).join("\n");
 }
 
-function boostText(body, is3d) {
-  const ids = Array.isArray(body.plugins) ? body.plugins.slice(0, 40) : web.plugins.map((p) => p.id);
-  return PLAYBOOK + (!is3d && ids.includes("kit") ? KIT : "") + pluginText(ids);
+function boostText(is3d) {
+  return PLAYBOOK + (is3d ? "" : KIT) + pluginText();
 }
 
 /* ---------- auto-continue ---------- */
