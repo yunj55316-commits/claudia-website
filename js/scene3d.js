@@ -4,8 +4,8 @@
 (function () {
   "use strict";
   var URLS = [
-    "https://unpkg.com/three@0.160.0/build/three.module.js",
-    "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+    "https://unpkg.com/three@0.188.0/build/three.module.js",
+    "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js"
   ];
   var hero = document.querySelector("[data-hero]");
   if (!hero) return;

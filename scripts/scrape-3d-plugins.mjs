@@ -2,8 +2,9 @@
 //   node scripts/scrape-3d-plugins.mjs
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const QUERIES = [
   "keywords:threejs", "keywords:three.js", "keywords:three-js", "keywords:three", "keywords:react-three-fiber",
   "three.js loader", "three.js controls", "three.js editor", "three.js gizmo", "three.js shader", "three.js material",

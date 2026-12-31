@@ -1,24 +1,14 @@
 {
- "threeVersion": "0.160.0",
+ "threeVersion": "0.188.0",
+ "generated": "2026-12-31",
  "importmap": {
   "imports": {
-   "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-   "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
-   "three/examples/jsm/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+   "three": "https://unpkg.com/three@0.188.0/build/three.module.js",
+   "three/addons/": "https://unpkg.com/three@0.188.0/examples/jsm/",
+   "three/examples/jsm/": "https://unpkg.com/three@0.188.0/examples/jsm/"
   }
  },
  "addons": {
-  "controls": [
-   "ArcballControls",
-   "DragControls",
-   "FirstPersonControls",
-   "FlyControls",
-   "MapControls",
-   "OrbitControls",
-   "PointerLockControls",
-   "TrackballControls",
-   "TransformControls"
-  ],
   "loaders": [
    "3DMLoader",
    "3MFLoader",
@@ -31,10 +21,15 @@
    "FBXLoader",
    "FontLoader",
    "GCodeLoader",
+   "GLTFGaussianSplatLoaderExtension",
    "GLTFLoader",
+   "GaussianSplatPLYLoader",
    "HDRCubeTextureLoader",
+   "HDRLoader",
    "IESLoader",
+   "JXLLoader",
    "KMZLoader",
+   "KSPLATLoader",
    "KTX2Loader",
    "KTXLoader",
    "LDrawLoader",
@@ -42,11 +37,8 @@
    "LUTCubeLoader",
    "LUTImageLoader",
    "LWOLoader",
-   "LogLuvLoader",
-   "LottieLoader",
    "MD2Loader",
    "MDDLoader",
-   "MMDLoader",
    "MTLLoader",
    "MaterialXLoader",
    "NRRDLoader",
@@ -56,30 +48,21 @@
    "PLYLoader",
    "PVRLoader",
    "RGBELoader",
-   "RGBMLoader",
+   "SPLATLoader",
+   "SPZLoader",
    "STLLoader",
    "SVGLoader",
    "TDSLoader",
    "TGALoader",
    "TIFFLoader",
    "TTFLoader",
-   "TiltLoader",
+   "USDLoader",
    "USDZLoader",
+   "UltraHDRLoader",
    "VOXLoader",
    "VRMLLoader",
    "VTKLoader",
    "XYZLoader"
-  ],
-  "exporters": [
-   "DRACOExporter",
-   "EXRExporter",
-   "GLTFExporter",
-   "KTX2Exporter",
-   "MMDExporter",
-   "OBJExporter",
-   "PLYExporter",
-   "STLExporter",
-   "USDZExporter"
   ],
   "postprocessing": [
    "AfterimagePass",
@@ -89,8 +72,8 @@
    "CubeTexturePass",
    "DotScreenPass",
    "EffectComposer",
+   "FXAAPass",
    "FilmPass",
-   "GTAOPass",
    "GlitchPass",
    "HalftonePass",
    "LUTPass",
@@ -100,51 +83,318 @@
    "Pass",
    "RenderPass",
    "RenderPixelatedPass",
-   "SAOPass",
+   "RenderTransitionPass",
    "SMAAPass",
    "SSAARenderPass",
-   "SSAOPass",
-   "SSRPass",
-   "SavePass",
    "ShaderPass",
-   "TAARenderPass",
    "TexturePass",
    "UnrealBloomPass"
+  ],
+  "shaders": [
+   "AfterimageShader",
+   "BleachBypassShader",
+   "BokehShader",
+   "BokehShader2",
+   "BrightnessContrastShader",
+   "ColorCorrectionShader",
+   "ColorifyShader",
+   "ConvolutionShader",
+   "CopyShader",
+   "DigitalGlitch",
+   "DotScreenShader",
+   "FXAAShader",
+   "FilmShader",
+   "FocusShader",
+   "HalftoneShader",
+   "HorizontalBlurShader",
+   "HorizontalTiltShiftShader",
+   "HueSaturationShader",
+   "KaleidoShader",
+   "LuminosityHighPassShader",
+   "LuminosityShader",
+   "MirrorShader",
+   "OutputShader",
+   "RGBShiftShader",
+   "SMAAShader",
+   "SepiaShader",
+   "SobelOperatorShader",
+   "TechnicolorShader",
+   "ToonShader",
+   "TriangleBlurShader",
+   "VelocityShader",
+   "VerticalBlurShader",
+   "VerticalTiltShiftShader",
+   "VignetteShader",
+   "VolumeShader"
+  ],
+  "physics": [
+   "AmmoPhysics",
+   "JoltPhysics",
+   "RapierPhysics"
+  ],
+  "effects": [
+   "AnaglyphEffect",
+   "AsciiEffect",
+   "OutlineEffect",
+   "ParallaxBarrierEffect",
+   "StereoEffect"
+  ],
+  "animation": [
+   "AnimationClipCreator",
+   "CCDIKSolver"
+  ],
+  "helpers": [
+   "AnimationPathHelper",
+   "LightProbeGridHelper",
+   "LightProbeGridHelperWebGL",
+   "LightProbeHelper",
+   "LightProbeHelperGPU",
+   "OctreeHelper",
+   "PositionalAudioHelper",
+   "RapierHelper",
+   "RectAreaLightHelper",
+   "TextureHelper",
+   "TextureHelperGPU",
+   "VertexNormalsHelper",
+   "VertexTangentsHelper",
+   "ViewHelper"
+  ],
+  "webxr": [
+   "ARButton",
+   "OculusHandModel",
+   "OculusHandPointerModel",
+   "Text2D",
+   "VRButton",
+   "WebGLXRFallback",
+   "XRButton",
+   "XRControllerModelFactory",
+   "XREstimatedLight",
+   "XRHandMeshModel",
+   "XRHandModelFactory",
+   "XRHandPrimitiveModel",
+   "XRPlanes"
+  ],
+  "controls": [
+   "ArcballControls",
+   "DragControls",
+   "FirstPersonControls",
+   "FlyControls",
+   "MapControls",
+   "OrbitControls",
+   "PointerLockControls",
+   "TrackballControls",
+   "TransformControls"
+  ],
+  "transpiler": [
+   "AST",
+   "GLSLDecoder",
+   "Linker",
+   "ShaderToyDecoder",
+   "TSLEncoder",
+   "Transpiler",
+   "TranspilerUtils",
+   "WGSLEncoder"
+  ],
+  "gpgpu": [
+   "BitonicSort",
+   "CountingSort",
+   "PrefixSum"
   ],
   "geometries": [
    "BoxLineGeometry",
    "ConvexGeometry",
    "DecalGeometry",
-   "InstancedPointsGeometry",
-   "ParametricGeometries",
+   "LoftGeometry",
+   "ParametricFunctions",
    "ParametricGeometry",
    "RoundedBoxGeometry",
-   "SDFGeometryGenerator",
    "TeapotGeometry",
    "TextGeometry"
   ],
-  "objects": [
-   "GroundProjectedSkybox",
-   "InstancedPoints",
-   "Lensflare",
-   "MarchingCubes",
-   "QuadMesh",
-   "Reflector",
-   "ReflectorForSSRPass",
-   "Refractor",
-   "ShadowMesh",
-   "Sky",
-   "Water",
-   "Water2"
+  "utils": [
+   "BufferGeometryUtils",
+   "CameraUtils",
+   "ColorUtils",
+   "GaussianSplatUtils",
+   "GeometryCompressionUtils",
+   "GeometryUtils",
+   "GutterFillGenerator",
+   "ImpostorAtlas",
+   "LDrawUtils",
+   "MeshletGeometryUtils",
+   "Reprojection",
+   "SceneOptimizer",
+   "SceneUtils",
+   "SeamStitchGenerator",
+   "ShadowMapViewer",
+   "ShadowMapViewerGPU",
+   "SkeletonUtils",
+   "SortUtils",
+   "UVsDebug",
+   "WebGLTextureUtils",
+   "WebGPUTextureUtils",
+   "WorkerPool",
+   "unwrapUVs"
+  ],
+  "math": [
+   "Capsule",
+   "ColorConverter",
+   "ColorSpaces",
+   "ConvexHull",
+   "Halton",
+   "ImprovedNoise",
+   "Lut",
+   "MeshSurfaceSampler",
+   "OBB",
+   "Octree",
+   "SimplexNoise"
+  ],
+  "libs": [
+   "chevrotain.module.min",
+   "demuxer_mp4",
+   "fflate.module",
+   "ktx-parse.module",
+   "lil-gui.module.min",
+   "meshopt_clusterizer.module",
+   "meshopt_decoder.module",
+   "meshopt_simplifier.module",
+   "mikktspace.module",
+   "motion-controllers.module",
+   "potpack.module",
+   "stats.module",
+   "tween.module",
+   "utif.module",
+   "zstddec.module"
+  ],
+  "generators": [
+   "CityGenerator",
+   "ForestGenerator",
+   "TerrainGenerator",
+   "TreeGenerator"
+  ],
+  "lighting": [
+   "ClusteredLighting",
+   "DynamicLighting",
+   "LightMapper",
+   "LightProbeGrid",
+   "LightProbeGridUtils",
+   "LightProbeGridVoxelBaker",
+   "LightProbeGridWebGL",
+   "RayTracedRadiosity"
   ],
   "environments": [
+   "ColorEnvironment",
    "DebugEnvironment",
    "RoomEnvironment"
   ],
+  "misc": [
+   "ConvexObjectBreaker",
+   "GPUComputationRenderer",
+   "Gyroscope",
+   "LoadingScreen",
+   "MD2Character",
+   "MD2CharacterComplex",
+   "MorphAnimMesh",
+   "MorphBlendMesh",
+   "ProgressiveLightMapGPU",
+   "RollerCoaster",
+   "Sculptor",
+   "SculptorMesh",
+   "SculptorTools",
+   "SculptorUtils",
+   "TileCreasedNormalsPlugin",
+   "TubePainter",
+   "Volume",
+   "VolumeSlice"
+  ],
+  "csm": [
+   "CSM",
+   "CSMFrustum",
+   "CSMHelper",
+   "CSMShader",
+   "CSMShadowNode"
+  ],
+  "renderers": [
+   "CSS2DRenderer",
+   "CSS3DRenderer",
+   "Projector",
+   "SVGRenderer"
+  ],
+  "curves": [
+   "CurveExtras",
+   "NURBSCurve",
+   "NURBSSurface",
+   "NURBSUtils",
+   "NURBSVolume"
+  ],
+  "modifiers": [
+   "CurveModifier",
+   "CurveModifierGPU",
+   "EdgeSplitModifier",
+   "SimplifyModifier",
+   "TessellateModifier"
+  ],
+  "exporters": [
+   "DRACOExporter",
+   "EXRExporter",
+   "GLTFExporter",
+   "KTX2Exporter",
+   "OBJExporter",
+   "PLYExporter",
+   "STLExporter",
+   "USDZExporter"
+  ],
+  "inspector": [
+   "Extension",
+   "Inspector",
+   "RendererInspector",
+   "Storage"
+  ],
+  "textures": [
+   "FlakesTexture"
+  ],
+  "objects": [
+   "GaussianSplat",
+   "GroundedSkybox",
+   "Impostor",
+   "Lensflare",
+   "LensflareMesh",
+   "MarchingCubes",
+   "Reflector",
+   "ShadowMesh",
+   "Sky",
+   "SkyMesh",
+   "Water",
+   "Water2Mesh",
+   "WaterMesh"
+  ],
+  "interactive": [
+   "HTMLMesh",
+   "InteractiveGroup",
+   "SelectionBox",
+   "SelectionHelper"
+  ],
+  "interaction": [
+   "InteractionManager"
+  ],
+  "offscreen": [
+   "jank",
+   "offscreen",
+   "scene"
+  ],
+  "materials": [
+   "LDrawConditionalLineMaterial",
+   "LDrawConditionalLineNodeMaterial",
+   "WoodNodeMaterial"
+  ],
   "lights": [
-   "IESSpotLight",
    "LightProbeGenerator",
-   "RectAreaLightUniformsLib"
+   "RectAreaLightTexturesLib",
+   "RectAreaLightUniformsLib",
+   "SunLight",
+   "SunLightNode",
+   "SunLightShadow",
+   "SunShadowNode"
   ],
   "lines": [
    "Line2",
@@ -155,186 +405,198 @@
    "Wireframe",
    "WireframeGeometry2"
   ],
-  "modifiers": [
-   "CurveModifier",
-   "EdgeSplitModifier",
-   "SimplifyModifier",
-   "TessellateModifier"
+  "pipelines": [
+   "MeshletDrawingPipeline",
+   "VisibilityBufferDrawingPipeline"
   ],
-  "curves": [
-   "CurveExtras",
-   "NURBSCurve",
-   "NURBSSurface",
-   "NURBSUtils"
+  "capabilities": [
+   "WebGL",
+   "WebGPU"
   ],
-  "helpers": [
-   "LightProbeHelper",
-   "OctreeHelper",
-   "PositionalAudioHelper",
-   "RectAreaLightHelper",
-   "TextureHelper",
-   "VertexNormalsHelper",
-   "VertexTangentsHelper",
-   "ViewHelper"
-  ],
-  "interactive": [
-   "HTMLMesh",
-   "InteractiveGroup",
-   "SelectionBox",
-   "SelectionHelper"
-  ],
-  "animation": [
-   "AnimationClipCreator",
-   "CCDIKSolver",
-   "MMDAnimationHelper",
-   "MMDPhysics"
-  ],
-  "cameras": [
-   "CinematicCamera"
-  ],
-  "csm": [
-   "CSM",
-   "CSMFrustum",
-   "CSMHelper",
-   "CSMShader"
-  ],
-  "effects": [
-   "AnaglyphEffect",
-   "AsciiEffect",
-   "OutlineEffect",
-   "ParallaxBarrierEffect",
-   "PeppersGhostEffect",
-   "StereoEffect"
-  ],
-  "materials": [
-   "MeshGouraudMaterial"
-  ],
-  "math": [
-   "Capsule",
-   "ColorConverter",
-   "ConvexHull",
-   "ImprovedNoise",
-   "Lut",
-   "MeshSurfaceSampler",
-   "OBB",
-   "Octree",
-   "SimplexNoise"
-  ],
-  "misc": [
-   "ConvexObjectBreaker",
-   "GPUComputationRenderer",
-   "Gyroscope",
-   "MD2Character",
-   "MD2CharacterComplex",
-   "MorphAnimMesh",
-   "MorphBlendMesh",
-   "ProgressiveLightMap",
-   "RollerCoaster",
-   "Timer",
-   "TubePainter",
-   "Volume",
-   "VolumeSlice"
-  ],
-  "physics": [
-   "AmmoPhysics",
-   "RapierPhysics"
-  ],
-  "renderers": [
-   "CSS2DRenderer",
-   "CSS3DRenderer",
-   "Projector",
-   "SVGRenderer"
-  ],
-  "shaders": [
-   "ACESFilmicToneMappingShader",
-   "AfterimageShader",
-   "BasicShader",
-   "BleachBypassShader",
-   "BlendShader",
-   "BokehShader",
-   "BokehShader2",
-   "BrightnessContrastShader",
-   "ColorCorrectionShader",
-   "ColorifyShader",
-   "ConvolutionShader",
-   "CopyShader",
-   "DOFMipMapShader",
-   "DepthLimitedBlurShader",
-   "DigitalGlitch",
-   "DotScreenShader",
-   "ExposureShader",
-   "FXAAShader",
-   "FilmShader",
-   "FocusShader",
-   "FreiChenShader",
-   "GTAOShader",
-   "GammaCorrectionShader",
-   "GodRaysShader",
-   "HalftoneShader",
-   "HorizontalBlurShader",
-   "HorizontalTiltShiftShader",
-   "HueSaturationShader",
-   "KaleidoShader",
-   "LuminosityHighPassShader",
-   "LuminosityShader",
-   "MMDToonShader",
-   "MirrorShader",
-   "NormalMapShader",
-   "OutputShader",
-   "PoissonDenoiseShader",
-   "RGBShiftShader",
-   "SAOShader",
-   "SMAAShader",
-   "SSAOShader",
-   "SSRShader",
-   "SepiaShader",
-   "SobelOperatorShader",
-   "SubsurfaceScatteringShader",
-   "TechnicolorShader",
-   "ToonShader",
-   "TriangleBlurShader",
-   "UnpackDepthRGBAShader",
-   "VelocityShader",
-   "VerticalBlurShader",
-   "VerticalTiltShiftShader",
-   "VignetteShader",
-   "VolumeShader",
-   "WaterRefractionShader"
-  ],
-  "textures": [
-   "FlakesTexture"
-  ],
-  "utils": [
-   "BufferGeometryUtils",
-   "CameraUtils",
-   "GPUStatsPanel",
-   "GeometryCompressionUtils",
-   "GeometryUtils",
-   "LDrawUtils",
-   "PackedPhongMaterial",
-   "SceneUtils",
-   "ShadowMapViewer",
-   "SkeletonUtils",
-   "SortUtils",
-   "TextureUtils",
-   "UVsDebug",
-   "WorkerPool"
-  ],
-  "webxr": [
-   "ARButton",
-   "OculusHandModel",
-   "OculusHandPointerModel",
-   "Text2D",
-   "VRButton",
-   "XRButton",
-   "XRControllerModelFactory",
-   "XREstimatedLight",
-   "XRHandMeshModel",
-   "XRHandModelFactory",
-   "XRHandPrimitiveModel",
-   "XRPlanes"
+  "tsl": [
+   "WebGLNodesHandler"
   ]
  },
+ "nested": {
+  "generators": [
+   "generators/city/BenchGenerator.js",
+   "generators/city/CarGenerator.js",
+   "generators/city/CityGeneratorUtils.js",
+   "generators/city/HydrantGenerator.js",
+   "generators/city/InstancedMeshGenerator.js",
+   "generators/city/PersonGenerator.js",
+   "generators/city/SidewalkGenerator.js",
+   "generators/city/SkyscraperGenerator.js",
+   "generators/city/StreetTreeGenerator.js",
+   "generators/city/StreetlightGenerator.js",
+   "generators/city/TrafficlightGenerator.js",
+   "generators/city/TrashcanGenerator.js"
+  ],
+  "inspector": [
+   "inspector/extensions/color-grading/ColorGrading.js",
+   "inspector/extensions/color-grading/ColorWheel.js",
+   "inspector/extensions/color-grading/CurveEditor.js",
+   "inspector/extensions/color-grading/LUT3DStyle.js",
+   "inspector/extensions/color-grading/LUTMath.js",
+   "inspector/extensions/color-grading/modules/BrightnessModule.js",
+   "inspector/extensions/color-grading/modules/ColorWheelModule.js",
+   "inspector/extensions/color-grading/modules/ContrastModule.js",
+   "inspector/extensions/color-grading/modules/CurvesModule.js",
+   "inspector/extensions/color-grading/modules/ExposureHueModule.js",
+   "inspector/extensions/color-grading/modules/ExposureModule.js",
+   "inspector/extensions/color-grading/modules/HueModule.js",
+   "inspector/extensions/color-grading/modules/ImportedCubeModule.js",
+   "inspector/extensions/color-grading/modules/Module.js",
+   "inspector/extensions/color-grading/modules/OutputModule.js",
+   "inspector/extensions/color-grading/modules/RendererModule.js",
+   "inspector/extensions/color-grading/modules/SatVibranceModule.js",
+   "inspector/extensions/color-grading/modules/SaturationModule.js",
+   "inspector/extensions/color-grading/modules/VibranceModule.js",
+   "inspector/extensions/color-grading/modules/WhiteBalanceModule.js",
+   "inspector/extensions/tsl-graph/TSLGraphEditor.js",
+   "inspector/extensions/tsl-graph/TSLGraphLoader.js",
+   "inspector/tabs/Console.js",
+   "inspector/tabs/Memory.js",
+   "inspector/tabs/Parameters.js",
+   "inspector/tabs/Performance.js",
+   "inspector/tabs/Settings.js",
+   "inspector/tabs/Timeline.js",
+   "inspector/tabs/Viewer.js",
+   "inspector/ui/Graph.js",
+   "inspector/ui/Item.js",
+   "inspector/ui/List.js",
+   "inspector/ui/Profiler.js",
+   "inspector/ui/Style.js",
+   "inspector/ui/Tab.js",
+   "inspector/ui/Values.js",
+   "inspector/ui/utils.js"
+  ],
+  "libs": [
+   "libs/basis/README.md",
+   "libs/basis/basis_transcoder.js",
+   "libs/basis/basis_transcoder.wasm",
+   "libs/draco/README.md",
+   "libs/draco/draco_decoder.js",
+   "libs/draco/draco_decoder.wasm",
+   "libs/draco/draco_wasm_wrapper.js",
+   "libs/draco/gltf/draco_decoder.js",
+   "libs/draco/gltf/draco_decoder.wasm",
+   "libs/draco/gltf/draco_wasm_wrapper.js",
+   "libs/mikktspace.README.md"
+  ],
+  "lighting": [
+   "lighting/vxgi/VXGIConeTracer.js",
+   "lighting/vxgi/VXGINode.js",
+   "lighting/vxgi/VXGISceneCollector.js",
+   "lighting/vxgi/VXGIVolume.js"
+  ],
+  "lines": [
+   "lines/webgpu/Line2.js",
+   "lines/webgpu/LineSegments2.js",
+   "lines/webgpu/Wireframe.js"
+  ],
+  "loaders": [
+   "loaders/collada/ColladaComposer.js",
+   "loaders/collada/ColladaParser.js",
+   "loaders/lwo/IFFParser.js",
+   "loaders/lwo/LWO2Parser.js",
+   "loaders/lwo/LWO3Parser.js",
+   "loaders/materialx/MaterialXArchive.js",
+   "loaders/materialx/MaterialXDocument.js",
+   "loaders/materialx/MaterialXHextile.js",
+   "loaders/materialx/MaterialXInterfaceValidation.js",
+   "loaders/materialx/MaterialXLog.js",
+   "loaders/materialx/MaterialXNodeDefs.js",
+   "loaders/materialx/MaterialXNodeInterfaceRegistry.js",
+   "loaders/materialx/MaterialXNodeLibrary.js",
+   "loaders/materialx/MaterialXSurfaceMappings.js",
+   "loaders/materialx/MaterialXUtils.js",
+   "loaders/materialx/compile/MaterialXCompileRegistry.js",
+   "loaders/materialx/parse/MaterialXParser.js",
+   "loaders/usd/USDAParser.js",
+   "loaders/usd/USDCParser.js",
+   "loaders/usd/USDComposer.js"
+  ],
+  "misc": [
+   "misc/SculptGL.LICENSE.txt"
+  ],
+  "tsl": [
+   "tsl/display/AfterImageNode.js",
+   "tsl/display/AnaglyphPassNode.js",
+   "tsl/display/BilateralBlurNode.js",
+   "tsl/display/BleachBypass.js",
+   "tsl/display/BloomNode.js",
+   "tsl/display/CRT.js",
+   "tsl/display/ChromaticAberrationNode.js",
+   "tsl/display/DenoiseNode.js",
+   "tsl/display/DepthOfFieldNode.js",
+   "tsl/display/DotScreenNode.js",
+   "tsl/display/FSR1Node.js",
+   "tsl/display/FXAANode.js",
+   "tsl/display/FilmNode.js",
+   "tsl/display/GTAONode.js",
+   "tsl/display/GaussianBlurNode.js",
+   "tsl/display/GodraysNode.js",
+   "tsl/display/LensflareNode.js",
+   "tsl/display/Lut3DNode.js",
+   "tsl/display/MotionBlur.js",
+   "tsl/display/OITPassNode.js",
+   "tsl/display/OutlineNode.js",
+   "tsl/display/ParallaxBarrierPassNode.js",
+   "tsl/display/PixelationPassNode.js",
+   "tsl/display/RGBShiftNode.js",
+   "tsl/display/RecurrentDenoiseNode.js",
+   "tsl/display/ReprojectedBeautyNode.js",
+   "tsl/display/RetroPassNode.js",
+   "tsl/display/SMAANode.js",
+   "tsl/display/SSAAPassNode.js",
+   "tsl/display/SSAONode.js",
+   "tsl/display/SSGINode.js",
+   "tsl/display/SSRNode.js",
+   "tsl/display/SSSNode.js",
+   "tsl/display/Sepia.js",
+   "tsl/display/Shape.js",
+   "tsl/display/SharpenNode.js",
+   "tsl/display/SobelOperatorNode.js",
+   "tsl/display/StereoCompositePassNode.js",
+   "tsl/display/StereoPassNode.js",
+   "tsl/display/TAAUNode.js",
+   "tsl/display/TRAANode.js",
+   "tsl/display/TemporalReprojectNode.js",
+   "tsl/display/TransitionNode.js",
+   "tsl/display/boxBlur.js",
+   "tsl/display/depthAwareBlend.js",
+   "tsl/display/depthAwareBlur.js",
+   "tsl/display/hashBlur.js",
+   "tsl/display/lensDirt.js",
+   "tsl/display/radialBlur.js",
+   "tsl/lighting/ClusteredLightsNode.js",
+   "tsl/lighting/DynamicLightsNode.js",
+   "tsl/lighting/LightProbeGridNode.js",
+   "tsl/lighting/data/AmbientLightDataNode.js",
+   "tsl/lighting/data/DirectionalLightDataNode.js",
+   "tsl/lighting/data/HemisphereLightDataNode.js",
+   "tsl/lighting/data/PointLightDataNode.js",
+   "tsl/lighting/data/SpotLightDataNode.js",
+   "tsl/math/Bayer.js",
+   "tsl/math/curlNoise.js",
+   "tsl/math/voronoiNoise.js",
+   "tsl/shadows/TileShadowNode.js",
+   "tsl/shadows/TileShadowNodeHelper.js",
+   "tsl/utils/GroundedSkybox.js",
+   "tsl/utils/HierarchicalHashedWeyl.js",
+   "tsl/utils/ImpostorUtils.js",
+   "tsl/utils/RNoise.js",
+   "tsl/utils/Raymarching.js",
+   "tsl/utils/SoftParticles.js",
+   "tsl/utils/SpecularHelpers.js",
+   "tsl/utils/TAAUtils.js",
+   "tsl/utils/traceLinear.js"
+  ]
+ },
+ "rootFiles": [
+  "Addons.js"
+ ],
  "libs": [
   {
    "name": "gsap",
@@ -380,10 +642,10 @@
   },
   {
    "name": "postprocessing",
-   "version": "6.38.3",
+   "version": "6.39.7",
    "use": "Merged post effects",
    "license": "Zlib",
-   "url": "https://esm.sh/postprocessing@6.38.3?external=three"
+   "url": "https://esm.sh/postprocessing@6.39.7?external=three"
   },
   {
    "name": "n8ao",
@@ -422,10 +684,10 @@
   },
   {
    "name": "three-bvh-csg",
-   "version": "0.0.17",
+   "version": "0.0.19",
    "use": "Boolean mesh editing",
    "license": "MIT",
-   "url": "https://esm.sh/three-bvh-csg@0.0.17?external=three"
+   "url": "https://esm.sh/three-bvh-csg@0.0.19?external=three"
   },
   {
    "name": "three-custom-shader-material",
@@ -436,10 +698,10 @@
   },
   {
    "name": "three.quarks",
-   "version": "0.12.1",
+   "version": "0.18.0",
    "use": "Particle effects",
    "license": "MIT",
-   "url": "https://esm.sh/three.quarks@0.12.1?external=three"
+   "url": "https://esm.sh/three.quarks@0.18.0?external=three"
   },
   {
    "name": "meshline",
@@ -464,10 +726,10 @@
   },
   {
    "name": "three-pathfinding",
-   "version": "1.3.0",
+   "version": "0.12.0",
    "use": "Navmesh pathfinding",
    "license": "MIT",
-   "url": "https://esm.sh/three-pathfinding@1.3.0?external=three"
+   "url": "https://esm.sh/three-pathfinding@0.12.0?external=three"
   },
   {
    "name": "@mkkellogg/gaussian-splats-3d",
@@ -478,10 +740,10 @@
   },
   {
    "name": "3d-tiles-renderer",
-   "version": "0.3.46",
+   "version": "0.5.5",
    "use": "3D Tiles streaming",
    "license": "Apache-2.0",
-   "url": "https://esm.sh/3d-tiles-renderer@0.3.46?external=three"
+   "url": "https://esm.sh/3d-tiles-renderer@0.5.5?external=three"
   },
   {
    "name": "@tweenjs/tween.js",
@@ -517,6 +779,34 @@
    "use": "Performance monitor",
    "license": "MIT",
    "url": "https://esm.sh/stats-gl@4.2.3?external=three"
+  },
+  {
+   "name": "three-stdlib",
+   "version": "2.36.1",
+   "use": "Community stand-alone addons",
+   "license": "MIT",
+   "url": "https://esm.sh/three-stdlib@2.36.1?external=three"
+  },
+  {
+   "name": "@react-three/fiber",
+   "version": "9.8.2",
+   "use": "React renderer for Three.js",
+   "license": "MIT",
+   "url": "https://esm.sh/@react-three/fiber@9.8.2?external=three"
+  },
+  {
+   "name": "@react-three/drei",
+   "version": "10.7.9",
+   "use": "React helpers for R3F",
+   "license": "MIT",
+   "url": "https://esm.sh/@react-three/drei@10.7.9?external=three"
+  },
+  {
+   "name": "three",
+   "version": "0.188.0",
+   "use": "Core library (always included)",
+   "license": "MIT",
+   "url": "https://esm.sh/three@0.188.0?external=three"
   }
  ]
 }

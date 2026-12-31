@@ -470,6 +470,7 @@ body.dark .sb-search input::placeholder,body.dark .composer textarea::placeholde
 <link rel="stylesheet" href="/css/scene.css">
 <link rel="stylesheet" href="/css/alive.css">
 <link rel="stylesheet" href="/css/open.css">
+<link rel="stylesheet" href="/css/next.css">
 </head>
 <body>
 <div id="app">
@@ -499,6 +500,11 @@ body.dark .sb-search input::placeholder,body.dark .composer textarea::placeholde
       <button class="nav-row" id="btn-library">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/></svg>
         Your library
+      </button>
+      <button class="nav-row" id="btn-plugins">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 3.5h4v3a2 2 0 1 0 0 4v3h3a2 2 0 1 0 4 0h-0.5"/><path d="M12.5 6.5H9v3a2 2 0 1 1 0 4v3h3a2 2 0 1 1 4 0v3h3v-3a2 2 0 1 0 0-4h-3v-3h-3"/></svg>
+        Plugins
+        <span class="kbd"><b id="plugins-count"></b></span>
       </button>
     </nav>
     <div class="recents-head">
@@ -2600,5 +2606,6 @@ document.querySelector(".starters").addEventListener("click", function (e) {
 </script>
 <script src="/js/alive.js"></script>
 <script src="/js/scene3d.js"></script>
+<script src="/js/next.js"></script>
 </body>
 </html>

@@ -3,8 +3,8 @@
 (function () {
   var KEY = "claudia_intro_seen_v1";
   var THREE_URLS = [
-    "https://unpkg.com/three@0.160.0/build/three.module.js",
-    "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "https://unpkg.com/three@0.188.0/build/three.module.js",
+    "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
   ];
   var busy = false;
 

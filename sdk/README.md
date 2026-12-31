@@ -1,6 +1,6 @@
 # Claudia 3D SDK v1.1
 
-One ES module that wraps Three.js 0.160 for cinematic websites, product
+One ES module that wraps Three.js 0.188 for cinematic websites, product
 viewers, portfolios and small 3D scenes. It loads Three.js from a CDN
 (unpkg, then jsdelivr) on first use. No build step.
 

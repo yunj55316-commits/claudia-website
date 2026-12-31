@@ -1,6 +1,7 @@
 /* Shared backend helpers for Claudia on Vercel. */
 const crypto = require("crypto");
 const fs = require("fs");
+const os = require("os");
 const path = require("path");
 
 const Agents = require("./agents");
@@ -26,7 +27,8 @@ const SOL_USD_OVERRIDE = (process.env.SOL_USD || "").trim();
 const SOLANA_WALLET_ENV = (process.env.SOLANA_WALLET || "").trim();
 const GIST_ID = (process.env.DATA_GIST_ID || "").trim();
 const GH_TOKEN = (process.env.GITHUB_TOKEN || "").trim();
-const FALLBACK_FILE = "/tmp/claudia-data.json";
+// On Vercel only /tmp is writable; locally use the OS temp folder so it works on Windows too.
+const FALLBACK_FILE = process.env.VERCEL ? "/tmp/claudia-data.json" : path.join(os.tmpdir(), "claudia-data.json");
 const GIST_FILE = "claudia-data.json";
 
 let solPrice = { usd: 0, ts: 0 };

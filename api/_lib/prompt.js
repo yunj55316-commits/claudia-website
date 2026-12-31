@@ -90,12 +90,21 @@ function pickSkill(skill, message, workspace) {
 }
 
 function catalogText() {
-  const libs = catalog.libs.map((l) => "- " + l.name + " (" + l.use + "): " + l.url).join("\n");
-  const addons = ["controls", "loaders", "exporters", "postprocessing", "environments", "objects", "geometries"]
+  const libs = catalog.libs.map((l) => "- " + l.name + "@" + l.version + " (" + l.use + "): " + l.url).join("\n");
+  const addons = Object.keys(catalog.addons || {})
+    .sort()
     .map((g) => g + ": " + (catalog.addons[g] || []).join(", ")).join("\n");
-  return "\n\n# 3D plugins you may use\nThe SDK is the quickest route. When the request needs more (scene editing, models, cutscenes, physics, post effects), " +
+  const nested = Object.keys(catalog.nested || {})
+    .sort()
+    .map((g) => g + ": " + (catalog.nested[g] || []).join(", ")).join("\n");
+  const totalAddons = Object.values(catalog.addons || {}).reduce((n, a) => n + a.length, 0) +
+    Object.values(catalog.nested || {}).reduce((n, a) => n + a.length, 0);
+  return "\n\n# 3D plugins you may use (Three.js " + catalog.threeVersion + ", " + totalAddons + " official addons + " + catalog.libs.length + " libraries)\n" +
+    "The SDK is the quickest route. When the request needs more (scene editing, models, cutscenes, physics, post effects, node materials), " +
     "write plain Three.js instead with this import map before your module script:\n<script type=\"importmap\">" + JSON.stringify(catalog.importmap) + "</script>\n" +
-    "Official addons, imported as \"three/addons/<group>/<Name>.js\":\n" + addons + "\nLibraries (ES modules):\n" + libs;
+    "Official addons, imported as \"three/addons/<group>/<Name>.js\" (or the exact relative path shown for nested ones):\n" + addons +
+    (nested ? "\nNested addon paths (also under three/addons/):\n" + nested : "") +
+    "\nExtra helpers: " + (catalog.rootFiles || ["Addons.js"]).join(", ") + "\nLibraries (ES modules, import from the URL shown):\n" + libs;
 }
 
 function systemPrompt(body, req, message) {
