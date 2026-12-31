@@ -11,6 +11,15 @@ const PLAYBOOK =
   "6. Every querySelector must match an element you wrote. Guard null elements. Keep quotes, braces and tags balanced.\n" +
   "7. For follow-up edits, change only the files that need it, and keep everything that already worked.";
 
+const AGENT =
+  "\n\n# Work like an agent\n" +
+  "1. Understand: restate the goal to yourself and list what must work, including what the user implied but did not say.\n" +
+  "2. Explore: read the workspace files and reuse their names, structure and style.\n" +
+  "3. Plan: decide the files, the data shape and the main interactions before writing. For a large request, build the complete core first, then extras.\n" +
+  "4. Build: write complete files. Make reasonable choices yourself instead of stopping to ask; mention any important assumption at the end.\n" +
+  "5. Verify: trace the main user flow through your code line by line, then check every id, class, file link and event handler.\n" +
+  "After your reply the app runs static checks on your files and sends back anything broken for you to fix.";
+
 const KIT =
   "\n\n# Claudia UI Kit (built in: use it for a polished result with little code)\n" +
   "Add <link rel=\"stylesheet\" href=\"claudia-kit.css\"> before styles.css and <script src=\"claudia-kit.js\" defer></script>. " +
@@ -50,7 +59,7 @@ function pluginText() {
 }
 
 function boostText(is3d) {
-  return PLAYBOOK + ENGINEERING + (is3d ? "" : KIT) + pluginText() + REVIEW;
+  return AGENT + PLAYBOOK + ENGINEERING + (is3d ? "" : KIT) + pluginText() + REVIEW;
 }
 
 /* ---------- auto-continue ---------- */

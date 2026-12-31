@@ -1,0 +1,99 @@
+/* Open layer: more breathing room, smooth open/close, agent timeline, effects. Loaded last. */
+
+/* ---------- roomier layout ---------- */
+.row{max-width:848px;padding-left:32px;padding-right:32px}
+.zone-inner,body:not(.has-chat) .zone-inner{max-width:800px}
+#messages{padding:36px 0 20px}
+.row.user{margin-bottom:30px}
+.row.assistant{margin-bottom:22px}
+.a-body{line-height:1.75}
+.bubble{padding:12px 18px;border-radius:20px 20px 6px 20px}
+.composer,body.has-chat .composer,body.dark .composer{border-radius:28px;padding:16px 14px 10px}
+body:not(.has-chat) .composer textarea{min-height:58px}
+.greeting{font-size:clamp(30px,3.6vw,44px);margin-bottom:28px}
+.starters{gap:14px;margin-top:20px}
+#topbar{background:transparent;border:0}
+
+/* ---------- message entrance ---------- */
+#messages .row{animation:rowIn .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rowIn{from{opacity:0;transform:translateY(14px)}}
+
+/* ---------- open and close ---------- */
+#sidebar{transition:margin-left .34s cubic-bezier(.22,1,.36,1),transform .34s cubic-bezier(.22,1,.36,1),visibility .34s}
+#artifact-panel{transition:margin-right .34s cubic-bezier(.22,1,.36,1),opacity .24s ease,translate .3s cubic-bezier(.22,1,.36,1),display .3s allow-discrete,visibility 0s}
+#artifact-panel[hidden]{opacity:0;translate:48px 0}
+body.ws-slid #artifact-panel{transition:margin-right .34s cubic-bezier(.22,1,.36,1),visibility 0s .34s}
+body.ws-resizing #artifact-panel{transition:none}
+.ap-body>*{animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0}}
+
+/* ---------- ambient light on a new chat ---------- */
+#main::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:1;transition:opacity .8s;
+  background:radial-gradient(38% 34% at 22% 24%,rgba(217,119,87,.16),transparent 70%),radial-gradient(34% 32% at 80% 30%,rgba(150,120,235,.13),transparent 70%),radial-gradient(44% 34% at 52% 88%,rgba(240,150,180,.12),transparent 70%);
+  animation:drift 18s ease-in-out infinite alternate}
+body.has-chat #main::before{opacity:0;animation-play-state:paused}
+@keyframes drift{to{transform:translate3d(2%,-2.5%,0) scale(1.06)}}
+
+/* ---------- composer glows while the agent works ---------- */
+@property --spin{syntax:"<angle>";initial-value:0deg;inherits:false}
+.composer{position:relative}
+body.is-working .composer::before{content:"";position:absolute;inset:-2px;border-radius:inherit;padding:2px;pointer-events:none;
+  background:conic-gradient(from var(--spin),transparent 0 45%,#d97757,#f48fb1,#8fa8ff,transparent 92%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  animation:spinRing 2.6s linear infinite}
+@keyframes spinRing{to{--spin:360deg}}
+
+/* ---------- touch and hover feedback ---------- */
+#send-btn{transition:transform .15s,filter .15s}
+#send-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+#send-btn:active{transform:scale(.9)}
+.nav-row,.rec-row,.icon-btn{transition:background .15s,transform .15s}
+.nav-row:active,.rec-row:active,.icon-btn:active{transform:scale(.97)}
+.starters button,.home-grid button{background-image:radial-gradient(180px circle at var(--mx,-200px) var(--my,-200px),rgba(217,119,87,.16),transparent 70%)}
+
+/* ---------- agent timeline ---------- */
+.agent-card{margin:0 0 18px;border:1px solid var(--line);border-radius:18px;background:var(--card);font-family:var(--sans);overflow:hidden;box-shadow:0 14px 36px -28px rgba(70,40,20,.5)}
+.agent-card.live{border-color:rgba(217,119,87,.4)}
+.agent-head{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:0 16px;text-align:left}
+.agent-orb{width:14px;height:14px;flex:none;border-radius:50%;background:linear-gradient(135deg,#ffb08f,#d97757)}
+.agent-card.live .agent-orb{animation:orb 1.4s ease-in-out infinite}
+@keyframes orb{0%,100%{box-shadow:0 0 0 0 rgba(217,119,87,.45);transform:scale(.85)}50%{box-shadow:0 0 0 7px rgba(217,119,87,0);transform:scale(1)}}
+.agent-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600}
+.agent-card.live .agent-title{background:linear-gradient(90deg,var(--ink) 35%,var(--clay) 50%,var(--ink) 65%) 0 0/220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 2.2s linear infinite}
+.agent-time{font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.agent-chev{color:var(--ink3);transition:transform .3s}
+.agent-card.open .agent-chev{transform:rotate(180deg)}
+.agent-body{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .34s cubic-bezier(.22,1,.36,1),visibility .34s}
+.agent-card.open .agent-body,.agent-card.live.open .agent-body{grid-template-rows:1fr;visibility:visible}
+.agent-body>div{overflow:hidden;min-height:0}
+.a-body .agent-steps{list-style:none;margin:0;padding:4px 16px 16px}
+.a-body .agent-steps>li{position:relative;display:flex;gap:12px;margin:0;padding-bottom:14px}
+.a-body .agent-steps>li:last-child{padding-bottom:0}
+.agent-steps>li:not(:last-child)::after{content:"";position:absolute;left:8px;top:21px;bottom:2px;width:1.5px;background:var(--line)}
+.agent-steps>li>i{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;display:grid;place-items:center;font:700 11px var(--sans);font-style:normal;color:#fff;background:#4f9d69}
+.agent-steps>li.warn>i{background:#c98a1b}
+.agent-steps>li.active>i{background:transparent;border:2px solid rgba(217,119,87,.25);border-top-color:var(--clay);animation:turn .8s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+.agent-steps>li.fresh{animation:rowIn .4s ease both}
+.agent-steps>li>div{min-width:0;flex:1;font-size:13.5px;line-height:1.45}
+.agent-steps b{font-weight:550}
+.agent-steps small{display:block;font-size:12px;color:var(--ink2);overflow-wrap:anywhere}
+.a-body .agent-files,.a-body .agent-notes{list-style:none;margin:8px 0 0;padding:0}
+.a-body .agent-files li{display:flex;justify-content:space-between;gap:10px;margin:0 0 4px;padding:6px 10px;border-radius:9px;background:var(--hover);font:12px var(--mono)}
+.agent-files span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.agent-files em{font-style:normal;color:var(--ink3);white-space:nowrap}
+.a-body .agent-files li.writing{background:linear-gradient(90deg,var(--hover) 30%,rgba(217,119,87,.22) 50%,var(--hover) 70%) 0 0/220% 100%;animation:shimmer 1.6s linear infinite}
+.a-body .agent-notes li{font-size:12px;color:var(--ink2);margin:0 0 3px;overflow-wrap:anywhere}
+
+@media (max-width:900px){
+  .row{padding-left:16px;padding-right:16px}
+  #messages{padding-top:20px}
+  .composer,body.has-chat .composer{border-radius:24px;padding:12px 8px 8px}
+  body:not(.has-chat) .composer textarea{min-height:46px}
+  .starters{gap:8px;margin-top:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  #messages .row,#main::before,.ap-body>*,.agent-orb,.agent-title,.agent-steps>li,.agent-files li,body.is-working .composer::before{animation:none !important}
+  .agent-card.live .agent-title{color:var(--ink)}
+  #sidebar,#artifact-panel,.agent-body{transition:none !important}
+}

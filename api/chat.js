@@ -2,6 +2,8 @@ const C = require("./_lib/claudia");
 const P = require("./_lib/prompt");
 const B = require("./_lib/boost");
 const Agents = require("./_lib/agents");
+const V = require("./_lib/verify");
+const W = globalThis.ClaudiaWorkspace;
 
 function callAgent(agent, messages, maxTokens, signal, temperature) {
   const body = { model: Agents.modelName(agent), messages, stream: true };
@@ -82,7 +84,49 @@ async function fullReply(first, again, emit, started) {
     if (out.text.length === before.length) break;
   }
   if (!out.text) emit({ type: "error", message: "The model returned an empty reply. Please try again." });
-  else if (finish === "length") emit({ type: "error", message: "The reply hit the length limit. Send \"continue\" to finish." });
+  return { text: out.text, finish };
+}
+
+/* The agent loop after a build: check the files, repair what fails, check again. */
+async function checkAndRepair(reply, workspace, askFix, emit, step, started) {
+  let changed = V.filesIn(reply.text);
+  if (!changed.length) {
+    step("check", "done", "Reviewed the answer", "No files changed");
+    return reply.finish;
+  }
+  let finish = reply.finish, said = reply.text;
+  for (let round = 1; ; round++) {
+    const id = "check" + round;
+    step(id, "active", round === 1 ? "Checking the files" : "Checking again", changed.length + (changed.length === 1 ? " file" : " files"));
+    const issues = V.verify(changed, workspace);
+    if (!issues.length) {
+      step(id, "done", round === 1 ? "Checked the files" : "Checked again", "No problems found by static checks");
+      return finish;
+    }
+    const summary = issues.length + (issues.length === 1 ? " problem" : " problems");
+    const notes = issues.map((i) => i.path + ": " + i.message);
+    step(id, "warn", "Found " + summary, "", notes);
+    // two repair rounds at most, and never start one close to the function time limit
+    if (round > 2 || Date.now() - started > 170000) return finish;
+    step("fix" + round, "active", "Fixing " + summary, "");
+    const r = await askFix(said, V.fixPrompt(issues));
+    if (!r.ok) {
+      step("fix" + round, "warn", "Could not run the repair", "Model API error " + r.status);
+      return finish;
+    }
+    emit({ type: "text_start" });
+    const out = { text: "" };
+    finish = await pipeReply(r, emit, started, out);
+    const fixed = V.filesIn(out.text);
+    if (!fixed.length) {
+      step("fix" + round, "warn", "No corrected files came back", "");
+      return finish;
+    }
+    step("fix" + round, "done", "Repaired", fixed.map((f) => f.path).join(", "));
+    said = out.text;
+    workspace = W.merge(workspace, changed);
+    changed = fixed;
+  }
 }
 
 module.exports = async function handler(req, res) {
@@ -156,6 +200,14 @@ module.exports = async function handler(req, res) {
   if (!message) message = "Hello";
 
   const built = P.systemPrompt(body, req, String(body.message || ""));
+  // the timeline the chat shows: only real stages of this request are reported
+  const step = (id, state, label, detail, notes) => {
+    if (built.building) emit({ type: "agent", id, state, label, detail: detail || "", notes });
+  };
+  const workspace = Array.isArray(body.workspace) ? body.workspace.filter((f) => f && f.path && typeof f.code === "string") : [];
+  step("read", "done", "Read your request", workspace.length ? workspace.length + " workspace " + (workspace.length === 1 ? "file" : "files") + " loaded" : images.length ? images.length + " image(s) attached" : "New project");
+  if (built.skill) step("skill", "done", "Loaded skill", built.skill);
+  step("work", "active", "Planning and building", agent.label);
   const msgs = [{ role: "system", content: built.system }, ...P.trimHistory(body.history)];
   const userText = message + P.workspaceBlock(body.workspace);
   const msgsTextOnly = msgs.slice();
@@ -190,7 +242,18 @@ module.exports = async function handler(req, res) {
       const again = (soFar) => callAgent(agent,
         msgs.concat({ role: "assistant", content: soFar }, { role: "user", content: B.CONTINUE_PROMPT }),
         built.maxTokens, ctl.signal, temp);
-      await fullReply(r, again, emit, started);
+      const reply = await fullReply(r, again, emit, started);
+      let finish = reply.finish;
+      if (reply.text) {
+        step("work", "done", "Planned and built", agent.label);
+        if (built.building) {
+          const askFix = (said, ask) => callAgent(agent,
+            msgs.concat({ role: "assistant", content: said }, { role: "user", content: ask }),
+            built.maxTokens, ctl.signal, 0.2);
+          finish = await checkAndRepair(reply, workspace, askFix, emit, step, started);
+        }
+      }
+      if (reply.text && finish === "length") emit({ type: "error", message: "The reply hit the length limit. Send \"continue\" to finish." });
       emit({ type: "done", model: modelId, seconds: Number(((Date.now() - started) / 1000).toFixed(1)) });
     }
   } catch (e) {

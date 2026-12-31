@@ -469,6 +469,7 @@ body.dark .sb-search input::placeholder,body.dark .composer textarea::placeholde
 <link rel="stylesheet" href="/css/flow.css">
 <link rel="stylesheet" href="/css/scene.css">
 <link rel="stylesheet" href="/css/alive.css">
+<link rel="stylesheet" href="/css/open.css">
 </head>
 <body>
 <div id="app">
@@ -679,6 +680,7 @@ body.dark .sb-search input::placeholder,body.dark .composer textarea::placeholde
 <script src="/js/workspace.js"></script>
 <script src="/js/preview.js"></script>
 <script src="/js/studio.js"></script>
+<script src="/js/agent.js"></script>
 <script src="/intro/boot.js"></script>
 <script>
 (function(){
@@ -1029,7 +1031,10 @@ body.dark .sb-search input::placeholder,body.dark .composer textarea::placeholde
         segs.push({t:"artifact", title: f.path, path: f.path, lang: f.lang, code: f.code});
       }
     }
-    msg.segs = segs;
+    // a repaired file replaces the earlier card instead of showing twice
+    const last = new Map();
+    segs.forEach((s, n) => { if(s.t === "artifact") last.set(s.path.toLowerCase(), n); });
+    msg.segs = segs.filter((s, n) => s.t !== "artifact" || last.get(s.path.toLowerCase()) === n);
     if(cut && !msg.error) msg.error = "The reply was cut off. Send \"continue\" to finish the file.";
     if(files.length){
       chat.undo = workspaceList().filter(f => f.code).map(f => ({path: f.path, lang: f.lang, code: f.code}));
@@ -1065,7 +1070,8 @@ body.dark .sb-search input::placeholder,body.dark .composer textarea::placeholde
     let html;
     if(msg.segs && msg.segs.length) html = segsHtml(msg.segs, streaming);
     else html = renderMarkdown(msg.content || "");
-    if(streaming) html = ClaudiaStudio.progress(msg) + html;
+    if(msg.agent && msg.agent.length) html = ClaudiaAgent.render(msg, streaming) + html;
+    else if(streaming) html = ClaudiaStudio.progress(msg) + html;
     if(streaming) html += '<span class="typing"></span>';
     if(msg.error) html += '<div class="err-msg">' + esc(msg.error) + '</div>';
     return html;
@@ -1488,6 +1494,7 @@ body.dark .sb-search input::placeholder,body.dark .composer textarea::placeholde
   const input = $("#input");
   function autoGrow(){ input.style.height = "auto"; input.style.height = Math.min(200, Math.max(24, input.scrollHeight)) + "px"; }
   function updateSend(){
+    document.body.classList.toggle("is-working", streaming);
     const has = input.value.trim().length > 0 || pendingFiles.length > 0;
     const sb = $("#send-btn");
     if(streaming){ sb.hidden = false; sb.classList.add("stop"); sb.title = "Stop generating"; }
@@ -1622,6 +1629,7 @@ body.dark .sb-search input::placeholder,body.dark .composer textarea::placeholde
     function anyContent(){ return msg.segs.some(s => (s.t === "text" && s.text.trim()) || s.t === "tool" || s.t === "artifact" || s.t === "think"); }
     function finish(){
       cancelPaint();
+      ClaudiaAgent.settle(msg);
       for(const s of msg.segs){ if(s.t === "think" && !s.done){ s.done = true; s.seconds = Math.max(1, Math.round((Date.now() - (s.started || Date.now())) / 1000)); } }
       ClaudiaStudio.resetBuilds(); updateStats();
       body.innerHTML = renderAssistantBody(msg, false);
@@ -1663,6 +1671,7 @@ body.dark .sb-search input::placeholder,body.dark .composer textarea::placeholde
           if(!line) continue;
           let ev; try { ev = JSON.parse(line.slice(6)); } catch(e){ continue; }
           if(ev.type === "text"){ curTextSeg().text += (ev.delta || ""); rerender(); }
+          else if(ev.type === "agent"){ ClaudiaAgent.update(msg, ev); rerender(); }
           else if(ev.type === "text_start"){ msg.segs.push({t:"text", text:""}); rerender(); }
           else if(ev.type === "thinking_start"){ thinkingNow = {t:"think", text:"", done:false, seconds:0, started: Date.now()}; msg.segs.push(thinkingNow); rerender(); }
           else if(ev.type === "thinking"){ const s = [...msg.segs].reverse().find(x => x.t === "think"); if(s) s.text += (ev.delta || ""); rerender(); }
@@ -1765,6 +1774,7 @@ body.dark .sb-search input::placeholder,body.dark .composer textarea::placeholde
       } else {
         for(const s of msg.segs){ if(s.t === "tool" && s.status === "running") s.status = "error"; }
         fileReply(chat, msg);
+        ClaudiaAgent.settle(msg);
         msg.error = "Could not get a reply: " + (err && err.message ? err.message : String(err));
         paint();
         acts.style.display = ""; acts.innerHTML = actionButtonsHtml(); wireActions(acts, assistantContent(msg));

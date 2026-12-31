@@ -123,7 +123,7 @@ function systemPrompt(body, req, message) {
     if (!(sk && sk.sdk)) out += catalogText();
     out += boostText(id === "3d-scene");
   }
-  return { system: out, maxTokens: effort.maxTokens, building };
+  return { system: out, maxTokens: effort.maxTokens, building, skill: sk ? sk.name : "" };
 }
 
 /* Newest messages first, within a character budget, so old builds never crowd out the chat. */
