@@ -1,4 +1,4 @@
-/* Studio extras: 3D building scene, thinking box and the always-open workspace. */
+/* Studio extras: build status, thinking line and the workspace panel. */
 (function (root) {
   "use strict";
   var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
@@ -189,7 +189,8 @@
   root.ClaudiaStudio = {
     building: building, doneIcon: doneIcon, resetBuilds: function () { births.clear(); },
     thinking: thinking, toggleThinking: toggleThinking, redraw: redraw, waiting: waiting,
-    docked: function () { return dockQuery.matches; },
+    /* The workspace stays closed until there is something to show or it is asked for. */
+    docked: function () { return false; },
     onDockChange: function (fn) { dockQuery.addEventListener("change", fn); },
     home: home, formats: IDEAS, stats: stats, setupPanel: setupPanel,
   };

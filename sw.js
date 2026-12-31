@@ -1,6 +1,6 @@
 /* super aii service worker: keeps the app installable and serves a fast shell. */
-const CACHE = "super-aii-v8";
-const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/css/ui.css", "/js/dialog.js"];
+const CACHE = "super-aii-v9";
+const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/css/ui.css", "/css/clean.css", "/js/dialog.js"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

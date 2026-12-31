@@ -166,7 +166,7 @@
     app.open();
   }
   function slideBack() {
-    if (!phone.matches) return setSlid(true);
+    if (!phone.matches) { setSlid(false); app.close(); return; }
     // close first: the preview can add history entries of its own
     app.close();
     if (history.state && history.state.ws) history.back();
@@ -270,12 +270,12 @@
     var button = $("#btn-panel");
     button.querySelector("b").textContent = count || "";
     button.setAttribute("aria-expanded", String(!isClosed()));
-    back.innerHTML = phone.matches ? "‹ Chat" : "Slide back ›";
+    back.innerHTML = phone.matches ? "‹ Chat" : "Close ›";
   }
 
   root.ClaudiaPro = { sync: sync, toggle: toggle };
   phone.addEventListener("change", sync);
-  if (!phone.matches && read(SLID_KEY, false)) setSlid(true);
+  setSlid(false);
   new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   sync();
 })(window);

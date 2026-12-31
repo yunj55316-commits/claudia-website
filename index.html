@@ -500,6 +500,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
 <link rel="stylesheet" href="/css/pro.css">
 <link rel="stylesheet" href="/css/topbar.css">
 <link rel="stylesheet" href="/css/ui.css">
+<link rel="stylesheet" href="/css/clean.css">
 </head>
 <body>
 <div id="app">
@@ -630,22 +631,18 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
             <button class="icon-btn" id="attach-btn" aria-label="Add files" title="Add files">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
             </button>
+            <button class="chip-plain" id="project-chip">Project
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
             <span class="sp"></span>
+            <button class="model-chip" id="model-chip"><span id="model-chip-name">Claudia · Qwen 4 35B A3B</span><span class="eff" id="model-chip-effort">Medium</span></button>
+            <button class="mode-btn" id="mode-btn">Manual</button>
             <button class="send-btn" id="send-btn" aria-label="Send" title="Send" hidden>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
             </button>
           </div>
         </div>
         <div id="slash-menu" hidden></div>
-        <div class="chips-row">
-          <button class="chip-plain" id="project-chip">Project
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>
-          </button>
-          <div class="chips-right">
-            <button class="model-chip" id="model-chip"><span id="model-chip-name">Claudia · Qwen 4 35B A3B</span><span class="eff" id="model-chip-effort">Medium</span></button>
-            <button class="mode-btn" id="mode-btn">Manual</button>
-          </div>
-        </div>
         <div id="disclaimer">Claudia is AI and can make mistakes.</div>
       </div>
     </div>
@@ -2597,6 +2594,8 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
   window.addEventListener("pointermove", snowPointerMove, {capture: true, passive: false});
   window.addEventListener("pointerup", snowPointerUp, true);
   window.addEventListener("pointercancel", snowPointerUp, true);
+  /* the chat column also changes width when the workspace or sidebar opens */
+  if(window.ResizeObserver) new ResizeObserver(() => { snowResize(); if(snowIsActive()) ensureDrift(); }).observe($("#main"));
   window.addEventListener("resize", () => {
     snowResize(); if(snowIsActive()) ensureDrift();
     if(!isMobile()){
