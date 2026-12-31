@@ -1,16 +1,15 @@
-/* Pro workspace: slide back, mobile gestures, editing, file tools, plugins and error fixing. */
+/* Pro workspace: slide back, mobile gestures, editing, file actions and error fixing. */
 (function (root) {
   "use strict";
   var $ = function (s) { return document.querySelector(s); };
   var app = root.ClaudiaApp;
   var panel = $("#artifact-panel");
   var phone = root.matchMedia("(max-width: 900px)");
-  var PLUG_KEY = "claudia_plugins_v1", SLID_KEY = "claudia_ws_slid_v1";
-  var catalog = null, errors = [], editing = null, drafts = {};
+  var SLID_KEY = "claudia_ws_slid_v1";
+  var errors = [], editing = null, drafts = {};
 
   function read(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } }
   function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-  var picked = read(PLUG_KEY, ["kit"]);
 
   function el(tag, attrs, html) {
     var n = document.createElement(tag);
@@ -30,8 +29,8 @@
   function cleanName(name) {
     return String(name || "").trim().replace(/\\/g, "/").replace(/^(\.?\/)+/, "").replace(/\.\.\//g, "").replace(/[<>"'`|?*]/g, "").slice(0, 120);
   }
-  function newFile() {
-    var name = cleanName(prompt("New file name", withCode().length ? "page.html" : "index.html"));
+  async function newFile() {
+    var name = cleanName(await root.ClaudiaDialog.prompt("New file name", withCode().length ? "page.html" : "index.html", { ok: "Create" }));
     if (!name) return;
     if (!/\.\w+$/.test(name)) name += ".html";
     if (app.files().some(function (f) { return f.path.toLowerCase() === name.toLowerCase(); })) return app.toast("That file already exists");
@@ -59,9 +58,9 @@
       app.toast(files.length + " file(s) added" + (skipped ? ", " + skipped + " too large" : ""));
     });
   });
-  function removeFile() {
+  async function removeFile() {
     var f = app.selected(), chat = app.chat();
-    if (!f || !chat || !confirm("Delete " + f.path + "?")) return;
+    if (!f || !chat || !await root.ClaudiaDialog.confirm("Delete " + f.path + "?", { ok: "Delete", danger: true })) return;
     var key = f.path.toLowerCase();
     chat.undo = snapshot();
     chat.workspaceFiles = (chat.workspaceFiles || []).filter(function (x) { return x.path.toLowerCase() !== key; });
@@ -126,20 +125,35 @@
   var back = el("button", { id: "pro-back", type: "button" });
   $(".ap-head").prepend(back);
   var bar = el("div", { class: "pro-bar" },
-    '<button data-pro="edit" class="when-view">✏️ Edit</button>' +
-    '<button data-pro="save" class="when-edit primary">✓ Save</button>' +
-    '<button data-pro="cancel" class="when-edit">Cancel</button>' +
-    '<button data-pro="polish" class="when-view">✨ Polish</button>' +
-    '<button data-pro="new">＋ New</button><button data-pro="upload">⬆ Upload</button>' +
-    '<button data-pro="undo">↶ Undo</button><button data-pro="delete">🗑 Delete</button>' +
-    '<button data-pro="tools">🧰 Plugins</button>');
+    '<button data-pro="cancel">Cancel</button><button data-pro="save" class="primary">✓ Save changes</button>');
   $(".ap-head").after(bar);
+  var more = el("button", { id: "pro-more", type: "button", title: "File actions", "aria-label": "File actions", "aria-haspopup": "menu" }, "⋯");
+  $("#ap-close").before(more);
+  more.addEventListener("click", function () {
+    document.querySelectorAll(".menu-pop").forEach(function (n) { n.remove(); });
+    var has = !!app.selected() && !panel.classList.contains("is-home");
+    var items = [
+      has && !editing && ["edit", "✏️ Edit file"],
+      has && !editing && ["polish", "✨ Polish project"],
+      ["new", "＋ New file"],
+      ["upload", "⬆ Upload files"],
+      has && ["undo", "↶ Undo last change"],
+      has && ["delete", "🗑 Delete file"]
+    ].filter(Boolean);
+    var menu = el("div", { class: "menu-pop pro-menu" }, items.map(function (i) {
+      return '<button type="button" data-pro="' + i[0] + '">' + i[1] + "</button>";
+    }).join(""));
+    document.body.appendChild(menu);
+    var r = more.getBoundingClientRect();
+    menu.style.top = r.bottom + 6 + "px";
+    menu.style.left = Math.max(8, Math.min(root.innerWidth - menu.offsetWidth - 8, r.right - menu.offsetWidth)) + "px";
+    setTimeout(function () {
+      document.addEventListener("click", function hide() { menu.remove(); document.removeEventListener("click", hide); });
+    }, 0);
+  });
   var errorBar = el("div", { class: "pro-errors", role: "alert" }, '<span></span><button data-pro="fix">Fix it</button><button data-pro="dismiss" aria-label="Dismiss">✕</button>');
   errorBar.hidden = true;
   $("#ap-body").after(errorBar);
-  var chip = el("button", { class: "chip-plain", type: "button", "data-pro": "tools" }, "🧰 Tools <b></b>");
-  $("#project-chip").after(chip);
-
   /* ---------- slide back ---------- */
   function setSlid(on) {
     document.body.classList.toggle("ws-slid", on);
@@ -198,40 +212,15 @@
     if (phone.matches && e.target.closest("#ap-home [data-idea]")) setTimeout(slideBack, 0);
   }, true);
 
-  /* ---------- plugins and build formats ---------- */
-  function loadCatalog() {
-    if (catalog) return Promise.resolve(catalog);
-    return fetch("/plugins/web-plugins.json").then(function (r) { return r.json(); }).then(function (d) { catalog = d.plugins; return catalog; });
-  }
-  function openTools() {
-    var body = app.modal("Tools & plugins", '<div class="sb-empty">Loading…</div>');
-    loadCatalog().then(function (list) {
-      var groups = {};
-      list.forEach(function (p) { (groups[p.tags] = groups[p.tags] || []).push(p); });
-      body.innerHTML = '<div class="pro-label">Build formats</div><div class="pro-formats">' +
-        root.ClaudiaStudio.formats.map(function (f, i) { return '<button data-format="' + i + '">' + f[0] + " " + esc(f[1]) + "</button>"; }).join("") +
-        '</div><div class="pro-note">Plugins that are on are sent to Qwen or GLM with the correct links.</div>' +
-        Object.keys(groups).map(function (g) {
-          return '<div class="pro-label">' + esc(g) + "</div>" + groups[g].map(function (p) {
-            return '<label class="pro-plug"><span class="ic">' + p.icon + "</span><span><b>" + esc(p.name) + "</b><small>" + esc(p.about) +
-              '</small></span><input type="checkbox" value="' + p.id + '"' + (picked.indexOf(p.id) >= 0 ? " checked" : "") + "></label>";
-          }).join("");
-        }).join("");
-      body.querySelectorAll("input").forEach(function (box) {
-        box.addEventListener("change", function () {
-          picked = Array.from(body.querySelectorAll("input:checked")).map(function (b) { return b.value; });
-          write(PLUG_KEY, picked); sync();
-        });
-      });
-      body.querySelectorAll("[data-format]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          $("#overlay").hidden = true;
-          if (phone.matches && !panel.hidden) slideBack();
-          setTimeout(function () { app.fill(root.ClaudiaStudio.formats[b.dataset.format][2]); }, 60);
-        });
-      });
-    }).catch(function () { body.innerHTML = '<div class="sb-empty">Could not load plugins.</div>'; });
-  }
+  /* ---------- quick starts on the new chat screen ---------- */
+  var quick = el("div", { class: "quick" }, root.ClaudiaStudio.formats.slice(0, 4).map(function (f, i) {
+    return '<button type="button" data-quick="' + i + '"><i aria-hidden="true">' + f[0] + "</i>" + esc(f[1]) + "</button>";
+  }).join(""));
+  $(".empty-inner").appendChild(quick);
+  quick.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-quick]");
+    if (b) app.fill(root.ClaudiaStudio.formats[b.dataset.quick][2]);
+  });
 
   function polish() {
     if (!withCode().length) return app.toast("Add or build some files first");
@@ -241,7 +230,7 @@
   var actions = {
     polish: polish,
     edit: startEdit, save: saveEdit, cancel: function () { stopEdit(false); }, new: newFile,
-    upload: function () { picker.click(); }, undo: undo, delete: removeFile, tools: openTools,
+    upload: function () { picker.click(); }, undo: undo, delete: removeFile,
     dismiss: function () { errors = []; errorBar.hidden = true; },
     fix: function () {
       var text = "Fix these errors from the preview and send the complete corrected files:\n- " + errors.slice(0, 5).join("\n- ");
@@ -282,11 +271,9 @@
     button.querySelector("b").textContent = count || "";
     button.setAttribute("aria-expanded", String(!isClosed()));
     back.innerHTML = phone.matches ? "‹ Chat" : "Slide back ›";
-    bar.classList.toggle("no-file", !f || panel.classList.contains("is-home"));
-    chip.querySelector("b").textContent = picked.length || "";
   }
 
-  root.ClaudiaPro = { plugins: function () { return picked; }, sync: sync, toggle: toggle };
+  root.ClaudiaPro = { sync: sync, toggle: toggle };
   phone.addEventListener("change", sync);
   if (!phone.matches && read(SLID_KEY, false)) setSlid(true);
   new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ["class"] });

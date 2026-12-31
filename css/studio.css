@@ -39,7 +39,8 @@ body.dark .tool-card.think.live{background:linear-gradient(160deg,#33302e,#2a272
 .ground{position:absolute;left:-90px;top:-90px;width:180px;height:180px;border-radius:14px;background:repeating-linear-gradient(0deg,#ffffff1c 0 1px,transparent 1px 20px),repeating-linear-gradient(90deg,#ffffff1c 0 1px,transparent 1px 20px),#2c1b3d;box-shadow:0 0 50px #ff6f9160}
 .floor,.ghost{position:absolute;left:-34px;top:-34px;width:68px;height:68px;transform-style:preserve-3d;transform:translateZ(calc(var(--i) * 20px))}
 .floor{animation:drop .6s cubic-bezier(.3,1.4,.5,1) both}
-@keyframes drop{from{opacity:0;transform:translateZ(calc(var(--i) * 20px + 110px))}to{opacity:1;transform:translateZ(calc(var(--i) * 20px))}}
+/* no opacity here: animating it flattens the 3D and hides the walls and windows */
+@keyframes drop{from{visibility:hidden;transform:translateZ(calc(var(--i) * 20px + 110px))}to{visibility:visible;transform:translateZ(calc(var(--i) * 20px))}}
 .floor b{position:absolute;display:block}
 .floor .top{inset:0;transform:translateZ(19px);background:linear-gradient(135deg,#ffd9c4,#f4a98a);border:1px solid #fff6}
 .floor .front,.floor .side{width:68px;height:19px;background:repeating-linear-gradient(90deg,transparent 0 7px,#ffe29a 7px 14px,transparent 14px 17px) 0 5px/100% 9px no-repeat,#d97757}
@@ -56,6 +57,25 @@ body.dark .tool-card.think.live{background:linear-gradient(160deg,#33302e,#2a272
 .build-title .shimmer{background-image:linear-gradient(90deg,#ffab87 30%,#fff 50%,#ffab87 70%)}
 .build-sub{font-size:12px;color:#d9c6d6;margin-top:2px}
 .build-line{display:block;margin-top:6px;min-height:17px;font:11.5px var(--mono);color:#8ee6a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.build-card{border:1px solid #ffffff1f;border-radius:22px}
+.build-stage{height:250px;background:linear-gradient(#1c1233,#43264f 62%,#8a4a63)}
+.build-world{top:74%}
+.floor:nth-of-type(even) .top{background:linear-gradient(135deg,#ffe6d6,#f7b79a)}
+.build-stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:twinkle 2.4s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.15}}
+.build-moon{position:absolute;right:26px;top:22px;width:30px;height:30px;border-radius:50%;background:#ffe9c7;box-shadow:0 0 30px 6px #ffd9a055}
+.build-skyline{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;gap:3px;opacity:.55}
+.build-skyline i{flex:1;border-radius:3px 3px 0 0;background:repeating-linear-gradient(transparent 0 7px,#ffd27a40 7px 10px) 4px 3px/calc(100% - 8px) 100% no-repeat,#24142f}
+.build-badge{position:absolute;left:12px;top:12px;z-index:2;display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;background:#0006;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.build-badge i{width:7px;height:7px;border-radius:50%;background:#7dffa8;box-shadow:0 0 8px #7dffa8;animation:twinkle 1.2s ease-in-out infinite}
+.build-bar{height:4px;overflow:hidden;background:#ffffff14}
+.build-bar i{display:block;width:40%;height:100%;border-radius:9px;background:linear-gradient(90deg,#ff8a65,#f48fb1,#8fb3ff);animation:buildbar 1.6s ease-in-out infinite}
+@keyframes buildbar{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+.build-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.build-head .build-title{min-width:0}
+.build-kind{flex:none;padding:3px 10px;border-radius:999px;background:#ffffff17;font-size:11px;font-weight:600;color:#ffd9c4}
+.build-info .build-line{margin-top:9px;padding:7px 10px;border-radius:9px;background:#0005}
 
 /* finished files: small 3D tower */
 .artifact-card{transition:transform .2s,box-shadow .2s}
@@ -113,5 +133,5 @@ body.dark .home-intro{background:#f5f4ef !important;color:#111 !important}
 }
 @media (max-width:900px){
   .ap-resize,#ap-expand{display:none}
-  .build-stage{height:200px}
+  .build-stage{height:215px}
 }

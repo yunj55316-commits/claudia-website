@@ -34,6 +34,7 @@
   #fallback{ display:none; position:fixed; z-index:5; left:50%; top:50%; transform:translate(-50%,-50%); text-align:center;
     max-width:80vw; color:var(--dim); font-size:14px; line-height:1.5; }
 </style>
+<link rel="stylesheet" href="/css/ui.css">
 </head>
 <body>
 <div id="scene"></div>
@@ -45,7 +46,7 @@
 <main>
   <div class="eyebrow">Claudia 3D SDK</div>
   <h1>Worlds in one file.</h1>
-  <p class="sub">A glossy stage, a spiral galaxy, an orbiting system and clickable 3D objects. Built with the Claudia 3D SDK helpers: floor, grid, text, tube, orbit and pick.</p>
+  <p class="sub">A glossy stage, a spiral galaxy, an orbiting system and clickable 3D objects. Built with the Claudia 3D SDK helpers: floor, grid, tube, orbit and pick.</p>
 </main>
 <div class="hint" id="hint">Drag to orbit · scroll to zoom · click an object</div>
 <div id="pick-tip"></div>
@@ -117,8 +118,6 @@
     scene.particles({ count: 700, shape: "sphere", radius: 18, color: "#ffb38a", size: 0.035, opacity: 0.55 });
 
     // 3D label above the stage
-    scene.text({ text: "CLAUDIA", size: 0.62, color: "#fff4ea", glow: "#ff8a50", position: [0, 3.05, 0], opacity: 0.95 });
-    scene.text({ text: "the next-gen Claude", size: 0.26, color: "#ffcfae", position: [0, 2.5, 0], opacity: 0.85, pixelSize: 64, weight: "500", font: "system-ui, sans-serif" });
 
     // Extra warm rim light for the stage
     scene.light({ type: "point", color: "#ff9a5c", intensity: 90, position: [-4, 2.2, 3] });
