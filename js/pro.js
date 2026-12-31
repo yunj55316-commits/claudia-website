@@ -129,6 +129,7 @@
     '<button data-pro="edit" class="when-view">✏️ Edit</button>' +
     '<button data-pro="save" class="when-edit primary">✓ Save</button>' +
     '<button data-pro="cancel" class="when-edit">Cancel</button>' +
+    '<button data-pro="polish" class="when-view">✨ Polish</button>' +
     '<button data-pro="new">＋ New</button><button data-pro="upload">⬆ Upload</button>' +
     '<button data-pro="undo">↶ Undo</button><button data-pro="delete">🗑 Delete</button>' +
     '<button data-pro="tools">🧰 Plugins</button>');
@@ -136,8 +137,6 @@
   var errorBar = el("div", { class: "pro-errors", role: "alert" }, '<span></span><button data-pro="fix">Fix it</button><button data-pro="dismiss" aria-label="Dismiss">✕</button>');
   errorBar.hidden = true;
   $("#ap-body").after(errorBar);
-  var tab = el("button", { id: "pro-tab", type: "button", "aria-label": "Open workspace" });
-  document.body.appendChild(tab);
   var chip = el("button", { class: "chip-plain", type: "button", "data-pro": "tools" }, "🧰 Tools <b></b>");
   $("#project-chip").after(chip);
 
@@ -159,7 +158,6 @@
     if (history.state && history.state.ws) history.back();
   }
   back.addEventListener("click", slideBack);
-  tab.addEventListener("click", openWorkspace);
   root.addEventListener("popstate", function () { if (phone.matches && !panel.hidden) { stopEdit(true); app.close(); } });
   var wasOpen = false;
   new MutationObserver(function () {
@@ -170,6 +168,9 @@
     if (panel.hidden) stopEdit(true);
     sync();
   }).observe(panel, { attributes: true, attributeFilter: ["hidden"] });
+
+  function isClosed() { return phone.matches ? panel.hidden : document.body.classList.contains("ws-slid") || panel.hidden; }
+  function toggle() { (isClosed() ? openWorkspace : slideBack)(); }
 
   var touch = null;
   document.addEventListener("touchstart", function (e) {
@@ -188,13 +189,12 @@
   document.addEventListener("keydown", function (e) {
     if ((e.ctrlKey || e.metaKey) && e.key === "\\") {
       e.preventDefault();
-      var closed = phone.matches ? panel.hidden : document.body.classList.contains("ws-slid");
-      (closed ? openWorkspace : slideBack)();
+      toggle();
     }
   });
   // asking to see a file brings the workspace back
   document.addEventListener("click", function (e) {
-    if (!phone.matches && e.target.closest("[data-open-artifact], #btn-panel")) setSlid(false);
+    if (!phone.matches && e.target.closest("[data-open-artifact]")) setSlid(false);
     if (phone.matches && e.target.closest("#ap-home [data-idea]")) setTimeout(slideBack, 0);
   }, true);
 
@@ -233,7 +233,13 @@
     }).catch(function () { body.innerHTML = '<div class="sb-empty">Could not load plugins.</div>'; });
   }
 
+  function polish() {
+    if (!withCode().length) return app.toast("Add or build some files first");
+    if (phone.matches) slideBack();
+    setTimeout(function () { app.ask("Polish my whole project: read every file, then fix the design, mobile layout and anything broken."); }, 60);
+  }
   var actions = {
+    polish: polish,
     edit: startEdit, save: saveEdit, cancel: function () { stopEdit(false); }, new: newFile,
     upload: function () { picker.click(); }, undo: undo, delete: removeFile, tools: openTools,
     dismiss: function () { errors = []; errorBar.hidden = true; },
@@ -272,16 +278,17 @@
     var f = app.selected();
     if (editing && (!f || f.path !== editing.path || draftKey(f.path) !== editing.key || !$("#ap-body").classList.contains("show-code"))) stopEdit(true);
     var count = withCode().length;
-    var closed = phone.matches ? panel.hidden : document.body.classList.contains("ws-slid");
-    tab.hidden = !closed;
-    tab.innerHTML = "<span>‹</span> Workspace" + (count ? " <b>" + count + "</b>" : "");
+    var button = $("#btn-panel");
+    button.querySelector("b").textContent = count || "";
+    button.setAttribute("aria-expanded", String(!isClosed()));
     back.innerHTML = phone.matches ? "‹ Chat" : "Slide back ›";
     bar.classList.toggle("no-file", !f || panel.classList.contains("is-home"));
     chip.querySelector("b").textContent = picked.length || "";
   }
 
-  root.ClaudiaPro = { plugins: function () { return picked; }, sync: sync };
+  root.ClaudiaPro = { plugins: function () { return picked; }, sync: sync, toggle: toggle };
   phone.addEventListener("change", sync);
   if (!phone.matches && read(SLID_KEY, false)) setSlid(true);
+  new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   sync();
 })(window);

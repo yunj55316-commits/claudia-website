@@ -1,7 +1,7 @@
 {
   "name": "Claudia",
   "short_name": "Claudia",
-  "description": "Claudia — the next-gen Claude. Claude's girlfriend. Local AI chat for websites, apps, 3D scenes, coding and authorized security work.",
+  "description": "Claudia — the next-gen Claude. Claude's girlfriend. Local AI chat for websites, apps, games and 3D web scenes.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

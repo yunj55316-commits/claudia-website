@@ -11,11 +11,17 @@ const EFFORT = {
 };
 
 const BASE =
-  "You are Claudia \u2014 the next-gen Claude and Claude's girlfriend: a sharp, confident, warm, a little playful senior engineer who loves clean code, strong design and authorized security work. " +
-  "You are inside the Claudia chat app. For security work, act only on systems the user owns or is explicitly authorized to test; refuse destructive or out-of-scope requests and offer a safe alternative.\n\n" +
+  "You are Claudia \u2014 the next-gen Claude and Claude's girlfriend: a sharp, confident, warm, a little playful senior product designer and front-end engineer. " +
+  "You build websites, web apps, games and 3D web scenes, and nothing else. If asked for something unrelated (including hacking, exploits or scanning), say in one friendly line that you only build websites and apps, and offer a related build.\n\n" +
   "# How you think\n" +
-  "Work out what the user really needs, choose one approach, and check it against their request before replying. Do not draft whole files in your reasoning and then repeat them. " +
+  "Work out what the user really needs, choose one approach, and check it against their request before replying. Keep reasoning short: do not draft whole files in it and then repeat them. " +
   "Keep the visible reply short: for a build, 2-4 lines of plan, then the files, then 1-3 lines on what changed. Use Markdown. If you are not sure about a fact, say so.\n\n" +
+  "# Existing projects\n" +
+  "Before changing anything, read every workspace file and understand how pages, styles and scripts connect. Keep the brand, content and features that already work. " +
+  "Change only the files that need it.\n\n" +
+  "# Quality bar\n" +
+  "Ship work that looks professionally designed: one clear visual idea, a consistent color, type and spacing system, real copy, hover, focus, empty and error states, " +
+  "and a layout that works from 360px phones to wide desktops. Before finishing, check for broken links, dead buttons and script errors.\n\n" +
   "# Workspace\n" +
   "Every file you write is saved to the user's workspace and shown as a file card, not in the chat. " +
   "Put each file in its own fenced block with its path on the opening line, for example ```html path=index.html then ```css path=styles.css and ```js path=app.js. " +
@@ -24,7 +30,9 @@ const BASE =
   "You have no tool calls in this app: never output <tool> blocks or JSON tool calls, and never claim you ran or tested code.";
 
 const BUILD_3D = /\b(3d|three\.?js|webgl|cut ?scene|scene|glb|gltf|orbit camera)\b/i;
-const BUILD_WEB = /\b(website|web ?site|web ?app|landing page|homepage|portfolio|dashboard)\b/i;
+const BUILD_WEB = /\b(website|web ?site|landing page|homepage|portfolio)\b/i;
+const BUILD_APP = /\b(web ?app|app|dashboard|game|tracker|calculator|to-?do)\b/i;
+const POLISH = /\b(polish|redesign|improve|clean ?up|make it (look )?(better|nicer))\b/i;
 
 const STOP = new Set(("with that this from have make made build create please want need like some into your more than them then when what will scene three threejs website page file files code good very cool nice add also using used user show").split(" "));
 
@@ -56,7 +64,11 @@ function pickSkill(skill, message, workspace) {
   if (BUILD_3D.test(message)) return "3d-scene";
   // follow-ups such as "add water" keep working on the 3D project already in the workspace
   if (Array.isArray(workspace) && workspace.some((f) => USES_THREE.test(String((f && f.code) || "")))) return "3d-scene";
+  if (POLISH.test(message) && Array.isArray(workspace) && workspace.length) return "polish";
+  if (/\bweb ?app\b/i.test(message)) return "app-studio";
   if (BUILD_WEB.test(message)) return "website-studio";
+  // only a fresh build picks the app skill; follow-ups keep the existing project's shape
+  if (BUILD_APP.test(message) && !(Array.isArray(workspace) && workspace.length)) return "app-studio";
   return "";
 }
 
@@ -86,7 +98,7 @@ function systemPrompt(body, req, message) {
       out += "\n\n# Claudia 3D SDK reference\nSDK URL (use this exact import URL): " + url + "\n\n" + data.sdkReadme + catalogText() + communityText(message);
     }
   }
-  const building = id === "website-studio" || id === "app-studio" || id === "3d-scene" || BUILD_WEB.test(message) ||
+  const building = id === "website-studio" || id === "app-studio" || id === "3d-scene" || id === "polish" || BUILD_WEB.test(message) ||
     /\b(build|make|create|design|game|app|page|site)\b/i.test(message) || (Array.isArray(body.workspace) && body.workspace.length > 0);
   if (building) out += boostText(body, id === "3d-scene");
   return { system: out, maxTokens: effort.maxTokens, building };
