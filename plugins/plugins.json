@@ -1,6 +1,31 @@
 {
   "plugins": [
     {
+      "id": "scene-editor",
+      "name": "3D Scene Studio Editor",
+      "icon": "🎬",
+      "tagline": "Edit 3D scenes in the browser",
+      "description": "Add, move, rotate, scale and recolor objects, import and export .glb, and send the scene to your workspace.",
+      "tags": [
+        "3d",
+        "editor"
+      ],
+      "open": "/studio.html"
+    },
+    {
+      "id": "3d-catalog",
+      "name": "3D Plugin Library",
+      "icon": "🧩",
+      "tagline": "274 Three.js addons and 26 libraries",
+      "description": "Loaded into Claudia automatically for 3D requests. Search and copy imports in the editor.",
+      "tags": [
+        "3d",
+        "plugins"
+      ],
+      "skill": "3d-scene",
+      "open": "/studio.html"
+    },
+    {
       "id": "3d-scene-studio",
       "name": "3D Scene Studio",
       "icon": "🧊",
@@ -10,7 +35,12 @@
       "sdk": "/sdk/claudia-3d.js",
       "demo": "/sdk/demo.html",
       "docs": "/sdk/README.md",
-      "tags": ["3D", "Three.js", "SDK", "Websites"]
+      "tags": [
+        "3D",
+        "Three.js",
+        "SDK",
+        "Websites"
+      ]
     },
     {
       "id": "3d-showcase",
@@ -22,7 +52,12 @@
       "sdk": "/sdk/claudia-3d.js",
       "demo": "/sdk/showcase.html",
       "docs": "/sdk/README.md",
-      "tags": ["3D", "Showcase", "SDK", "Demo"]
+      "tags": [
+        "3D",
+        "Showcase",
+        "SDK",
+        "Demo"
+      ]
     },
     {
       "id": "website-studio",
@@ -31,7 +66,11 @@
       "tagline": "High-end landing pages and business sites",
       "description": "Plans the brand, palette and sections, then writes real copy and a complete responsive HTML page with navigation, hero, features, proof, FAQ and footer.",
       "skill": "website-studio",
-      "tags": ["Websites", "Landing page", "Responsive"]
+      "tags": [
+        "Websites",
+        "Landing page",
+        "Responsive"
+      ]
     },
     {
       "id": "app-studio",
@@ -40,7 +79,11 @@
       "tagline": "Working web apps with state and mobile support",
       "description": "Builds real interactive apps in one HTML file: localStorage state, dialogs as bottom sheets on mobile, keyboard shortcuts, empty and loading states.",
       "skill": "app-studio",
-      "tags": ["Apps", "Mobile", "Popups"]
+      "tags": [
+        "Apps",
+        "Mobile",
+        "Popups"
+      ]
     },
     {
       "id": "mobile-polish",
@@ -49,7 +92,11 @@
       "tagline": "Polish an existing page for phones and popups",
       "description": "Turns a desktop page into a mobile-friendly one: safe areas, 44 px touch targets, bottom-sheet popups, no overflow, better type and focus states.",
       "skill": "mobile-polish",
-      "tags": ["Mobile", "Polish", "Popups"]
+      "tags": [
+        "Mobile",
+        "Polish",
+        "Popups"
+      ]
     },
     {
       "id": "coding-agent",
@@ -58,7 +105,11 @@
       "tagline": "Claudia CLI style coding: read, plan, write, run, test, fix",
       "description": "Works like the Claudia terminal agent: reads your workspace files, plans briefly, writes full files, runs commands, checks real output and fixes errors. Use it for scripts, programs and multi-file projects.",
       "skill": "coding",
-      "tags": ["Coding", "Agent", "Workspace"]
+      "tags": [
+        "Coding",
+        "Agent",
+        "Workspace"
+      ]
     },
     {
       "id": "debug-fix",
@@ -67,7 +118,11 @@
       "tagline": "Find the root cause and return fixed code",
       "description": "Explains the likely cause in one sentence, returns the full fixed file when you share one, and gives a short test to confirm the fix.",
       "skill": "debug-fix",
-      "tags": ["Debug", "Fix", "Code"]
+      "tags": [
+        "Debug",
+        "Fix",
+        "Code"
+      ]
     },
     {
       "id": "red-team",
@@ -76,7 +131,11 @@
       "tagline": "Authorized engagement playbook: scope, recon, validation, report",
       "description": "The Claudia CLI red team workflow: rules of engagement first, passive then active recon, vulnerability analysis, smallest proof of impact, cleanup and report. In-scope targets only.",
       "skill": "red-team",
-      "tags": ["Security", "Red team", "Authorized"]
+      "tags": [
+        "Security",
+        "Red team",
+        "Authorized"
+      ]
     },
     {
       "id": "web-app-testing",
@@ -85,7 +144,11 @@
       "tagline": "Web app and API testing checklist",
       "description": "Access control, IDOR, auth and session, JWT, SQL and NoSQL injection, XSS, SSRF, file upload, path traversal and business logic checks for apps you are allowed to test.",
       "skill": "web-app-testing",
-      "tags": ["Security", "Web", "API"]
+      "tags": [
+        "Security",
+        "Web",
+        "API"
+      ]
     },
     {
       "id": "network-recon",
@@ -94,7 +157,11 @@
       "tagline": "Low-noise network recon and service enumeration",
       "description": "Rate-limited nmap workflow, service checks for HTTP, SMB, DNS, SSH, RDP and mail, plus rules to stay one host at a time and inside scope.",
       "skill": "network-recon",
-      "tags": ["Security", "Network", "Recon"]
+      "tags": [
+        "Security",
+        "Network",
+        "Recon"
+      ]
     },
     {
       "id": "osint-recon",
@@ -103,7 +170,11 @@
       "tagline": "Passive OSINT for domains and infrastructure",
       "description": "WHOIS, DNS, certificate transparency, public source maps and exposure checks for authorized domains and organizations. No active scanning.",
       "skill": "osint-recon",
-      "tags": ["Security", "OSINT", "Passive"]
+      "tags": [
+        "Security",
+        "OSINT",
+        "Passive"
+      ]
     },
     {
       "id": "reverse-engineering",
@@ -112,7 +183,11 @@
       "tagline": "Analyze binaries, apps and protocols you own or may test",
       "description": "Triage with file, hashes and strings, inspect PE/ELF/APK/.NET files, disassemble with objdump, radare2 or Ghidra, debug in a lab and write a clear reverse engineering report. No license or DRM bypass.",
       "skill": "reverse-engineering",
-      "tags": ["Security", "RE", "Binary"]
+      "tags": [
+        "Security",
+        "RE",
+        "Binary"
+      ]
     },
     {
       "id": "exploit-dev",
@@ -121,7 +196,11 @@
       "tagline": "Authorized PoC development with smallest proof and cleanup",
       "description": "Builds a minimal reproducible proof of concept for an in-scope bug: local lab first, one marker of impact, root cause, exact fix and cleanup. No DoS, persistence or weaponized payloads.",
       "skill": "exploit-dev",
-      "tags": ["Security", "PoC", "Authorized"]
+      "tags": [
+        "Security",
+        "PoC",
+        "Authorized"
+      ]
     },
     {
       "id": "pentest-report",
@@ -130,7 +209,11 @@
       "tagline": "Clear report with severity, CVSS, evidence and fixes",
       "description": "Writes report.md with executive summary, scope, findings, CVSS estimate, reproduction steps, evidence, impact, remediation and cleanup.",
       "skill": "pentest-report",
-      "tags": ["Security", "Report", "Findings"]
+      "tags": [
+        "Security",
+        "Report",
+        "Findings"
+      ]
     },
     {
       "id": "secure-code-review",
@@ -139,7 +222,11 @@
       "tagline": "Defensive review: secrets, injection, auth, access, crypto",
       "description": "Reviews your code for security defects and returns file:line, severity, why it is exploitable, a minimal fix and a test idea. Defensive only.",
       "skill": "secure-code-review",
-      "tags": ["Security", "Review", "Defense"]
+      "tags": [
+        "Security",
+        "Review",
+        "Defense"
+      ]
     },
     {
       "id": "security-review",
@@ -148,7 +235,11 @@
       "tagline": "Authorized code review with safe proof",
       "description": "Reviews your own code for injection, auth, secrets, path traversal, SSRF and CORS issues, ranked by severity with a concrete fix for each. Authorized targets only.",
       "skill": "security-review",
-      "tags": ["Security", "Review", "Authorized"]
+      "tags": [
+        "Security",
+        "Review",
+        "Authorized"
+      ]
     }
   ]
 }

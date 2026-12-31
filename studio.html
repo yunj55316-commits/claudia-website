@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claudia · 3D Scene Studio</title>
+<style>html,body,#studio{margin:0;height:100%;height:100dvh;background:#120e17;color:#f4e9e2;font-family:system-ui,sans-serif}</style>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="studio"><p style="padding:24px;margin:0">Loading the studio…</p></div>
+<script type="module">
+const host = document.getElementById("studio");
+try {
+  const [THREE, catalog, { mountStudio }, ...mods] = await Promise.all([
+    import("three"),
+    fetch("/plugins/3d-catalog.json").then((r) => r.json()),
+    import("/studio/studio.js"),
+    ...["controls/OrbitControls", "controls/TransformControls", "loaders/GLTFLoader", "exporters/GLTFExporter",
+      "environments/RoomEnvironment", "postprocessing/EffectComposer", "postprocessing/RenderPass",
+      "postprocessing/UnrealBloomPass", "postprocessing/OutputPass"].map((p) => import(`three/addons/${p}.js`)),
+  ]);
+  const addons = Object.assign({}, ...mods);
+  // Saves the scene as a new chat so it opens in the workspace panel.
+  const onSend = (html) => {
+    try {
+      const KEY = "claude_ui_chats_v1";
+      const chats = JSON.parse(localStorage.getItem(KEY) || "[]");
+      const now = Date.now();
+      const file = { path: "index.html", lang: "html", code: html, title: "index.html" };
+      chats.unshift({
+        id: "c" + now.toString(36), title: "3D scene from Studio", createdAt: now, updatedAt: now, providerChatId: null,
+        workspaceFiles: [file],
+        messages: [{ role: "assistant", content: "Saved your scene to the workspace.",
+          segs: [{ t: "text", text: "Saved your scene to the workspace." }, { t: "artifact", ...file }] }],
+      });
+      localStorage.setItem(KEY, JSON.stringify(chats));
+      location.href = "/#chat=c" + now.toString(36);
+    } catch (e) {
+      alert("The scene is too large for browser storage. Use Download HTML instead.");
+    }
+  };
+  host.textContent = "";
+  mountStudio(THREE, addons, host, { catalog, onSend });
+} catch (e) {
+  host.innerHTML = '<p style="padding:24px;margin:0">The studio could not load. Check your connection and refresh.</p>';
+  console.error(e);
+}
+</script>
+</body>
+</html>

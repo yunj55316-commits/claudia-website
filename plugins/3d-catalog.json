@@ -1,0 +1,522 @@
+{
+ "threeVersion": "0.160.0",
+ "importmap": {
+  "imports": {
+   "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+   "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+   "three/examples/jsm/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+ },
+ "addons": {
+  "controls": [
+   "ArcballControls",
+   "DragControls",
+   "FirstPersonControls",
+   "FlyControls",
+   "MapControls",
+   "OrbitControls",
+   "PointerLockControls",
+   "TrackballControls",
+   "TransformControls"
+  ],
+  "loaders": [
+   "3DMLoader",
+   "3MFLoader",
+   "AMFLoader",
+   "BVHLoader",
+   "ColladaLoader",
+   "DDSLoader",
+   "DRACOLoader",
+   "EXRLoader",
+   "FBXLoader",
+   "FontLoader",
+   "GCodeLoader",
+   "GLTFLoader",
+   "HDRCubeTextureLoader",
+   "IESLoader",
+   "KMZLoader",
+   "KTX2Loader",
+   "KTXLoader",
+   "LDrawLoader",
+   "LUT3dlLoader",
+   "LUTCubeLoader",
+   "LUTImageLoader",
+   "LWOLoader",
+   "LogLuvLoader",
+   "LottieLoader",
+   "MD2Loader",
+   "MDDLoader",
+   "MMDLoader",
+   "MTLLoader",
+   "MaterialXLoader",
+   "NRRDLoader",
+   "OBJLoader",
+   "PCDLoader",
+   "PDBLoader",
+   "PLYLoader",
+   "PVRLoader",
+   "RGBELoader",
+   "RGBMLoader",
+   "STLLoader",
+   "SVGLoader",
+   "TDSLoader",
+   "TGALoader",
+   "TIFFLoader",
+   "TTFLoader",
+   "TiltLoader",
+   "USDZLoader",
+   "VOXLoader",
+   "VRMLLoader",
+   "VTKLoader",
+   "XYZLoader"
+  ],
+  "exporters": [
+   "DRACOExporter",
+   "EXRExporter",
+   "GLTFExporter",
+   "KTX2Exporter",
+   "MMDExporter",
+   "OBJExporter",
+   "PLYExporter",
+   "STLExporter",
+   "USDZExporter"
+  ],
+  "postprocessing": [
+   "AfterimagePass",
+   "BloomPass",
+   "BokehPass",
+   "ClearPass",
+   "CubeTexturePass",
+   "DotScreenPass",
+   "EffectComposer",
+   "FilmPass",
+   "GTAOPass",
+   "GlitchPass",
+   "HalftonePass",
+   "LUTPass",
+   "MaskPass",
+   "OutlinePass",
+   "OutputPass",
+   "Pass",
+   "RenderPass",
+   "RenderPixelatedPass",
+   "SAOPass",
+   "SMAAPass",
+   "SSAARenderPass",
+   "SSAOPass",
+   "SSRPass",
+   "SavePass",
+   "ShaderPass",
+   "TAARenderPass",
+   "TexturePass",
+   "UnrealBloomPass"
+  ],
+  "geometries": [
+   "BoxLineGeometry",
+   "ConvexGeometry",
+   "DecalGeometry",
+   "InstancedPointsGeometry",
+   "ParametricGeometries",
+   "ParametricGeometry",
+   "RoundedBoxGeometry",
+   "SDFGeometryGenerator",
+   "TeapotGeometry",
+   "TextGeometry"
+  ],
+  "objects": [
+   "GroundProjectedSkybox",
+   "InstancedPoints",
+   "Lensflare",
+   "MarchingCubes",
+   "QuadMesh",
+   "Reflector",
+   "ReflectorForSSRPass",
+   "Refractor",
+   "ShadowMesh",
+   "Sky",
+   "Water",
+   "Water2"
+  ],
+  "environments": [
+   "DebugEnvironment",
+   "RoomEnvironment"
+  ],
+  "lights": [
+   "IESSpotLight",
+   "LightProbeGenerator",
+   "RectAreaLightUniformsLib"
+  ],
+  "lines": [
+   "Line2",
+   "LineGeometry",
+   "LineMaterial",
+   "LineSegments2",
+   "LineSegmentsGeometry",
+   "Wireframe",
+   "WireframeGeometry2"
+  ],
+  "modifiers": [
+   "CurveModifier",
+   "EdgeSplitModifier",
+   "SimplifyModifier",
+   "TessellateModifier"
+  ],
+  "curves": [
+   "CurveExtras",
+   "NURBSCurve",
+   "NURBSSurface",
+   "NURBSUtils"
+  ],
+  "helpers": [
+   "LightProbeHelper",
+   "OctreeHelper",
+   "PositionalAudioHelper",
+   "RectAreaLightHelper",
+   "TextureHelper",
+   "VertexNormalsHelper",
+   "VertexTangentsHelper",
+   "ViewHelper"
+  ],
+  "interactive": [
+   "HTMLMesh",
+   "InteractiveGroup",
+   "SelectionBox",
+   "SelectionHelper"
+  ],
+  "animation": [
+   "AnimationClipCreator",
+   "CCDIKSolver",
+   "MMDAnimationHelper",
+   "MMDPhysics"
+  ],
+  "cameras": [
+   "CinematicCamera"
+  ],
+  "csm": [
+   "CSM",
+   "CSMFrustum",
+   "CSMHelper",
+   "CSMShader"
+  ],
+  "effects": [
+   "AnaglyphEffect",
+   "AsciiEffect",
+   "OutlineEffect",
+   "ParallaxBarrierEffect",
+   "PeppersGhostEffect",
+   "StereoEffect"
+  ],
+  "materials": [
+   "MeshGouraudMaterial"
+  ],
+  "math": [
+   "Capsule",
+   "ColorConverter",
+   "ConvexHull",
+   "ImprovedNoise",
+   "Lut",
+   "MeshSurfaceSampler",
+   "OBB",
+   "Octree",
+   "SimplexNoise"
+  ],
+  "misc": [
+   "ConvexObjectBreaker",
+   "GPUComputationRenderer",
+   "Gyroscope",
+   "MD2Character",
+   "MD2CharacterComplex",
+   "MorphAnimMesh",
+   "MorphBlendMesh",
+   "ProgressiveLightMap",
+   "RollerCoaster",
+   "Timer",
+   "TubePainter",
+   "Volume",
+   "VolumeSlice"
+  ],
+  "physics": [
+   "AmmoPhysics",
+   "RapierPhysics"
+  ],
+  "renderers": [
+   "CSS2DRenderer",
+   "CSS3DRenderer",
+   "Projector",
+   "SVGRenderer"
+  ],
+  "shaders": [
+   "ACESFilmicToneMappingShader",
+   "AfterimageShader",
+   "BasicShader",
+   "BleachBypassShader",
+   "BlendShader",
+   "BokehShader",
+   "BokehShader2",
+   "BrightnessContrastShader",
+   "ColorCorrectionShader",
+   "ColorifyShader",
+   "ConvolutionShader",
+   "CopyShader",
+   "DOFMipMapShader",
+   "DepthLimitedBlurShader",
+   "DigitalGlitch",
+   "DotScreenShader",
+   "ExposureShader",
+   "FXAAShader",
+   "FilmShader",
+   "FocusShader",
+   "FreiChenShader",
+   "GTAOShader",
+   "GammaCorrectionShader",
+   "GodRaysShader",
+   "HalftoneShader",
+   "HorizontalBlurShader",
+   "HorizontalTiltShiftShader",
+   "HueSaturationShader",
+   "KaleidoShader",
+   "LuminosityHighPassShader",
+   "LuminosityShader",
+   "MMDToonShader",
+   "MirrorShader",
+   "NormalMapShader",
+   "OutputShader",
+   "PoissonDenoiseShader",
+   "RGBShiftShader",
+   "SAOShader",
+   "SMAAShader",
+   "SSAOShader",
+   "SSRShader",
+   "SepiaShader",
+   "SobelOperatorShader",
+   "SubsurfaceScatteringShader",
+   "TechnicolorShader",
+   "ToonShader",
+   "TriangleBlurShader",
+   "UnpackDepthRGBAShader",
+   "VelocityShader",
+   "VerticalBlurShader",
+   "VerticalTiltShiftShader",
+   "VignetteShader",
+   "VolumeShader",
+   "WaterRefractionShader"
+  ],
+  "textures": [
+   "FlakesTexture"
+  ],
+  "utils": [
+   "BufferGeometryUtils",
+   "CameraUtils",
+   "GPUStatsPanel",
+   "GeometryCompressionUtils",
+   "GeometryUtils",
+   "LDrawUtils",
+   "PackedPhongMaterial",
+   "SceneUtils",
+   "ShadowMapViewer",
+   "SkeletonUtils",
+   "SortUtils",
+   "TextureUtils",
+   "UVsDebug",
+   "WorkerPool"
+  ],
+  "webxr": [
+   "ARButton",
+   "OculusHandModel",
+   "OculusHandPointerModel",
+   "Text2D",
+   "VRButton",
+   "XRButton",
+   "XRControllerModelFactory",
+   "XREstimatedLight",
+   "XRHandMeshModel",
+   "XRHandModelFactory",
+   "XRHandPrimitiveModel",
+   "XRPlanes"
+  ]
+ },
+ "libs": [
+  {
+   "name": "gsap",
+   "version": "3.15.1",
+   "use": "Timelines and cutscene animation",
+   "license": "Standard 'no charge' license: https://gsap.com/standard-license.",
+   "url": "https://esm.sh/gsap@3.15.1?external=three"
+  },
+  {
+   "name": "@theatre/core",
+   "version": "0.7.2",
+   "use": "Keyframed cinematic sequences",
+   "license": "Apache-2.0",
+   "url": "https://esm.sh/@theatre/core@0.7.2?external=three"
+  },
+  {
+   "name": "@theatre/studio",
+   "version": "0.7.2",
+   "use": "Visual keyframe editor (AGPL, dev use)",
+   "license": "AGPL-3.0-only",
+   "url": "https://esm.sh/@theatre/studio@0.7.2?external=three"
+  },
+  {
+   "name": "camera-controls",
+   "version": "3.1.2",
+   "use": "Smooth camera moves for shots",
+   "license": "MIT",
+   "url": "https://esm.sh/camera-controls@3.1.2?external=three"
+  },
+  {
+   "name": "cannon-es",
+   "version": "0.20.0",
+   "use": "Lightweight physics",
+   "license": "MIT",
+   "url": "https://esm.sh/cannon-es@0.20.0?external=three"
+  },
+  {
+   "name": "@dimforge/rapier3d-compat",
+   "version": "0.21.0",
+   "use": "Fast WASM physics",
+   "license": "Apache-2.0",
+   "url": "https://esm.sh/@dimforge/rapier3d-compat@0.21.0?external=three"
+  },
+  {
+   "name": "postprocessing",
+   "version": "6.38.3",
+   "use": "Merged post effects",
+   "license": "Zlib",
+   "url": "https://esm.sh/postprocessing@6.38.3?external=three"
+  },
+  {
+   "name": "n8ao",
+   "version": "2.1.2",
+   "use": "Ambient occlusion",
+   "license": "CC0-1.0",
+   "url": "https://esm.sh/n8ao@2.1.2?external=three"
+  },
+  {
+   "name": "lil-gui",
+   "version": "0.21.0",
+   "use": "Tweak panel",
+   "license": "MIT",
+   "url": "https://esm.sh/lil-gui@0.21.0?external=three"
+  },
+  {
+   "name": "tweakpane",
+   "version": "4.0.5",
+   "use": "Parameter editor",
+   "license": "MIT",
+   "url": "https://esm.sh/tweakpane@4.0.5?external=three"
+  },
+  {
+   "name": "troika-three-text",
+   "version": "0.54.0",
+   "use": "Crisp SDF 3D text",
+   "license": "MIT",
+   "url": "https://esm.sh/troika-three-text@0.54.0?external=three"
+  },
+  {
+   "name": "three-mesh-bvh",
+   "version": "0.10.1",
+   "use": "Fast raycasting and collision",
+   "license": "MIT",
+   "url": "https://esm.sh/three-mesh-bvh@0.10.1?external=three"
+  },
+  {
+   "name": "three-bvh-csg",
+   "version": "0.0.17",
+   "use": "Boolean mesh editing",
+   "license": "MIT",
+   "url": "https://esm.sh/three-bvh-csg@0.0.17?external=three"
+  },
+  {
+   "name": "three-custom-shader-material",
+   "version": "6.4.0",
+   "use": "Extend built-in materials",
+   "license": "MIT",
+   "url": "https://esm.sh/three-custom-shader-material@6.4.0?external=three"
+  },
+  {
+   "name": "three.quarks",
+   "version": "0.12.1",
+   "use": "Particle effects",
+   "license": "MIT",
+   "url": "https://esm.sh/three.quarks@0.12.1?external=three"
+  },
+  {
+   "name": "meshline",
+   "version": "3.3.1",
+   "use": "Thick lines and trails",
+   "license": "MIT",
+   "url": "https://esm.sh/meshline@3.3.1?external=three"
+  },
+  {
+   "name": "@pixiv/three-vrm",
+   "version": "3.7.0",
+   "use": "VRM characters",
+   "license": "MIT",
+   "url": "https://esm.sh/@pixiv/three-vrm@3.7.0?external=three"
+  },
+  {
+   "name": "yuka",
+   "version": "0.7.8",
+   "use": "Game AI and steering",
+   "license": "MIT",
+   "url": "https://esm.sh/yuka@0.7.8?external=three"
+  },
+  {
+   "name": "three-pathfinding",
+   "version": "1.3.0",
+   "use": "Navmesh pathfinding",
+   "license": "MIT",
+   "url": "https://esm.sh/three-pathfinding@1.3.0?external=three"
+  },
+  {
+   "name": "@mkkellogg/gaussian-splats-3d",
+   "version": "0.4.7",
+   "use": "Gaussian splat viewer",
+   "license": "MIT",
+   "url": "https://esm.sh/@mkkellogg/gaussian-splats-3d@0.4.7?external=three"
+  },
+  {
+   "name": "3d-tiles-renderer",
+   "version": "0.3.46",
+   "use": "3D Tiles streaming",
+   "license": "Apache-2.0",
+   "url": "https://esm.sh/3d-tiles-renderer@0.3.46?external=three"
+  },
+  {
+   "name": "@tweenjs/tween.js",
+   "version": "25.0.0",
+   "use": "Tweening",
+   "license": "MIT",
+   "url": "https://esm.sh/@tweenjs/tween.js@25.0.0?external=three"
+  },
+  {
+   "name": "simplex-noise",
+   "version": "4.0.3",
+   "use": "Procedural noise",
+   "license": "MIT",
+   "url": "https://esm.sh/simplex-noise@4.0.3?external=three"
+  },
+  {
+   "name": "howler",
+   "version": "2.2.4",
+   "use": "Sound",
+   "license": "MIT",
+   "url": "https://esm.sh/howler@2.2.4?external=three"
+  },
+  {
+   "name": "lenis",
+   "version": "1.3.32",
+   "use": "Smooth scroll for scroll-driven 3D",
+   "license": "MIT",
+   "url": "https://esm.sh/lenis@1.3.32?external=three"
+  },
+  {
+   "name": "stats-gl",
+   "version": "4.2.3",
+   "use": "Performance monitor",
+   "license": "MIT",
+   "url": "https://esm.sh/stats-gl@4.2.3?external=three"
+  }
+ ]
+}

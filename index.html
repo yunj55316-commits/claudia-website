@@ -665,6 +665,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
           Copy
         </button>
+        <button id="ap-zip" title="Download all workspace files">ZIP</button>
         <button id="ap-download" title="Download">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 4v11M7.5 11L12 15.5 16.5 11"/><path d="M5 19.5h14"/></svg>
           Download
@@ -691,6 +692,8 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
 </div>
 <div id="toast"></div>
 
+<script src="/js/workspace.js"></script>
+<script src="/intro/boot.js"></script>
 <script>
 (function(){
   "use strict";
@@ -719,6 +722,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
   let effort = localStorage.getItem(LS_EFFORT) || "Medium";
   if(!EFFORTS.includes(effort)) effort = "Medium";
   let streaming = false;
+  let thinkingNow = null;
   let abortCtl = null;
   let pendingFiles = []; // {name, text}
   let menuView = "main";
@@ -798,13 +802,14 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
     while(i < lines.length){
       const line = lines[i];
       // fenced code
-      const fence = line.match(/^```\s*([\w.+#-]*)\s*$/);
+      const fence = line.match(/^(`{3,}|~{3,})\s*([\w.+#-]*).*$/);
       if(fence){
         closeLists(0);
-        const lang = (fence[1] || "").toLowerCase();
+        const lang = (fence[2] || "").toLowerCase();
+        const closes = (l) => l.trim().startsWith(fence[1]) && !l.trim().replace(/[`~]/g, "");
         const buf = [];
         i++;
-        while(i < lines.length && !/^```\s*$/.test(lines[i])){ buf.push(lines[i]); i++; }
+        while(i < lines.length && !closes(lines[i])){ buf.push(lines[i]); i++; }
         i++; // skip closing fence
         const code = buf.join("\n");
         const cid = "c" + (++codeSeq);
@@ -859,7 +864,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
       }
       // paragraph
       closeLists(0);
-      const buf = [];
+      const buf = [lines[i++]];
       while(i < lines.length && lines[i].trim() && !/^```/.test(lines[i]) && !/^(#{1,4})\s+/.test(lines[i]) && !/^\s*>\s?/.test(lines[i]) && !/^(\s*)([-*+•]|\d+[.)])\s+/.test(lines[i])){ buf.push(lines[i]); i++; }
       out.push("<p>" + buf.map(inlineMd).join("<br>") + "</p>");
     }
@@ -1053,19 +1058,49 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
     html += '</div>';
     return html;
   }
+  function writingCardHtml(f){
+    const lines = f.code.split("\n").length;
+    return '<div class="artifact-card"><div class="art-meta"><div class="art-title">' + esc(f.path) + '</div><div class="art-sub">' + (f.open ? "Writing to workspace… " : "In workspace · ") + lines + ' lines</div></div>' + (f.open ? '<span class="spinner-b"></span>' : '✓') + '</div>';
+  }
+  /* moves finished code out of the reply text and into the chat's workspace */
+  function fileReply(chat, msg){
+    const segs = [], files = [];
+    let cut = false;
+    for(const s of msg.segs){
+      if(s.t !== "text"){ if(s.t === "think" && s.text.length > 4000) s.text = "…" + s.text.slice(-4000); segs.push(s); continue; }
+      for(const part of ClaudiaWorkspace.parse(s.text).parts){
+        if(part.type === "text"){ segs.push({t:"text", text: part.text}); continue; }
+        const f = part.file;
+        // a half-written file never replaces a complete one
+        const exists = (chat.workspaceFiles || []).some(x => x.path.toLowerCase() === f.path.toLowerCase() && x.code);
+        if(f.open){ cut = true; if(exists){ f.path = f.path + ".partial"; } }
+        files.push({path: f.path, lang: f.lang, code: f.code});
+        segs.push({t:"artifact", title: f.path, path: f.path, lang: f.lang, code: f.code});
+      }
+    }
+    msg.segs = segs;
+    if(cut && !msg.error) msg.error = "The reply was cut off. Send \"continue\" to finish the file.";
+    if(files.length) chat.workspaceFiles = ClaudiaWorkspace.merge(chat.workspaceFiles, files);
+    return files;
+  }
   function segsHtml(segs, streaming){
     let html = "";
     for(const s of segs){
       if(s.t === "text"){
-        if(s.text) html += '<div class="seg-text">' + renderMarkdown(s.text) + '</div>';
+        if(!s.text) continue;
+        if(!streaming){ html += '<div class="seg-text">' + renderMarkdown(s.text) + '</div>'; continue; }
+        for(const part of ClaudiaWorkspace.parse(s.text).parts){
+          if(part.type === "text") html += '<div class="seg-text">' + renderMarkdown(part.text) + '</div>';
+          else html += writingCardHtml(part.file);
+        }
       } else if(s.t === "tool"){
         html += toolCardHtml(s);
       } else if(s.t === "artifact"){
         html += artifactCardHtml(s);
       } else if(s.t === "think"){
         const running = !s.done;
-        const cls = running ? "" : " closed";
-        html += '<div class="tool-card think' + cls + '" data-toolcard="think"><button class="tool-head" data-toggle-tool="think"><span class="tool-ico">' + toolIcon("think") + '</span><span class="tool-label">' + esc(running ? "Thinking…" : ("Thought for " + (s.seconds || 1) + (s.seconds === 1 ? " second" : " seconds"))) + '</span><span class="tool-state">' + (running ? '<span class="spinner-b"></span>' : '') + '</span></button><div class="tool-body"><div class="tool-out"><pre>' + esc(s.text || '') + '</pre></div></div></div>';
+        const cls = s.expanded ? "" : " closed";
+        html += '<div class="tool-card think' + cls + '" data-toolcard="think"><button class="tool-head" data-toggle-tool="think" data-think="1"><span class="tool-ico">' + toolIcon("think") + '</span><span class="tool-label">' + esc(running ? "Thinking…" : ("Thought for " + (s.seconds || 1) + (s.seconds === 1 ? " second" : " seconds"))) + '</span><span class="tool-state">' + (running ? '<span class="spinner-b"></span>' : '') + '</span></button><div class="tool-body"><div class="tool-out"><pre>' + esc(s.text || '') + '</pre></div></div></div>';
       }
     }
     return html;
@@ -1111,6 +1146,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
   }
   $("#messages").addEventListener("click", (e) => {
     const tt = e.target.closest("[data-toggle-tool]");
+    if(tt && tt.dataset.think && thinkingNow){ thinkingNow.expanded = !thinkingNow.expanded; }
     if(tt){ const card = tt.closest(".tool-card"); if(card) card.classList.toggle("closed"); return; }
     const oa = e.target.closest("[data-open-artifact]");
     if(oa){ const item = artifactStore.get(oa.dataset.openArtifact); if(item) openArtifact(item); return; }
@@ -1161,7 +1197,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
       const code = (f.code !== undefined && f.code !== null) ? String(f.code) : "";
       if(seen[key] !== undefined){
         const old = out[seen[key]];
-        if(code && code.length > old.code.length) old.code = code;
+        if(code) old.code = code;
         if(f.url && !old.url) old.url = f.url;
         if(f.rel && !old.rel) old.rel = f.rel;
         if(f.big) old.big = true;
@@ -1199,7 +1235,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
         } else if(/\.m?js$/i.test(fp)){
           const endTag = "<" + "/script>";
           const re = new RegExp('<script[^>]*' + escRe + '[^>]*>\\s*' + endTag, "gi");
-          html = html.replace(re, () => "<script>\n" + f.code + "\n" + endTag);
+          html = html.replace(re, (tag) => (/type\s*=\s*["']module/i.test(tag) ? '<script type="module">\n' : "<script>\n") + f.code + "\n" + endTag);
         }
       }
     }
@@ -1347,7 +1383,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
     if(!item) return;
     const list = workspaceList();
     let target = item;
-    if(item.path){ const hit = list.find(f => f.path === item.path); if(hit && (hit.code || "").length >= String(item.code || "").length) target = hit; }
+    if(item.path){ const hit = list.find(f => f.path === item.path); if(hit && hit.code) target = hit; }
     const same = !!(currentArtifact && target.path && currentArtifact.path && currentArtifact.path === target.path);
     const panel = $("#artifact-panel");
     panel.hidden = false;
@@ -1388,6 +1424,13 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
   $("#ap-tab-files").addEventListener("click", () => setArtifactTab("files"));
   $("#ap-close").addEventListener("click", closeArtifact);
   $("#ap-copy").addEventListener("click", () => { const f = selectedFile || currentArtifact; if(f){ navigator.clipboard.writeText(f.code || "").then(()=>toast("Copied")).catch(()=>toast("Copy failed")); } });
+  $("#ap-zip").addEventListener("click", () => {
+    const files = workspaceList().filter(f => f.code);
+    if(!files.length){ toast("No files yet"); return; }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(ClaudiaWorkspace.zip(files)); a.download = "claudia-project.zip"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  });
   $("#ap-download").addEventListener("click", () => apDownload(selectedFile || currentArtifact));
   $("#ap-filechips").addEventListener("click", (e) => { const b = e.target.closest("[data-apfile]"); if(!b) return; const f = apFileAt(b.dataset.apfile); if(f) apSelectFile(f, "code"); });
   $("#ap-files").addEventListener("click", (e) => {
@@ -1599,14 +1642,18 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
       acts.style.display = ""; acts.innerHTML = actionButtonsHtml(); wireActions(acts, assistantContent(msg));
       chat.messages.push(msg); chat.updatedAt = Date.now(); saveChats();
     }
-    const history = chat.messages.slice(0, -1).slice(-14).map(m => ({role: m.role, content: assistantContent(m)}));
+    const history = chat.messages.slice(0, -1).slice(-14).map(m => {
+      const names = (m.segs || []).filter(x => x.t === "artifact").map(x => x.path || x.title);
+      return {role: m.role, content: assistantContent(m) + (names.length ? "\n\n[Saved to workspace: " + names.join(", ") + "]" : "")};
+    });
+    const workspace = (chat.workspaceFiles || []).filter(f => f.code).map(f => ({path: f.path, code: f.code}));
     let sawArtifact = false;
     abortCtl = new AbortController();
     try {
       const resp = await fetch("/api/chat", {
         method: "POST",
         headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({ model: chat.model || model, effort: chat.effort || effort, message: text, history: history, file_context: fileCtx, images: images || [], skill: skill || undefined, sdk_url: location.origin + "/sdk/claudia-3d.js" }),
+        body: JSON.stringify({ model: chat.model || model, effort: chat.effort || effort, message: text, history: history, file_context: fileCtx, images: images || [], skill: skill || undefined, workspace: workspace, sdk_url: location.origin + "/sdk/claudia-3d.js" }),
         signal: abortCtl.signal
       });
       if(!resp.ok || !resp.body){
@@ -1631,7 +1678,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
           let ev; try { ev = JSON.parse(line.slice(6)); } catch(e){ continue; }
           if(ev.type === "text"){ curTextSeg().text += (ev.delta || ""); rerender(); }
           else if(ev.type === "text_start"){ msg.segs.push({t:"text", text:""}); rerender(); }
-          else if(ev.type === "thinking_start"){ msg.segs.push({t:"think", text:"", done:false, seconds:0}); rerender(); }
+          else if(ev.type === "thinking_start"){ thinkingNow = {t:"think", text:"", done:false, seconds:0}; msg.segs.push(thinkingNow); rerender(); }
           else if(ev.type === "thinking"){ const s = [...msg.segs].reverse().find(x => x.t === "think"); if(s) s.text += (ev.delta || ""); rerender(); }
           else if(ev.type === "thinking_end"){ const s = [...msg.segs].reverse().find(x => x.t === "think"); if(s){ s.done = true; s.seconds = ev.seconds || 1; } rerender(); }
           else if(ev.type === "chat"){ if(ev.chat_id){ chat.providerChatId = ev.chat_id; saveChats(); } }
@@ -1707,7 +1754,13 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
         }
       }
       for(const s of msg.segs){ if(s.t === "tool" && s.status === "running") s.status = "ok"; }
+      const written = fileReply(chat, msg);
       msg.content = assistantContent(msg);
+      if(written.length){
+        const open = written.find(f => /(^|\/)index\.html$/i.test(f.path)) || written.find(f => previewableLang(f.lang)) || written[0];
+        if(currentId === chat.id) openArtifact(open);
+        sawArtifact = true;
+      }
       if(!anyContent() && !msg.error) msg.error = "Empty reply";
       if(!sawArtifact && !currentArtifact){
         const lastTxt = msg.segs.filter(s => s.t === "text").map(s => s.text).join("\n");
@@ -1719,10 +1772,12 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
     } catch (err) {
       if(err && err.name === "AbortError"){
         for(const s of msg.segs){ if(s.t === "tool" && s.status === "running") s.status = "stopped"; }
+        fileReply(chat, msg);
         msg.content = assistantContent(msg);
         if(anyContent()) finish(); else row.remove();
       } else {
         for(const s of msg.segs){ if(s.t === "tool" && s.status === "running") s.status = "error"; }
+        fileReply(chat, msg);
         msg.error = "Could not get a reply: " + (err && err.message ? err.message : String(err));
         rerender();
         acts.style.display = ""; acts.innerHTML = actionButtonsHtml(); wireActions(acts, assistantContent(msg));
@@ -2141,9 +2196,10 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
         html += '<div class="plugin-card"><div class="pc-head"><span class="ic">' + esc(p.icon || "🧩") + '</span><div style="flex:1;min-width:0"><div class="nm">' + esc(p.name || p.id) + '</div><div class="ds">' + esc(p.tagline || p.description || "") + '</div></div></div>';
         if(p.tagline && p.description) html += '<div class="ds" style="margin-top:8px">' + esc(p.description) + '</div>';
         if(Array.isArray(p.tags) && p.tags.length) html += '<div class="pc-tags">' + p.tags.map(t => '<span class="pc-tag">' + esc(t) + '</span>').join("") + '</div>';
-        if(p.skill || p.sdk || p.demo || p.docs){
+        if(p.skill || p.sdk || p.demo || p.docs || p.open){
           html += '<div class="pc-actions">';
           if(p.skill) html += '<button class="primary" data-use-skill="' + esc(p.skill) + '">Use skill</button>';
+          if(p.open) html += '<a href="' + esc(p.open) + '">Open editor</a>';
           if(p.demo) html += '<button data-plugin-demo="' + esc(p.demo) + '" data-plugin-title="' + esc((p.name || "3D") + " · demo") + '">Preview demo</button>';
           if(p.sdk) html += '<a href="' + esc(p.sdk) + '" download>Download SDK</a>';
           if(p.docs) html += '<button data-plugin-docs="' + esc(p.docs) + '">Docs</button>';
@@ -2154,7 +2210,9 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
       html += '<div class="mm-sep"></div><div class="mm-note"><b>Built in with Claudia:</b><br>Web search · Web fetch · Python, Node and TypeScript runner · Workspace files · Live artifacts and previews · Claudia 3D SDK</div>';
       html += '<label class="lib-row" style="cursor:pointer"><span class="nm"><b style="font-weight:550">Snow effect</b><div style="font-size:12px;color:var(--ink2)">Falling snow and snow pile on the new chat page</div></span><input type="checkbox" data-plug="snow" ' + (snowOn ? "checked" : "") + '></label>';
       html += '<label class="lib-row" style="cursor:pointer"><span class="nm"><b style="font-weight:550">Dark theme</b><div style="font-size:12px;color:var(--ink2)">Use the dark colors</div></span><input type="checkbox" data-plug="dark" ' + (darkOn ? "checked" : "") + '></label>';
+      html += '<div class="lib-row"><span class="nm"><b style="font-weight:550">Opening cutscene</b><div style="font-size:12px;color:var(--ink2)">Claudia and Claude, side by side</div></span><button data-intro="1">Replay</button></div>';
       body.innerHTML = html;
+      body.querySelector("[data-intro]").addEventListener("click", () => { $("#overlay").hidden = true; window.ClaudiaIntro && window.ClaudiaIntro.play(); });
       body.querySelectorAll("input[data-plug]").forEach(cb => cb.addEventListener("change", () => {
         if(cb.dataset.plug === "snow"){ if(cb.checked !== snowOn) toggleSnow(); }
         else if(cb.dataset.plug === "dark"){ darkOn = cb.checked; applyTheme(); }
