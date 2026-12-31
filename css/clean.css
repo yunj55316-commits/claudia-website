@@ -77,3 +77,83 @@ body.has-chat .composer-row .sp{display:block}
   #project-chip,#model-chip,#mode-btn{padding:0 6px;font-size:12px}
   #model-chip .eff{display:none}
 }
+
+/* ================= Claude-style finish ================= */
+:root{--bg:#faf9f5;--side:#f5f4ee;--bubble:#efede5;--active:#e9e6dc;--card:#fff;--line:rgba(60,50,30,.1)}
+body.dark{--bg:#262624;--side:#1f1e1d;--card:#30302e;--bubble:#1a1918}
+body,#main,body.dark,body.dark #main{background:var(--bg)}
+.dots{display:none}
+#composer-zone,body.dark #composer-zone{background:var(--bg);padding-top:4px}
+.zone-inner{width:100%;max-width:720px;margin:0 auto}
+.row{max-width:752px}
+
+/* message box: the only surface on the page, everything fitted inside */
+.composer,body.has-chat .composer,body.dark .composer{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 4px 20px -6px rgba(0,0,0,.09);padding:14px 10px 8px}
+.composer:focus-within,body.dark .composer:focus-within{border-color:rgba(128,128,128,.35);box-shadow:0 6px 26px -8px rgba(0,0,0,.15)}
+.composer textarea,body.has-chat .composer textarea{padding:0 8px}
+.composer-row>*{flex-shrink:0}
+.composer-row>.sp{flex:1 1 0}
+.composer-row>#model-chip{flex:0 1 auto;display:inline-flex;align-items:center;gap:6px}
+#model-chip-name{overflow:hidden;text-overflow:ellipsis;min-width:0}
+#send-btn,body.dark #send-btn{width:32px;height:32px;border-radius:10px;background:var(--clay);color:#fff}
+#send-btn:hover{background:#c4633f}
+#send-btn.stop,body.dark #send-btn.stop{background:var(--ink)}
+#send-btn[hidden]{display:none}
+body.dark #send-btn.stop{color:#111}
+#disclaimer{text-align:center;margin-top:6px}
+body:not(.has-chat) #disclaimer{visibility:hidden}
+
+/* new chat: greeting, message box and quick starts centred together */
+body:not(.has-chat):not(.snow-on) #chat-scroll{flex:0 1 auto;margin-top:auto}
+body:not(.has-chat):not(.snow-on) #composer-zone{margin-bottom:auto;padding-bottom:7vh}
+body:not(.has-chat):not(.snow-on) #empty-state{min-height:0}
+body:not(.has-chat):not(.snow-on) #disclaimer{display:none}
+.greeting{font-size:38px;margin:0 0 22px;text-align:center}
+.tagline{display:none}
+body:not(.has-chat) .composer textarea{min-height:48px}
+.zone-inner .quick{display:flex;max-width:none;margin-top:14px}
+body.has-chat .quick{display:none}
+.quick button i{display:none}
+.quick button,body.dark .quick button{min-height:34px;padding:6px 14px;font-size:13.5px;border:1px solid var(--line)}
+
+/* replies: no boxes */
+.bubble{border-radius:18px;padding:10px 16px}
+.a-body{font-size:16.5px;line-height:1.65}
+.artifact-card,body.dark .artifact-card{display:flex;align-items:center;gap:10px;margin:4px 0 14px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.artifact-card .art-meta{flex:1;min-width:0}
+.err-msg,body.dark .err-msg{background:transparent;border:0;border-radius:0;padding:2px 0}
+
+/* sidebar and top bar */
+#sidebar{background:var(--side)}
+#btn-new svg{width:20px;height:20px;padding:3px;border-radius:50%;background:var(--clay);color:#fff;margin:0 -2px}
+#btn-new.active{background:transparent}
+body.dark #btn-new.active{background:transparent}
+.plan-pill,body.dark .plan-pill{background:transparent;border:0;font-size:13px}
+
+@media (max-width:640px){
+  .greeting{font-size:28px;gap:10px}
+  .greeting svg{width:26px;height:26px}
+  .row{padding:0 16px}
+  .composer,body.has-chat .composer{padding:12px 6px 6px}
+  body:not(.has-chat):not(.snow-on) #composer-zone{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  body:not(.has-chat):not(.snow-on) #chat-scroll{margin-bottom:auto}
+  body:not(.has-chat):not(.snow-on) #composer-zone{margin-bottom:0}
+}
+@media (max-width:360px){ #project-chip{display:none} }
+
+/* preview always renders on white, like a real browser */
+body.dark #ap-frame{background:#fff}
+/* the reply box returns to one line after sending */
+body.has-chat .composer textarea:placeholder-shown{height:30px !important}
+.zone-inner .quick{gap:6px}
+@media (max-width:480px){
+  .zone-inner .quick{gap:4px}
+  .quick button,body.dark .quick button{padding:6px 9px;font-size:12.5px}
+}
+/* small laptops and tablets: keep room for the chat beside the workspace */
+@media (min-width:901px) and (max-width:1180px){
+  #sidebar{width:216px;min-width:216px}
+  body.sb-hidden #sidebar{margin-left:-216px}
+  .sb-nav .kbd{display:none}
+  #artifact-panel .ap-actions #ap-zip{display:none}
+}

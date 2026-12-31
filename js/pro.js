@@ -216,7 +216,7 @@
   var quick = el("div", { class: "quick" }, root.ClaudiaStudio.formats.slice(0, 4).map(function (f, i) {
     return '<button type="button" data-quick="' + i + '"><i aria-hidden="true">' + f[0] + "</i>" + esc(f[1]) + "</button>";
   }).join(""));
-  $(".empty-inner").appendChild(quick);
+  $("#composer-zone .zone-inner").insertBefore(quick, $("#disclaimer"));
   quick.addEventListener("click", function (e) {
     var b = e.target.closest("[data-quick]");
     if (b) app.fill(root.ClaudiaStudio.formats[b.dataset.quick][2]);

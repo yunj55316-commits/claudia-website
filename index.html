@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
 <title>Claudia</title>
 <meta name="description" content="Claudia — the next-gen Claude. Claude's girlfriend. Local AI chat for websites, apps, games and 3D web scenes.">
-<meta name="theme-color" content="#fcfcfb">
+<meta name="theme-color" content="#faf9f5">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke='%23D97757' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M12 3v18M4.2 7.5l15.6 9M19.8 7.5L4.2 16.5'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 @font-face{font-family:"Anthropic Sans";src:url(/fonts/AnthropicSans_Roman_Web-s.p.050e7498.woff2) format("woff2");font-style:normal;font-display:swap}
@@ -2359,8 +2359,8 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
   /* ---------- winter snow scene (canvas) ---------- */
   const snowCanvas = $("#snow-canvas");
   const sctx = snowCanvas.getContext("2d");
-  let snowOn = true;
-  try { snowOn = localStorage.getItem("claude_ui_snow_v1") !== "0"; } catch(e){ snowOn = true; }
+  let snowOn = false;
+  try { snowOn = localStorage.getItem("claude_ui_snow_v1") === "1"; } catch(e){ snowOn = false; }
   let SW = 0, SH = 0, SDPR = 1, flakes = [], drift = null, freeBalls = [], snowmen = [], heldBall = null, snowDrag = null, snowT = 0, snowLast = 0, snowRAF = 0;
   function snowResize(){
     const r = $("#main").getBoundingClientRect();
@@ -2578,12 +2578,17 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
     snowLast = 0; snowRAF = requestAnimationFrame(snowFrame);
   }
   function snowStop(){ if(snowRAF){ cancelAnimationFrame(snowRAF); snowRAF = 0; } try { sctx.clearRect(0, 0, SW, SH); } catch(e){} }
+  function timeGreeting(){
+    const h = new Date().getHours();
+    const who = account && account.name ? ", " + String(account.name).split(" ")[0] : "";
+    return (h >= 5 && h < 12 ? "Good morning" : h >= 12 && h < 18 ? "Good afternoon" : "Good evening") + who;
+  }
   function snowSync(){
     const on = snowOn && !document.body.classList.contains("has-chat");
     snowCanvas.style.display = on ? "block" : "none";
     document.body.classList.toggle("snow-on", snowOn);
     if(on) snowStart(); else snowStop();
-    const g = $("#greeting-text"); if(g) g.textContent = snowOn ? "Happy holidays" : "What shall we think through?";
+    const g = $("#greeting-text"); if(g) g.textContent = snowOn ? "Happy holidays" : timeGreeting();
     const sb = $("#btn-snow"); if(sb) sb.classList.toggle("on", snowOn);
   }
   function toggleSnow(){
@@ -2719,6 +2724,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
     }
     account = d.user;
     applyUser();
+    snowSync(); // greeting uses the name
     return fetch("/api/models").then(r => r.json()).then(md => {
       if(md && Array.isArray(md.models) && md.models.length){
         modelAccess = {};
