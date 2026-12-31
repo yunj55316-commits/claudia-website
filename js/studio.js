@@ -90,7 +90,7 @@
       }).join("") + "</ul>";
     }
     return '<div class="tool-card think' + (running ? " live" : "") + (seg.expanded ? "" : " closed") + '" data-toolcard="think">'
-      + '<button class="tool-head" data-toggle-tool="think" data-think="' + seg.tid + '" aria-expanded="' + !!seg.expanded + '">'
+      + '<button class="tool-head" data-toggle-tool="think" data-think="' + seg.tid + '" aria-expanded="' + (!seg.expanded ? "true" : "false") + '">'
       + '<span class="think-orb">' + cube("", running ? phase(3200) : "") + "</span>"
       + '<span class="think-title"><span class="tool-label">' + label + "</span><small>" + count + "</small></span>"
       + '<span class="tool-state">' + clock + '<span class="chev">⌄</span></span></button>'

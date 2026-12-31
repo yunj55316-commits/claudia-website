@@ -1112,7 +1112,7 @@ body.dark .sb-search input::placeholder,body.dark .composer textarea::placeholde
   $("#messages").addEventListener("click", (e) => {
     const tt = e.target.closest("[data-toggle-tool]");
     if(tt && tt.dataset.think){ ClaudiaStudio.toggleThinking(tt.dataset.think); }
-    if(tt){ const card = tt.closest(".tool-card"); if(card) card.classList.toggle("closed"); return; }
+    if(tt){ const card = tt.closest(".tool-card"); if(card){ card.classList.toggle("closed"); tt.setAttribute("aria-expanded", String(!card.classList.contains("closed"))); } return; }
     const oa = e.target.closest("[data-open-artifact]");
     if(oa){ const item = artifactStore.get(oa.dataset.openArtifact); if(item) openArtifact(item); return; }
   });
