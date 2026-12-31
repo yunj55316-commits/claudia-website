@@ -1,0 +1,148 @@
+{
+ "plugins": [
+  {
+   "id": "kit",
+   "name": "Claudia UI Kit",
+   "icon": "🧱",
+   "about": "Ready-made nav, hero, cards, pricing, FAQ, forms and dark mode. Best for small models.",
+   "tags": "Design",
+   "usage": "(built in, see the kit reference)"
+  },
+  {
+   "id": "tailwind",
+   "name": "Tailwind CSS",
+   "icon": "🎨",
+   "about": "Utility classes without a build step.",
+   "tags": "Design",
+   "usage": "<script src=\"https://cdn.tailwindcss.com\"></script>"
+  },
+  {
+   "id": "lucide",
+   "name": "Lucide icons",
+   "icon": "✳️",
+   "about": "Clean line icons.",
+   "tags": "Design",
+   "usage": "<script src=\"https://cdn.jsdelivr.net/npm/lucide@0/dist/umd/lucide.min.js\"></script> then <i data-lucide=\"star\"></i> and lucide.createIcons()"
+  },
+  {
+   "id": "fonts",
+   "name": "Google Fonts",
+   "icon": "🔤",
+   "about": "Display and body font pairs.",
+   "tags": "Design",
+   "usage": "<link href=\"https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;600&display=swap\" rel=\"stylesheet\">"
+  },
+  {
+   "id": "gsap",
+   "name": "GSAP + ScrollTrigger",
+   "icon": "🎬",
+   "about": "Timeline and scroll animation.",
+   "tags": "Motion",
+   "usage": "<script src=\"https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js\"></script><script src=\"https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js\"></script> then gsap.registerPlugin(ScrollTrigger)"
+  },
+  {
+   "id": "aos",
+   "name": "AOS scroll reveal",
+   "icon": "✨",
+   "about": "Fade and slide on scroll.",
+   "tags": "Motion",
+   "usage": "<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css\"><script src=\"https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js\"></script> then data-aos=\"fade-up\" and AOS.init({once:true})"
+  },
+  {
+   "id": "anime",
+   "name": "anime.js",
+   "icon": "🌀",
+   "about": "Small animation engine.",
+   "tags": "Motion",
+   "usage": "<script src=\"https://cdn.jsdelivr.net/npm/animejs@3/lib/anime.min.js\"></script>"
+  },
+  {
+   "id": "confetti",
+   "name": "Confetti",
+   "icon": "🎉",
+   "about": "Celebration bursts.",
+   "tags": "Motion",
+   "usage": "<script src=\"https://cdn.jsdelivr.net/npm/canvas-confetti@1/dist/confetti.browser.min.js\"></script> then confetti({particleCount:120})"
+  },
+  {
+   "id": "swiper",
+   "name": "Swiper",
+   "icon": "🎠",
+   "about": "Touch carousels.",
+   "tags": "Components",
+   "usage": "<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css\"><script src=\"https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js\"></script> then new Swiper(\".swiper\",{loop:true})"
+  },
+  {
+   "id": "alpine",
+   "name": "Alpine.js",
+   "icon": "🏔️",
+   "about": "Small reactive attributes.",
+   "tags": "Components",
+   "usage": "<script defer src=\"https://cdn.jsdelivr.net/npm/alpinejs@3/dist/cdn.min.js\"></script> then x-data, x-show, @click"
+  },
+  {
+   "id": "sortable",
+   "name": "SortableJS",
+   "icon": "↕️",
+   "about": "Drag and drop lists and boards.",
+   "tags": "Components",
+   "usage": "<script src=\"https://cdn.jsdelivr.net/npm/sortablejs@1/Sortable.min.js\"></script>"
+  },
+  {
+   "id": "chart",
+   "name": "Chart.js",
+   "icon": "📊",
+   "about": "Line, bar and doughnut charts.",
+   "tags": "Data",
+   "usage": "<script src=\"https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js\"></script> then new Chart(canvas,{type,data,options}); put the canvas in a box with a fixed height and set maintainAspectRatio:false"
+  },
+  {
+   "id": "leaflet",
+   "name": "Leaflet maps",
+   "icon": "🗺️",
+   "about": "Interactive maps.",
+   "tags": "Data",
+   "usage": "<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css\"><script src=\"https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js\"></script> with OpenStreetMap tiles and attribution"
+  },
+  {
+   "id": "marked",
+   "name": "Marked",
+   "icon": "📝",
+   "about": "Markdown to HTML.",
+   "tags": "Data",
+   "usage": "<script src=\"https://cdn.jsdelivr.net/npm/marked@12/marked.min.js\"></script> then marked.parse(text); sanitize untrusted input"
+  },
+  {
+   "id": "dayjs",
+   "name": "Day.js",
+   "icon": "📅",
+   "about": "Dates and times.",
+   "tags": "Data",
+   "usage": "<script src=\"https://cdn.jsdelivr.net/npm/dayjs@1/dayjs.min.js\"></script>"
+  },
+  {
+   "id": "three",
+   "name": "Three.js",
+   "icon": "🧊",
+   "about": "3D scenes and models.",
+   "tags": "3D & games",
+   "usage": "<script type=\"importmap\">{\"imports\":{\"three\":\"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js\",\"three/addons/\":\"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/\"}}</script> then import * as THREE from \"three\" in a module script"
+  },
+  {
+   "id": "matter",
+   "name": "Matter.js physics",
+   "icon": "⚽",
+   "about": "2D physics for games.",
+   "tags": "3D & games",
+   "usage": "<script src=\"https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js\"></script>"
+  },
+  {
+   "id": "howler",
+   "name": "Howler audio",
+   "icon": "🔊",
+   "about": "Game sounds and music.",
+   "tags": "3D & games",
+   "usage": "<script src=\"https://cdn.jsdelivr.net/npm/howler@2/dist/howler.min.js\"></script>"
+  }
+ ]
+}

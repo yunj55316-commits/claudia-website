@@ -497,6 +497,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
 @keyframes sheetUp{from{transform:translateY(18px);opacity:0}to{transform:translateY(0);opacity:1}}
 </style>
 <link rel="stylesheet" href="/css/studio.css">
+<link rel="stylesheet" href="/css/pro.css">
 </head>
 <body>
 <div id="app">
@@ -706,6 +707,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
 <div id="toast"></div>
 
 <script src="/js/workspace.js"></script>
+<script src="/js/preview.js"></script>
 <script src="/js/studio.js"></script>
 <script src="/intro/boot.js"></script>
 <script>
@@ -1094,7 +1096,12 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
     }
     msg.segs = segs;
     if(cut && !msg.error) msg.error = "The reply was cut off. Send \"continue\" to finish the file.";
-    if(files.length) chat.workspaceFiles = ClaudiaWorkspace.merge(chat.workspaceFiles, files);
+    if(files.length){
+      chat.undo = workspaceList().filter(f => f.code).map(f => ({path: f.path, lang: f.lang, code: f.code}));
+      const back = files.map(f => f.path.toLowerCase());
+      chat.removed = (chat.removed || []).filter(p => !back.includes(p));
+      chat.workspaceFiles = ClaudiaWorkspace.merge(chat.workspaceFiles, files);
+    }
     return files;
   }
   function segsHtml(segs, streaming){
@@ -1222,7 +1229,8 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
     };
     if(c && Array.isArray(c.messages)) for(const m of c.messages) for(const s of (m.segs || [])) if(s.t === "artifact") add(s);
     if(c && Array.isArray(c.workspaceFiles)) for(const f of c.workspaceFiles) add(f);
-    return out;
+    const gone = (c && c.removed) || [];
+    return gone.length ? out.filter(f => !gone.includes(f.path.toLowerCase())) : out;
   }
   function apEntry(list){
     const all = list || workspaceList();
@@ -1233,25 +1241,8 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
   function siteFiles(){ const c = cur(); return (c && Array.isArray(c.workspaceFiles)) ? c.workspaceFiles : []; }
   function buildPreviewSrcdoc(item, lang, files){
     if(lang === "svg") return '<!doctype html><html><body style="margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#fff">' + item.code + "</body></html>";
-    let html = String(item.code || "");
     const all = (files && files.length) ? files : workspaceList();
-    const list = all.length ? all : siteFiles();
-    if(list.length && (apIsHtml(item) || (!item.path && (lang === "html" || lang === "htm")))){
-      for(const f of list){
-        const fp = apBase(f.path);
-        if(!fp || /\.html?$/i.test(fp) || f === item || (f.path && f.path === item.path)) continue;
-        const escRe = fp.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        if(/\.css$/i.test(fp)){
-          const re = new RegExp('<link[^>]*' + escRe + '[^>]*>', "gi");
-          html = html.replace(re, () => "<style>\n" + f.code + "\n</style>");
-        } else if(/\.m?js$/i.test(fp)){
-          const endTag = "<" + "/script>";
-          const re = new RegExp('<script[^>]*' + escRe + '[^>]*>\\s*' + endTag, "gi");
-          html = html.replace(re, (tag) => (/type\s*=\s*["']module/i.test(tag) ? '<script type="module">\n' : "<script>\n") + f.code + "\n" + endTag);
-        }
-      }
-    }
-    return html;
+    return ClaudiaPreview.build(item, all.length ? all : siteFiles());
   }
   function arenaRelPath(p){
     let s = String(p || "").replace(/\\/g, "/").replace(/^\.?\//, "");
@@ -1273,13 +1264,27 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
     return base + rel.split("/").map(encodeURIComponent).join("/") + "?v=" + (c && c.siteVer ? c.siteVer : 0);
   }
   let frameTimer = 0;
+  let frameDoc = "", frameExpected = false;
+  // if generated code navigates the frame (location = "/"), put the preview back
+  function onFrameLoad(){
+    if(frameExpected){ frameExpected = false; return; }
+    if(frameDoc) setFrameHtml(frameDoc);
+  }
   function setFrameHtml(html){
     const f = $("#ap-frame");
     if(frameTimer){ clearTimeout(frameTimer); frameTimer = 0; }
+    frameDoc = "";
     f.removeAttribute("srcdoc");
     if(f.getAttribute("src")) f.removeAttribute("src");
     if(!html) return;
-    frameTimer = setTimeout(() => { frameTimer = 0; f.srcdoc = html; }, 40);
+    // a fresh frame for each render keeps the preview out of the browser's back history
+    frameTimer = setTimeout(() => {
+      frameTimer = 0; frameDoc = html; frameExpected = true;
+      const old = $("#ap-frame"), next = old.cloneNode(false);
+      next.removeAttribute("src"); next.srcdoc = html;
+      next.addEventListener("load", onFrameLoad);
+      old.replaceWith(next);
+    }, 40);
   }
   function setFrameSrc(url){
     const f = $("#ap-frame");
@@ -1426,6 +1431,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
   function updateStats(){
     $("#ap-status").classList.remove("busy");
     $("#ap-stats").textContent = ClaudiaStudio.stats(workspaceList());
+    if(window.ClaudiaPro) ClaudiaPro.sync();
   }
   function showBuildStatus(msg){
     const last = [...msg.segs].reverse().find(s => s.t === "text" && s.text);
@@ -1475,7 +1481,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
     const files = workspaceList().filter(f => f.code);
     if(!files.length){ toast("No files yet"); return; }
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(ClaudiaWorkspace.zip(files)); a.download = "claudia-project.zip"; a.click();
+    a.href = URL.createObjectURL(ClaudiaWorkspace.zip(ClaudiaPreview.withKit(files))); a.download = "claudia-project.zip"; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   });
   $("#ap-download").addEventListener("click", () => apDownload(selectedFile || currentArtifact));
@@ -1702,7 +1708,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
       const resp = await fetch("/api/chat", {
         method: "POST",
         headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({ model: chat.model || model, effort: chat.effort || effort, message: text, history: history, file_context: fileCtx, images: images || [], skill: skill || undefined, workspace: workspace, sdk_url: location.origin + "/sdk/claudia-3d.js" }),
+        body: JSON.stringify({ model: chat.model || model, effort: chat.effort || effort, message: text, history: history, file_context: fileCtx, images: images || [], skill: skill || undefined, workspace: workspace, sdk_url: location.origin + "/sdk/claudia-3d.js", plugins: ClaudiaPro.plugins() }),
         signal: abortCtl.signal
       });
       if(!resp.ok || !resp.body){
@@ -2694,6 +2700,35 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
     if(handled){ e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
 
+  window.ClaudiaApp = {
+    chat: cur, files: workspaceList, selected: () => selectedFile, frame: () => $("#ap-frame"),
+    toast: toast, modal: showModal,
+    select: (f, tab) => { showPanel(); $("#artifact-panel").classList.remove("is-home"); apSelectFile(f, tab); },
+    ensureChat: () => {
+      let c = cur();
+      if(!c){
+        c = { id: "c" + Date.now().toString(36), title: "My files", messages: [], model: model, effort: effort, updatedAt: Date.now(), createdAt: Date.now() };
+        chats.unshift(c); currentId = c.id; renderTopbar(); renderRecents();
+      }
+      return c;
+    },
+    commit: (path, tab) => {
+      const c = cur(); if(c) c.updatedAt = Date.now();
+      saveChats();
+      const list = workspaceList();
+      const f = list.find(x => x.path === path) || apEntry(list) || list[0];
+      if(f) window.ClaudiaApp.select(f, tab || null);
+      else { currentArtifact = null; selectedFile = null; setFrameHtml(""); if(ClaudiaStudio.docked()) dockWorkspace(); else closeArtifact(); }
+      updateStats();
+    },
+    ask: (text) => { if(streaming) return toast("Wait for the current reply to finish"); input.value = text; autoGrow(); updateSend(); submit(); },
+    fill: (text) => { input.value = text; autoGrow(); updateSend(); input.focus(); },
+    open: () => { const l = workspaceList().filter(f => f.code); if(l.length) openArtifact(apEntry(l) || l[0]); else dockWorkspace(); },
+    close: closeArtifact,
+    repaint: () => { if(selectedFile){ setFrameHtml(""); apShowPreview(selectedFile, workspaceList()); } }
+  };
+  ClaudiaPreview.ready.then(() => window.ClaudiaApp.repaint());
+
   applyTheme();
   applyUser();
   renderMode();
@@ -2751,5 +2786,6 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
   }
 })();
 </script>
+<script src="/js/pro.js"></script>
 </body>
 </html>

@@ -95,19 +95,25 @@
 
   /* ---------- workspace ---------- */
   var dockQuery = window.matchMedia("(min-width: 901px)");
+  /* build formats: a short name and a full brief, so small models know exactly what to make */
   var IDEAS = [
-    ["3D landing page", "Build a 3D landing page with a floating hero scene, as index.html, styles.css and app.js"],
-    ["Portfolio site", "Design a modern portfolio website with smooth animations, as separate workspace files"],
-    ["Mini game", "Make a small 3D browser game I can play in the preview, as index.html and game.js"],
-    ["Dashboard", "Build a clean analytics dashboard with charts, as index.html, styles.css and app.js"],
+    ["🚀", "Landing page", "Build a landing page for [your product]. Sections: sticky nav with mobile menu, hero with two buttons, 3 feature cards, stats, pricing, FAQ, contact form and footer. Files: index.html, styles.css, app.js."],
+    ["🖼️", "Portfolio", "Build a portfolio site for [name, job]. Sections: hero, about, project grid with filters, skills, contact form. Dark mode toggle. Files: index.html, styles.css, app.js."],
+    ["🛍️", "Online shop", "Build a shop for [what you sell]: product grid with search and categories, product popup, cart with quantities and total, checkout form (demo). Files: index.html, styles.css, data.js, app.js."],
+    ["📊", "Dashboard", "Build an analytics dashboard: stat cards, line and bar charts, sortable table, date filter, sidebar that becomes a menu on phones. Files: index.html, styles.css, app.js."],
+    ["📱", "Web app", "Build a [to-do / notes / budget] app that feels like a phone app: add, edit, delete, search, saved data, bottom navigation. Files: index.html, styles.css, app.js."],
+    ["🍽️", "Local business", "Build a website for [business name and type]: hero, services or menu with prices, gallery, opening hours, reviews, booking form, map section. Files: index.html, styles.css, app.js."],
+    ["🎮", "Mini game", "Make a browser game: [idea]. Start screen, score, levels, restart, keyboard and touch controls. Files: index.html, styles.css, game.js."],
+    ["🧊", "3D scene", "Build a 3D landing page with a floating hero scene that reacts to touch and mouse, as index.html, styles.css and app.js."],
   ];
 
   function home(recent) {
     return '<div class="home-hero" aria-hidden="true"><div class="home-ring"></div>' + cube("big", phase(12000)) + "</div>"
       + "<h2>Your workspace</h2><p>Files and live previews appear here as Claudia builds.</p>"
       + '<div class="home-grid">' + IDEAS.map(function (i, n) {
-        return '<button data-idea="' + n + '"><b>' + i[0] + "</b><span>Start this build →</span></button>";
+        return '<button data-idea="' + n + '"><b>' + i[0] + " " + i[1] + "</b><span>Start this build →</span></button>";
       }).join("") + "</div>"
+      + '<div class="home-tools"><button data-pro="upload">⬆ Upload files</button><button data-pro="new">＋ New file</button><button data-pro="tools">🧰 Plugins</button></div>'
       + (recent.length ? '<div class="home-label">Recent builds</div>' + recent.map(function (r) {
         return '<button class="home-recent" data-chat="' + esc(r.id) + '"><span>' + esc(r.title) + "</span><small>" + r.count + (r.count === 1 ? " file" : " files") + "</small></button>";
       }).join("") : "")
@@ -160,7 +166,7 @@
     });
     panel.querySelector("#ap-home").addEventListener("click", function (e) {
       var idea = e.target.closest("[data-idea]");
-      if (idea) return opts.idea(IDEAS[Number(idea.dataset.idea)][1]);
+      if (idea) return opts.idea(IDEAS[Number(idea.dataset.idea)][2]);
       var chat = e.target.closest("[data-chat]");
       if (chat) return opts.open(chat.dataset.chat);
       if (e.target.closest("[data-intro]") && window.ClaudiaIntro) window.ClaudiaIntro.play();
@@ -172,6 +178,6 @@
     thinking: thinking, toggleThinking: toggleThinking, redraw: redraw, waiting: waiting,
     docked: function () { return dockQuery.matches; },
     onDockChange: function (fn) { dockQuery.addEventListener("change", fn); },
-    home: home, stats: stats, setupPanel: setupPanel,
+    home: home, formats: IDEAS, stats: stats, setupPanel: setupPanel,
   };
 })(window);

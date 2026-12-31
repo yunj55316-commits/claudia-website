@@ -1,5 +1,6 @@
 /* Prompt building: how Claudia plans, where files go, and what gets sent back to the model. */
 const data = require("./skills-data.json");
+const { boostText } = require("./boost");
 const catalog = require("../../plugins/3d-catalog.json");
 const community = require("../../plugins/3d-community.json");
 
@@ -85,7 +86,10 @@ function systemPrompt(body, req, message) {
       out += "\n\n# Claudia 3D SDK reference\nSDK URL (use this exact import URL): " + url + "\n\n" + data.sdkReadme + catalogText() + communityText(message);
     }
   }
-  return { system: out, maxTokens: effort.maxTokens };
+  const building = id === "website-studio" || id === "app-studio" || id === "3d-scene" || BUILD_WEB.test(message) ||
+    /\b(build|make|create|design|game|app|page|site)\b/i.test(message) || (Array.isArray(body.workspace) && body.workspace.length > 0);
+  if (building) out += boostText(body, id === "3d-scene");
+  return { system: out, maxTokens: effort.maxTokens, building };
 }
 
 /* Newest messages first, within a character budget, so old builds never crowd out the chat. */

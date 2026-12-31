@@ -1,10 +1,13 @@
 const C = require("./_lib/claudia");
 const P = require("./_lib/prompt");
+const B = require("./_lib/boost");
 
 const NVIDIA_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
 
-function callNvidia(nvModel, messages, maxTokens, signal) {
+function callNvidia(nvModel, messages, maxTokens, signal, temperature) {
   const body = { model: nvModel, messages, stream: true };
+  // lower temperature keeps small models from breaking code
+  if (temperature !== undefined) body.temperature = temperature;
   if (maxTokens) body.max_tokens = maxTokens;
   return fetch(NVIDIA_URL, {
     method: "POST",
@@ -18,10 +21,14 @@ function callNvidia(nvModel, messages, maxTokens, signal) {
   });
 }
 
-async function pipeReply(r, emit, started) {
+/* Streams one model response. `out.text` collects the visible reply; `before` is set on continuations. */
+async function pipeReply(r, emit, started, out, before) {
   const reader = r.body.getReader();
   const dec = new TextDecoder();
-  let buf = "", inThink = false, sawText = false, done = false, finish = "";
+  let buf = "", inThink = false, done = false, finish = "";
+  let head = before ? "" : null; // start of a continuation, held back until it can be stitched
+  const send = (delta) => { if (delta) { out.text += delta; emit({ type: "text", delta }); } };
+  const flushHead = () => { if (head !== null) { const h = head; head = null; send(B.stitch(before, h)); } };
   const endThink = () => {
     if (!inThink) return;
     inThink = false;
@@ -49,11 +56,31 @@ async function pipeReply(r, emit, started) {
         if (!inThink) { inThink = true; emit({ type: "thinking_start" }); }
         emit({ type: "thinking", delta: reasoning });
       }
-      if (delta.content) { endThink(); sawText = true; emit({ type: "text", delta: delta.content }); }
+      if (delta.content) {
+        endThink();
+        if (head === null) send(delta.content);
+        else { head += delta.content; if (head.length >= 320) flushHead(); }
+      }
     }
   }
   endThink();
-  if (!sawText) emit({ type: "error", message: "NVIDIA returned an empty reply." });
+  flushHead();
+  return finish;
+}
+
+/* One reply, continued automatically while the model keeps hitting its length limit. */
+async function fullReply(first, again, emit, started) {
+  const out = { text: "" };
+  let finish = await pipeReply(first, emit, started, out);
+  // stop early enough to stay inside the function time limit
+  for (let n = 0; finish === "length" && n < 4 && out.text && Date.now() - started < 200000; n++) {
+    const before = out.text;
+    const r = await again(before);
+    if (!r.ok) break;
+    finish = await pipeReply(r, emit, started, out, before);
+    if (out.text.length === before.length) break;
+  }
+  if (!out.text) emit({ type: "error", message: "NVIDIA returned an empty reply." });
   else if (finish === "length") emit({ type: "error", message: "The reply hit the length limit. Send \"continue\" to finish." });
 }
 
@@ -145,12 +172,13 @@ module.exports = async function handler(req, res) {
 
   const ctl = new AbortController();
   res.on("close", () => ctl.abort()); // stop paying for replies nobody is reading
+  const temp = built.building ? 0.4 : undefined;
   try {
-    let r = await callNvidia(nvModel, msgs, built.maxTokens, ctl.signal);
+    let r = await callNvidia(nvModel, msgs, built.maxTokens, ctl.signal, temp);
     if (!r.ok && images.length && (r.status === 400 || r.status === 422)) {
       emit({ type: "status", text: "This model cannot read images. Sending text only." });
       msgs.splice(0, msgs.length, ...msgsTextOnly);
-      r = await callNvidia(nvModel, msgs, built.maxTokens, ctl.signal);
+      r = await callNvidia(nvModel, msgs, built.maxTokens, ctl.signal, temp);
     }
     // some models reject a large output budget: retry with their default
     if (!r.ok && (r.status === 400 || r.status === 422)) r = await callNvidia(nvModel, msgs, 0, ctl.signal);
@@ -159,7 +187,10 @@ module.exports = async function handler(req, res) {
       try { txt = (await r.text()).slice(0, 300); } catch (e) {}
       emit({ type: "error", message: "NVIDIA API error " + r.status + ": " + txt });
     } else {
-      await pipeReply(r, emit, started);
+      const again = (soFar) => callNvidia(nvModel,
+        msgs.concat({ role: "assistant", content: soFar }, { role: "user", content: B.CONTINUE_PROMPT }),
+        built.maxTokens, ctl.signal, temp);
+      await fullReply(r, again, emit, started);
       emit({ type: "done", model: modelId, seconds: Number(((Date.now() - started) / 1000).toFixed(1)) });
     }
   } catch (e) {

@@ -1,5 +1,5 @@
 /* super aii service worker: keeps the app installable and serves a fast shell. */
-const CACHE = "super-aii-v5";
+const CACHE = "super-aii-v6";
 const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
@@ -27,7 +27,7 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     fetch(req)
       .then((res) => {
-        if (res && res.ok && (url.pathname === "/" || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/fonts/") || url.pathname.startsWith("/sdk/") || url.pathname.startsWith("/js/") || url.pathname.startsWith("/css/") || url.pathname.startsWith("/intro/") || url.pathname.startsWith("/studio"))) {
+        if (res && res.ok && (url.pathname === "/" || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/fonts/") || url.pathname.startsWith("/sdk/") || url.pathname.startsWith("/js/") || url.pathname.startsWith("/css/") || url.pathname.startsWith("/intro/") || url.pathname.startsWith("/studio") || url.pathname.startsWith("/kit/") || url.pathname.startsWith("/plugins/"))) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
         }
