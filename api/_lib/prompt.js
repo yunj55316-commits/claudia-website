@@ -1,6 +1,7 @@
 /* Prompt building: how Claudia plans, where files go, and what gets sent back to the model. */
 const data = require("./skills-data.json");
 const catalog = require("../../plugins/3d-catalog.json");
+const community = require("../../plugins/3d-community.json");
 
 const EFFORT = {
   Low: { maxTokens: 8192, note: "Effort: low. Answer directly with little deliberation. Keep builds lean." },
@@ -24,9 +25,36 @@ const BASE =
 const BUILD_3D = /\b(3d|three\.?js|webgl|cut ?scene|scene|glb|gltf|orbit camera)\b/i;
 const BUILD_WEB = /\b(website|web ?site|web ?app|landing page|homepage|portfolio|dashboard)\b/i;
 
-function pickSkill(skill, message) {
+const STOP = new Set(("with that this from have make made build create please want need like some into your more than them then when what will scene three threejs website page file files code good very cool nice add also using used user show").split(" "));
+
+/* The few community packages that match this request; the other thousands stay out of the context. */
+function communityMatches(message, limit = 8) {
+  const words = [...new Set(String(message).toLowerCase().match(/[a-z]{4,}/g) || [])]
+    .filter((w) => !STOP.has(w)).map((w) => w.replace(/(?<!s)s$/, "")).slice(0, 24);
+  if (!words.length) return [];
+  return community.packages.map((p) => {
+    const name = p.name.toLowerCase(), about = p.description.toLowerCase();
+    let hits = 0;
+    for (const w of words) hits += name.includes(w) ? 3 : new RegExp("\\b" + w).test(about) ? 1 : 0;
+    return { p, hits, score: hits + Math.log10(p.monthly) / 2 };
+  }).filter((x) => x.hits >= 2 && x.p.name !== "three").sort((a, b) => b.score - a.score).slice(0, limit).map((x) => x.p);
+}
+
+function communityText(message) {
+  const list = communityMatches(message);
+  if (!list.length) return "";
+  return "\n\n# Community packages matching this request (from npm, compatibility not verified)\n" +
+    "Prefer the official addons and libraries above. Use one of these only if it clearly helps, imported from https://esm.sh/<name>@<version>?external=three, and tell the user it needs testing.\n" +
+    list.map((p) => "- " + p.name + "@" + p.version + ": " + p.description).join("\n");
+}
+
+const USES_THREE = /from\s+["']three|["']three["']\s*:|claudia-3d\.js/;
+
+function pickSkill(skill, message, workspace) {
   if (/^[a-z0-9-]+$/.test(skill) && data.skills[skill]) return skill;
   if (BUILD_3D.test(message)) return "3d-scene";
+  // follow-ups such as "add water" keep working on the 3D project already in the workspace
+  if (Array.isArray(workspace) && workspace.some((f) => USES_THREE.test(String((f && f.code) || "")))) return "3d-scene";
   if (BUILD_WEB.test(message)) return "website-studio";
   return "";
 }
@@ -43,7 +71,7 @@ function catalogText() {
 function systemPrompt(body, req, message) {
   const effort = EFFORT[body.effort] || EFFORT.Medium;
   let out = BASE + "\n" + effort.note + "\nToday's date is " + new Date().toISOString().slice(0, 10) + ".";
-  const id = pickSkill(String(body.skill || "").trim(), message);
+  const id = pickSkill(String(body.skill || "").trim(), message, body.workspace);
   const sk = id && data.skills[id];
   if (sk) {
     out += "\n\n# Active skill: " + sk.name + "\n" + sk.prompt +
@@ -54,7 +82,7 @@ function systemPrompt(body, req, message) {
         const proto = String(req.headers["x-forwarded-proto"] || "https").split(",")[0].trim();
         url = proto + "://" + (req.headers.host || "localhost") + "/sdk/claudia-3d.js";
       }
-      out += "\n\n# Claudia 3D SDK reference\nSDK URL (use this exact import URL): " + url + "\n\n" + data.sdkReadme + catalogText();
+      out += "\n\n# Claudia 3D SDK reference\nSDK URL (use this exact import URL): " + url + "\n\n" + data.sdkReadme + catalogText() + communityText(message);
     }
   }
   return { system: out, maxTokens: effort.maxTokens };
@@ -93,4 +121,4 @@ function workspaceBlock(files, budget = 60000) {
   return out ? "\n\n[Current workspace files]" + out : "";
 }
 
-module.exports = { systemPrompt, trimHistory, workspaceBlock, pickSkill };
+module.exports = { systemPrompt, trimHistory, workspaceBlock, pickSkill, communityMatches };

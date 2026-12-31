@@ -1,55 +1,63 @@
 /* Claudia × Claude — 3D opening cutscene.
    One file for the whole site: pass any Three.js (r160+) module in.
-   playCutscene(THREE, { onDone }) -> { skip() } */
+   playCutscene(THREE, { onDone, container }) -> { skip(), seek(seconds) } */
 
+const END = 27;
+
+/* start, camera from → to, target from → to, width that must stay in frame (for phones) */
 const SHOTS = [
-  // [start, camera from, camera to, look from, look to, fov]
-  [0.0, [0, 7.5, 17], [0, 3.4, 10.5], [0, 1.5, 0], [0, 1.7, 0], 42],
-  [4.0, [-0.3, 2.2, 2.0], [0.1, 2.08, 1.35], [0, 1.93, -1.0], [0, 1.93, -1.0], 40],
-  [7.8, [-0.2, 2.5, 3.9], [-0.9, 2.35, 3.2], [-1.75, 2.05, 0.2], [-1.75, 2.1, 0.2], 36],
-  [11.2, [0.2, 2.5, 3.9], [0.9, 2.35, 3.2], [1.75, 2.05, 0.2], [1.75, 2.1, 0.2], 36],
-  [14.6, [-4.6, 3.3, 6.4], [2.6, 3.0, 7.0], [0, 2.0, -0.2], [0, 2.2, -0.2], 42],
-  [19.0, [0, 2.5, 6.8], [0, 3.1, 9.4], [0, 2.2, 0], [0, 2.45, 0], 42],
+  { at: 0, p0: [-3.4, 4.6, 11.5], p1: [0, 2.7, 7.6], l0: [0, 2.3, -1], l1: [0, 2.05, -0.3], w: 5.6 },
+  { at: 4.2, p0: [-1.3, 2.8, 1.55], p1: [-1.5, 2.78, 1.05], l0: [-2.12, 2.68, -1.1], l1: [-2.14, 2.7, -1.1], w: 2.1 },
+  { at: 8.0, p0: [-0.15, 2.2, 3.7], p1: [-0.55, 2.12, 3.15], l0: [-0.82, 1.9, 0], l1: [-0.82, 1.94, 0], w: 1.5 },
+  { at: 11.6, p0: [0.15, 2.2, 3.7], p1: [0.55, 2.12, 3.15], l0: [0.82, 1.9, 0], l1: [0.82, 1.94, 0], w: 1.5 },
+  { at: 15.2, p0: [-2.4, 3.0, 6.2], p1: [1.6, 2.8, 6.0], l0: [0, 2.2, -0.3], l1: [0, 2.3, -0.3], w: 4.6 },
+  { at: 19.2, p0: [0.5, 2.3, 4.6], p1: [0, 2.3, 4.2], l0: [0, 2.05, 0], l1: [0, 2.05, 0], w: 3.0 },
+  { at: 21.6, p0: [0, 2.2, 4.4], p1: [0, 2.8, 7.2], l0: [0, 2.05, 0], l1: [0, 2.45, -0.4], w: 3.2 },
 ];
-const END = 23.5;
 
 const LINES = [
-  [0.6, 3.8, "", "Somewhere, in a shared workspace…"],
-  [4.3, 7.6, "", "claudia-cli  ·  pairing session"],
-  [8.0, 11.0, "Claudia", "Ready when you are, partner."],
-  [11.4, 14.4, "Claude", "Right beside you. Let's build something lovely."],
-  [14.9, 18.8, "Claudia", "I'll shape the scene — you keep the code honest."],
+  [0.7, 4.0, "", "Somewhere, in a shared workspace…"],
+  [4.6, 7.8, "claudia-cli", "Two partners, one terminal."],
+  [8.3, 11.4, "Claudia", "Hey, partner. Ready to make something beautiful?"],
+  [11.9, 15.0, "Claude", "Right beside you. Always."],
+  [15.5, 18.9, "Claudia", "I'll shape the scene, you keep the code honest."],
+  [19.4, 21.4, "Claude", "Deal."],
 ];
 
 const TERMINAL = [
-  [4.2, "$ claudia start --partner claude"],
-  [5.6, "✓ workspace mounted  ~/our-project"],
-  [6.3, "✓ claudia  (design · 3D · front-end)"],
-  [6.9, "✓ claude   (review · logic · tests)"],
-  [9.2, "$ claudia plan \"a 3D website\""],
-  [12.4, "$ claude review --kind"],
-  [14.8, "+ index.html   + styles.css"],
-  [16.0, "+ scene.js     + app.js"],
-  [17.6, "✓ build passed · 0 errors"],
-  [19.4, "♥ shipped together"],
+  [4.3, "$ claudia start --partner claude"],
+  [5.4, "✓ workspace mounted"],
+  [6.0, "✓ claudia   design · 3D · front-end"],
+  [6.6, "✓ claude    logic · review · care"],
+  [9.0, "$ claudia plan \"our first website\""],
+  [12.3, "$ claude review --kind"],
+  [15.4, "+ index.html"],
+  [16.2, "+ styles.css"],
+  [17.0, "+ scene.js"],
+  [18.2, "✓ saved to workspace"],
+  [20.2, "♥ built together"],
 ];
+const FILES = [[5.4, "our-project/"], [15.4, "index.html"], [16.2, "styles.css"], [17.0, "scene.js"], [17.8, "app.js"]];
 
 const CSS = `
-.cc-root{position:fixed;inset:0;z-index:2147483000;background:#0b0810;overflow:hidden;opacity:1;transition:opacity .7s;font-family:ui-sans-serif,system-ui,sans-serif;color:#fdf3ea}
+.cc-root{position:fixed;inset:0;z-index:2147483000;background:#0d0914;overflow:hidden;transition:opacity .7s;font-family:ui-sans-serif,system-ui,sans-serif;color:#fdf3ea}
 .cc-root canvas{display:block;width:100%;height:100%}
-.cc-bar{position:absolute;left:0;right:0;height:8vh;background:#000;pointer-events:none}
-.cc-sub{position:absolute;left:50%;bottom:11vh;transform:translateX(-50%);width:min(92vw,640px);text-align:center;font-size:clamp(15px,2.4vw,21px);text-shadow:0 2px 12px #000;padding:8px 16px;border-radius:14px;background:#0b0810b0;transition:opacity .25s;pointer-events:none}
-.cc-sub b{display:block;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#ff9d76;margin-bottom:4px}
-.cc-title{position:absolute;left:0;right:0;top:16vh;text-align:center;opacity:0;pointer-events:none;font-family:ui-serif,Georgia,serif}
-.cc-title h1{margin:0;font-weight:500;font-size:clamp(34px,7vw,76px);letter-spacing:-.02em;text-shadow:0 0 40px rgba(255,130,110,.55)}
-.cc-title p{margin:6px 0 0;font-size:clamp(13px,2vw,18px);color:#e9c9bd}
-.cc-skip{position:absolute;right:18px;top:calc(8vh + 14px);border:1px solid #ffffff40;background:#00000066;color:#fff;border-radius:999px;padding:9px 18px;font:inherit;font-size:13px;cursor:pointer}
-.cc-skip:hover,.cc-skip:focus-visible{background:#ffffff22;outline:2px solid #ff9d76}
-.cc-progress{position:absolute;left:0;bottom:8vh;height:2px;background:linear-gradient(90deg,#ff8a65,#f48fb1)}
-.cc-load{position:absolute;inset:0;display:grid;place-items:center;color:#e9c9bd;font-size:14px}
+.cc-bar{position:absolute;left:0;right:0;height:7vh;background:#000;pointer-events:none}
+.cc-sub{position:absolute;left:50%;bottom:10vh;transform:translateX(-50%);width:max-content;max-width:88vw;text-align:center;font-size:clamp(15px,2.3vw,21px);padding:9px 20px;border-radius:14px;background:#0d0914c4;transition:opacity .25s;pointer-events:none;opacity:0}
+.cc-sub b{display:block;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#ffab87;margin-bottom:3px}
+.cc-title{position:absolute;left:0;right:0;top:10vh;text-align:center;opacity:0;pointer-events:none;font-family:ui-serif,Georgia,serif}
+.cc-title h1{margin:0;font-weight:500;font-size:clamp(34px,7vw,72px);letter-spacing:-.02em;text-shadow:0 0 34px #ff6f91aa,0 2px 8px #000}
+.cc-title p{margin:4px 0 0;font-size:clamp(13px,2vw,18px);color:#ffe0d3;text-shadow:0 2px 8px #000}
+.cc-skip{position:absolute;right:16px;top:calc(7vh + 12px);z-index:2;border:1px solid #ffffff50;background:#0008;color:#fff;border-radius:999px;padding:9px 18px;font:13px ui-sans-serif,system-ui,sans-serif;cursor:pointer}
+.cc-skip:hover{background:#fff3}
+.cc-skip:focus-visible{outline:2px solid #ffab87;outline-offset:2px}
+.cc-progress{position:absolute;left:0;bottom:7vh;height:2px;width:0;background:linear-gradient(90deg,#ff8a65,#f48fb1)}
+@media (max-width:620px){.cc-title{top:calc(7vh + 66px)}}
 `;
 
-const smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+const clamp = (x) => Math.min(1, Math.max(0, x));
+const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+const between = (t, a, b, fade = 0.35) => smooth((t - a) / fade) * (1 - smooth((t - b) / fade));
 
 export function playCutscene(THREE, options = {}) {
   const host = options.container || document.body;
@@ -58,20 +66,21 @@ export function playCutscene(THREE, options = {}) {
   root.setAttribute("role", "dialog");
   root.setAttribute("aria-label", "Claudia and Claude opening cutscene");
   root.innerHTML = `<style>${CSS}</style><div class="cc-bar" style="top:0"></div><div class="cc-bar" style="bottom:0"></div>
-    <div class="cc-title"><h1>Claudia &amp; Claude</h1><p>Partners. Side by side. Building together.</p></div>
+    <div class="cc-title"><h1>Claudia &amp; Claude</h1><p>Partners, side by side.</p></div>
     <div class="cc-sub" aria-live="polite"></div><div class="cc-progress"></div>
     <button type="button" class="cc-skip">Skip intro ›</button>`;
   host.appendChild(root);
   const $ = (s) => root.querySelector(s);
 
-  let renderer = null, raf = 0, finished = false;
+  let renderer = null, raf = 0, finished = false, resize = () => {};
   const disposables = [];
+  const keep = (x) => { disposables.push(x); return x; };
   function finish() {
     if (finished) return;
     finished = true;
     cancelAnimationFrame(raf);
     window.removeEventListener("resize", resize);
-    window.removeEventListener("keydown", onKey);
+    window.removeEventListener("keydown", onKey, true);
     root.style.opacity = "0";
     root.style.pointerEvents = "none";
     setTimeout(() => {
@@ -82,255 +91,364 @@ export function playCutscene(THREE, options = {}) {
     }, 700);
   }
   const onKey = (e) => { if (e.key === "Escape") { e.stopPropagation(); finish(); } };
-  let resize = () => {};
-  window.addEventListener("keydown", onKey);
+  window.addEventListener("keydown", onKey, true);
   $(".cc-skip").addEventListener("click", finish);
-  $(".cc-skip").focus();
+  $(".cc-skip").focus({ preventScroll: true });
 
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   } catch (e) {
     finish();
-    return { skip: finish };
+    return { skip: finish, seek() {} };
   }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 1.12;
   root.prepend(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color("#120d1a");
-  scene.fog = new THREE.Fog("#120d1a", 13, 30);
-  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+  scene.background = new THREE.Color("#1a1024");
+  scene.fog = new THREE.Fog("#1a1024", 14, 30);
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
 
-  const keep = (x) => { disposables.push(x); return x; };
-  const mat = (color, extra = {}) => keep(new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.1, ...extra }));
-  function mesh(geo, material, x = 0, y = 0, z = 0, parent = scene) {
+  /* ---------- helpers ---------- */
+  const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+  const mat = (color, extra = {}) => keep(new THREE.MeshStandardMaterial({ color, roughness: 0.65, ...extra }));
+  const flat = (extra) => keep(new THREE.MeshBasicMaterial({ toneMapped: false, ...extra }));
+  function mesh(geo, material, x = 0, y = 0, z = 0, parent = scene, shadow = true) {
     const m = new THREE.Mesh(keep(geo), material);
     m.position.set(x, y, z);
-    m.castShadow = true;
-    m.receiveShadow = true;
+    m.castShadow = shadow;
+    m.receiveShadow = shadow;
     parent.add(m);
     return m;
   }
-  function canvasTex(w, h) {
+  const ball = (r, material, x, y, z, parent, sx = 1, sy = 1, sz = 1) => {
+    const m = mesh(new THREE.SphereGeometry(r, 32, 24), material, x, y, z, parent);
+    m.scale.set(sx, sy, sz);
+    return m;
+  };
+  function canvas(w, h) {
     const c = document.createElement("canvas");
     c.width = w; c.height = h;
     const t = keep(new THREE.CanvasTexture(c));
     t.colorSpace = THREE.SRGBColorSpace;
-    return { c, g: c.getContext("2d"), t };
+    t.anisotropy = 4;
+    return { g: c.getContext("2d"), t, w, h };
+  }
+  function rounded(g, x, y, w, h, r) {
+    g.beginPath(); g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  }
+  const glowTex = canvas(128, 128);
+  {
+    const g = glowTex.g, grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    grad.addColorStop(0, "rgba(255,255,255,1)"); grad.addColorStop(0.35, "rgba(255,255,255,.35)"); grad.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
+  }
+  function glow(color, size, x, y, z, opacity = 0.7, parent = scene) {
+    const s = new THREE.Sprite(keep(new THREE.SpriteMaterial({ map: glowTex.t, color, opacity, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
+    s.position.set(x, y, z); s.scale.setScalar(size); parent.add(s);
+    return s;
   }
 
-  /* lights */
-  scene.add(new THREE.HemisphereLight("#b9b4ff", "#2a1410", 0.9));
-  const sun = new THREE.DirectionalLight("#ffd2b0", 1.8);
-  sun.position.set(3, 8, 6);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -3 });
-  scene.add(sun);
-  const pink = new THREE.PointLight("#ff6f91", 18, 12); pink.position.set(-4, 3, 1); scene.add(pink);
-  const blue = new THREE.PointLight("#6f9bff", 18, 12); blue.position.set(4, 3, 1); scene.add(blue);
+  /* ---------- lights ---------- */
+  scene.add(new THREE.HemisphereLight("#c9c2ff", "#4a2a22", 1.15));
+  const key = new THREE.DirectionalLight("#ffe0c8", 1.9);
+  key.position.set(2.5, 6, 6);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.02;
+  Object.assign(key.shadow.camera, { left: -5, right: 5, top: 6, bottom: -2 });
+  scene.add(key);
+  for (const [color, x, y, z, power] of [["#ff6f91", -3.4, 2.8, -0.4, 9], ["#7d9dff", 3.4, 2.8, -0.4, 9], ["#ffb070", 0, 1.5, 0.75, 1.2]]) {
+    const l = new THREE.PointLight(color, power, 9);
+    l.position.set(x, y, z); scene.add(l);
+  }
 
-  /* room */
-  mesh(new THREE.PlaneGeometry(60, 60), mat("#1b1322", { roughness: 0.35, metalness: 0.3 })).rotation.x = -Math.PI / 2;
-  const grid = new THREE.GridHelper(40, 40, "#5a3650", "#2e2038");
-  grid.position.y = 0.005; scene.add(grid);
-  mesh(new THREE.TorusGeometry(5.2, 0.05, 12, 90), mat("#ff8a65", { emissive: "#ff8a65", emissiveIntensity: 1.2 }), 0, 1.4, -5);
-  mesh(new THREE.TorusGeometry(5.8, 0.02, 8, 90), mat("#f48fb1", { emissive: "#f48fb1", emissiveIntensity: 1 }), 0, 1.4, -5.1);
+  /* ---------- room ---------- */
+  const planks = canvas(512, 512);
+  for (let i = 0; i < 16; i++) {
+    planks.g.fillStyle = `hsl(${16 + (i % 3) * 3} 34% ${19 + ((i * 7) % 5) * 1.6}%)`;
+    planks.g.fillRect(i * 32, 0, 31, 512);
+    planks.g.fillStyle = "#0004";
+    planks.g.fillRect(i * 32, (i * 137) % 512, 31, 3);
+  }
+  planks.t.wrapS = planks.t.wrapT = THREE.RepeatWrapping;
+  planks.t.repeat.set(4, 4);
+  mesh(new THREE.PlaneGeometry(30, 30), mat("#ffffff", { map: planks.t, roughness: 0.8 })).rotation.x = -Math.PI / 2;
+  mesh(new THREE.CircleGeometry(2.9, 64), mat("#5b2f52", { roughness: 1 }), 0, 0.01, 0.2).rotation.x = -Math.PI / 2;
+  mesh(new THREE.PlaneGeometry(30, 14), mat("#2b1c3a", { roughness: 1 }), 0, 7, -4.2);
 
-  /* shared desk */
-  const wood = mat("#6b4434", { roughness: 0.4 });
-  mesh(new THREE.BoxGeometry(6.6, 0.14, 1.6), wood, 0, 1.15, -0.55);
-  for (const x of [-3.05, 3.05]) mesh(new THREE.BoxGeometry(0.12, 1.1, 1.3), wood, x, 0.55, -0.55);
+  // arched window onto a dusk sky
+  const sky = canvas(1024, 1024);
+  {
+    const g = sky.g, grad = g.createLinearGradient(0, 0, 0, 1024);
+    grad.addColorStop(0, "#161a45"); grad.addColorStop(0.45, "#5b3a80"); grad.addColorStop(0.72, "#e8708a"); grad.addColorStop(1, "#ffc28a");
+    g.fillStyle = grad; g.fillRect(0, 0, 1024, 1024);
+    for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(255,255,255,${0.25 + (i % 5) * 0.14})`; g.fillRect((i * 389) % 1024, (i * 211) % 520, i % 7 ? 2 : 4, i % 7 ? 2 : 4); }
+    g.fillStyle = "#fff2dd"; g.shadowColor = "#ffe9c8"; g.shadowBlur = 50;
+    g.beginPath(); g.arc(742, 250, 62, 0, 7); g.fill(); g.shadowBlur = 0;
+    for (let i = 0, x = 0; x < 1024; i++) {
+      const w = 46 + ((i * 37) % 60), h = 110 + ((i * 97) % 210);
+      g.fillStyle = "#24163a"; g.fillRect(x, 1024 - h, w, h);
+      g.fillStyle = "#ffd48a";
+      for (let y = 1024 - h + 14; y < 1010; y += 26) for (let dx = 8; dx < w - 10; dx += 18) if ((dx * 7 + y * 3 + i) % 5 < 2) g.fillRect(x + dx, y, 7, 10);
+      x += w + 6;
+    }
+  }
+  const arch = new THREE.Shape();
+  arch.moveTo(-2.7, 0); arch.lineTo(2.7, 0); arch.lineTo(2.7, 2.5); arch.absarc(0, 2.5, 2.7, 0, Math.PI, false); arch.lineTo(-2.7, 0);
+  const archGeo = new THREE.ShapeGeometry(arch, 48);
+  const uv = archGeo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) + 2.7) / 5.4, uv.getY(i) / 5.2);
+  mesh(archGeo, flat({ map: sky.t, color: "#d8d0dc", fog: false }), 0, 0.5, -4.17, scene, false);
+  const frameMat = mat("#d9b7a0", { roughness: 0.5 });
+  mesh(new THREE.TorusGeometry(2.72, 0.07, 12, 64, Math.PI), frameMat, 0, 3.0, -4.12);
+  for (const x of [-2.72, -0.9, 0.9, 2.72]) mesh(new THREE.BoxGeometry(Math.abs(x) > 2 ? 0.14 : 0.06, Math.abs(x) > 2 ? 2.5 : 5.05, 0.08), frameMat, x, Math.abs(x) > 2 ? 1.75 : 3.0, -4.12);
+  mesh(new THREE.BoxGeometry(5.7, 0.06, 0.08), frameMat, 0, 3.0, -4.12);
 
-  /* screens */
-  const term = canvasTex(768, 432);
-  const codeA = canvasTex(512, 320);
-  const codeB = canvasTex(512, 320);
-  function screen(tex, w, h, x, y, z, ry) {
+  // string lights
+  for (let i = 0; i <= 26; i++) {
+    const x = -5.2 + i * 0.4, y = 5.0 - Math.sin((i % 13) / 13 * Math.PI) * 0.35;
+    ball(0.035, flat({ color: "#ffe3ae" }), x, y, -3.7);
+    glow("#ffb257", 0.32, x, y, -3.68, 0.55);
+  }
+  // plants and lamp
+  for (const [x, s] of [[-3.9, 1.15], [3.95, 0.95]]) {
+    mesh(new THREE.CylinderGeometry(0.34 * s, 0.25 * s, 0.6 * s, 24), mat("#c96f4a"), x, 0.3 * s, -2.4);
+    for (let i = 0; i < 11; i++) {
+      const a = i * 2.4, lift = 0.75 + (i % 4) * 0.22;
+      const leaf = ball(0.2 * s, mat(i % 2 ? "#3f7d5a" : "#4f9a6c"), x + Math.cos(a) * 0.3 * s, lift * s, -2.4 + Math.sin(a) * 0.3 * s, scene, 0.55, 1.7, 0.2);
+      leaf.rotation.set(Math.sin(a) * 0.7, a, -Math.cos(a) * 0.7);
+    }
+  }
+
+  /* ---------- floating CLI + workspace panels ---------- */
+  function panel(tex, w, h, x, y, z, ry, edge) {
     const grp = new THREE.Group();
     grp.position.set(x, y, z); grp.rotation.y = ry; scene.add(grp);
-    mesh(new THREE.BoxGeometry(w + 0.08, h + 0.08, 0.06), mat("#0c0a10", { metalness: 0.6 }), 0, 0, -0.04, grp);
-    mesh(new THREE.PlaneGeometry(w, h), keep(new THREE.MeshBasicMaterial({ map: tex.t, toneMapped: false })), 0, 0, 0.001, grp);
-    mesh(new THREE.BoxGeometry(0.08, 0.3, 0.06), mat("#222"), 0, -h / 2 - 0.15, -0.05, grp);
+    mesh(new THREE.PlaneGeometry(w, h), flat({ map: tex.t, transparent: true, fog: false }), 0, 0, 0, grp, false);
+    glow(edge, w * 1.7, 0, 0, -0.1, 0.28, grp);
+    return grp;
   }
-  screen(term, 1.7, 0.96, 0, 1.95, -1.0, 0);
-  screen(codeA, 1.15, 0.72, -2.55, 1.78, -0.95, 0.38);
-  screen(codeB, 1.15, 0.72, 2.55, 1.78, -0.95, -0.38);
-
-  /* characters */
-  function faceTexture() { return canvasTex(256, 192); }
-  function drawFace(f, mood, blink, lashes) {
-    const g = f.g;
-    g.clearRect(0, 0, 256, 192);
-    g.fillStyle = "#2a1720"; g.strokeStyle = "#2a1720"; g.lineCap = "round"; g.lineWidth = 8;
-    for (const x of [76, 180]) {
-      if (mood === "happy" || blink) {
-        g.beginPath(); g.arc(x, 88, 18, Math.PI * 1.15, Math.PI * 1.85); g.stroke();
-      } else {
-        g.beginPath(); g.ellipse(x, 80, 13, 19, 0, 0, 7); g.fill();
-        g.fillStyle = "#fff"; g.beginPath(); g.arc(x + 4, 72, 5, 0, 7); g.fill(); g.fillStyle = "#2a1720";
-      }
-      if (lashes) {
-        const d = x < 128 ? -1 : 1;
-        g.lineWidth = 5; g.beginPath(); g.moveTo(x + d * 14, 66); g.lineTo(x + d * 25, 57); g.stroke(); g.lineWidth = 8;
-      }
+  const term = canvas(768, 512), files = canvas(512, 512);
+  const termPanel = panel(term, 1.8, 1.2, -2.15, 2.75, -1.1, 0.32, "#ff6f91");
+  const filePanel = panel(files, 1.2, 1.2, 2.2, 2.75, -1.1, -0.32, "#7d9dff");
+  function frameCard(c, title) {
+    const g = c.g;
+    g.clearRect(0, 0, c.w, c.h);
+    rounded(g, 3, 3, c.w - 6, c.h - 6, 26); g.fillStyle = "#15101ff2"; g.fill();
+    g.lineWidth = 4; g.strokeStyle = "#ffffff30"; g.stroke();
+    ["#ff5f57", "#febc2e", "#28c840"].forEach((col, i) => { g.fillStyle = col; g.beginPath(); g.arc(34 + i * 30, 36, 9, 0, 7); g.fill(); });
+    g.fillStyle = "#a99db8"; g.font = "600 24px ui-sans-serif, system-ui, sans-serif"; g.fillText(title, 130, 44);
+  }
+  function paintPanels(t) {
+    frameCard(term, "claudia — cli");
+    let g = term.g;
+    g.font = "29px ui-monospace, Menlo, Consolas, monospace";
+    let y = 104;
+    for (const [at, text] of TERMINAL.filter(([at]) => t >= at).slice(-9)) {
+      g.fillStyle = text[0] === "$" ? "#ffe3d3" : text[0] === "♥" ? "#ff8fab" : "#8ee6a8";
+      g.fillText(text.slice(0, Math.floor((t - at) * 34)), 30, y);
+      y += 46;
     }
-    g.fillStyle = "rgba(255,105,120,.45)";
-    for (const x of [46, 210]) { g.beginPath(); g.ellipse(x, 120, 20, 12, 0, 0, 7); g.fill(); }
-    g.beginPath(); g.arc(128, 116, mood === "talk" ? 15 : 24, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
-    f.t.needsUpdate = true;
+    if (Math.floor(t * 2) % 2 === 0 && y < 500) { g.fillStyle = "#ffab87"; g.fillRect(30, y - 24, 15, 29); }
+    term.t.needsUpdate = true;
+
+    frameCard(files, "workspace");
+    g = files.g;
+    g.font = "32px ui-monospace, Menlo, Consolas, monospace";
+    FILES.filter(([at]) => t >= at).forEach(([at, name], i) => {
+      const fresh = i > 0 && t - at < 1;
+      if (fresh) { rounded(g, 24, 80 + i * 68, 464, 54, 12); g.fillStyle = "#ff8a6540"; g.fill(); }
+      g.fillStyle = i ? "#f3ecff" : "#ffab87";
+      g.fillText((i ? "   " : "▾ ") + name, 40, 117 + i * 68);
+    });
+    files.t.needsUpdate = true;
   }
 
-  function character({ x, turn, body, hair, accent, isClaudia }) {
-    const grp = new THREE.Group();
-    grp.position.set(x, 0, 0.35); grp.rotation.y = turn; scene.add(grp);
-    const skin = mat("#ffd9c2", { roughness: 0.7 });
-    const cloth = mat(body);
-    const hairM = mat(hair, { roughness: 0.45 });
-    /* chair */
-    const chair = mat("#2b2233");
-    mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.12, 24), chair, 0, 0.72, 0, grp);
-    mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.7, 12), chair, 0, 0.35, 0, grp);
-    mesh(new THREE.BoxGeometry(0.82, 0.95, 0.1), chair, 0, 1.25, -0.44, grp);
-    for (const s of [-1, 1]) {
-      const thigh = mesh(new THREE.CapsuleGeometry(0.14, 0.34, 6, 12), cloth, s * 0.18, 0.86, 0.28, grp);
-      thigh.rotation.x = Math.PI / 2;
-      mesh(new THREE.CapsuleGeometry(0.11, 0.5, 6, 12), cloth, s * 0.18, 0.45, 0.55, grp);
-      mesh(new THREE.SphereGeometry(0.14, 16, 12), hairM, s * 0.18, 0.12, 0.62, grp).scale.set(1, 0.7, 1.4);
+  /* ---------- desk ---------- */
+  const wood = mat("#8a5540", { roughness: 0.45 });
+  mesh(new THREE.BoxGeometry(4.3, 0.12, 0.95), wood, 0, 1.14, 0.72);
+  mesh(new THREE.BoxGeometry(4.0, 0.72, 0.06), mat("#4a2c33"), 0, 0.72, 1.05);
+  for (const x of [-2.02, 2.02]) mesh(new THREE.BoxGeometry(0.1, 1.08, 0.82), wood, x, 0.54, 0.72);
+  for (const [x, color] of [[-0.82, "#ff8fab"], [0.82, "#ffb487"]]) {
+    const lid = mesh(new THREE.BoxGeometry(0.72, 0.42, 0.035), mat("#cfc6d8", { metalness: 0.55, roughness: 0.35 }), x, 1.4, 1.03);
+    lid.rotation.x = 0.16;
+    mesh(new THREE.CircleGeometry(0.06, 32), flat({ color }), 0, 0, 0.019, lid, false);
+    glow(color, 0.42, 0, 0, 0.03, 0.6, lid);
+    mesh(new THREE.BoxGeometry(0.72, 0.03, 0.42), mat("#b8aec4", { metalness: 0.5 }), x, 1.215, 0.82);
+  }
+  const mugs = [[-1.7, "#ff8fab"], [1.7, "#ffb487"]].map(([x, c]) => {
+    mesh(new THREE.CylinderGeometry(0.11, 0.095, 0.22, 24), mat(c), x, 1.31, 0.66);
+    mesh(new THREE.TorusGeometry(0.065, 0.02, 10, 24), mat(c), x + Math.sign(x) * 0.12, 1.31, 0.66);
+    return [0, 1, 2].map((i) => ({ s: glow("#ffffff", 0.14, x, 1.5, 0.66, 0.2), x, i }));
+  }).flat();
+
+  /* ---------- characters ---------- */
+  const skin = mat("#ffd3bd", { roughness: 0.8 });
+  const dark = mat("#2b1620", { roughness: 0.25 });
+  const white = flat({ color: "#ffffff" });
+  const R = 0.4; // head radius
+
+  function limb(radius, material) {
+    const m = mesh(new THREE.CylinderGeometry(radius * 0.85, radius, 1, 16), material);
+    const caps = [ball(radius, material), ball(radius * 0.85, material)];
+    return (a, b) => {
+      const d = b.clone().sub(a), len = d.length();
+      m.position.copy(a).addScaledVector(d, 0.5);
+      m.scale.set(1, len, 1);
+      m.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
+      caps[0].position.copy(a); caps[1].position.copy(b);
+    };
+  }
+
+  function character({ x, side, sweater, hairColor, isClaudia }) {
+    const cloth = mat(sweater, { roughness: 0.95 });
+    const hair = mat(hairColor, { roughness: 0.5 });
+    const profile = [[0.001, 0], [0.36, 0.02], [0.33, 0.25], [0.31, 0.45], [0.34, 0.6], [0.24, 0.75], [0.12, 0.8], [0.001, 0.81]].map(([px, py]) => new THREE.Vector2(px, py));
+    const body = new THREE.Group(); body.position.set(x, 0.88, 0); scene.add(body);
+    mesh(new THREE.LatheGeometry(profile, 40), cloth, 0, 0, 0, body).scale.z = 0.72;
+    mesh(new THREE.TorusGeometry(0.13, 0.04, 12, 32), cloth, 0, 0.78, 0, body).rotation.x = Math.PI / 2;
+    mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.16, 20), skin, 0, 0.84, 0, body);
+    // chair
+    mesh(new THREE.BoxGeometry(0.82, 1.05, 0.12), mat("#3a2b4a"), x, 1.15, -0.38);
+    mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.8, 12), dark, x, 0.4, -0.2);
+
+    const head = new THREE.Group(); head.position.set(x, 2.02, 0.02); scene.add(head);
+    ball(R, skin, 0, 0, 0, head);
+    for (const s of [-1, 1]) ball(0.07, skin, s * R * 0.98, -0.04, 0, head, 0.6, 1, 0.8);
+    // hair: a cap tilted back, plus a fringe
+    const cap = mesh(new THREE.SphereGeometry(R * 1.07, 40, 24, 0, Math.PI * 2, 0, Math.PI * 0.52), hair, 0, 0.015, -0.02, head);
+    cap.rotation.x = -0.42;
+    const back = mesh(new THREE.SphereGeometry(R * 1.06, 32, 20, Math.PI, Math.PI, 0, Math.PI * (isClaudia ? 0.8 : 0.66)), hair, 0, 0, -0.03, head);
+    back.material.side = THREE.DoubleSide;
+    for (let i = 0; i < 7; i++) {
+      const u = (i - 3) / 3;
+      const tuft = ball(0.16, hair, u * 0.27, 0.3 - u * u * 0.09 + (isClaudia ? 0 : Math.sin(i * 2.1) * 0.02), 0.25 - u * u * 0.08, head, 0.95, isClaudia ? 0.6 : 0.5, 0.55);
+      tuft.rotation.z = isClaudia ? -u * 0.55 - 0.18 : 0.45 - u * 0.2;
     }
-    /* holographic keyboard */
-    const keys = mesh(new THREE.BoxGeometry(0.95, 0.03, 0.32), keep(new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.4 })), 0, 1.08, 0.74, grp);
-    keys.castShadow = false;
-    /* torso */
-    mesh(new THREE.CapsuleGeometry(0.36, 0.45, 8, 20), cloth, 0, 1.28, 0, grp);
-    const head = new THREE.Group();
-    head.position.set(0, 2.14, 0); grp.add(head);
-    mesh(new THREE.SphereGeometry(0.44, 40, 32), skin, 0, 0, 0, head);
-    const face = faceTexture();
-    // face sits on the front (+z) of the head; the camera and screens see it turned outward
-    const faceMesh = mesh(
-      new THREE.SphereGeometry(0.447, 32, 24, Math.PI / 2 - 0.95, 1.9, Math.PI / 2 - 0.62, 1.38),
-      keep(new THREE.MeshBasicMaterial({ map: face.t, transparent: true })), 0, 0, 0, head);
-    faceMesh.castShadow = false;
-    /* hair: cap + back */
-    const cap = mesh(new THREE.SphereGeometry(0.475, 40, 24, 0, Math.PI * 2, 0, Math.PI * 0.36), hairM, 0, 0.015, -0.02, head);
-    cap.rotation.x = -0.28;
-    const back = mesh(new THREE.SphereGeometry(0.47, 32, 24, Math.PI, Math.PI, 0, Math.PI * (isClaudia ? 0.8 : 0.62)), hairM, 0, 0, -0.03, head);
-    back.scale.set(1.03, 1, 1);
     if (isClaudia) {
       for (const s of [-1, 1]) {
-        const lock = mesh(new THREE.CapsuleGeometry(0.11, 0.45, 6, 12), hairM, s * 0.42, -0.18, -0.02, head);
-        lock.rotation.z = s * 0.1;
+        mesh(new THREE.CapsuleGeometry(0.11, 0.48, 8, 20), hair, s * 0.37, -0.28, -0.07, head).rotation.z = s * 0.1;
+        mesh(new THREE.ConeGeometry(0.09, 0.18, 20), mat("#ffc1d1"), 0.22 + s * 0.085, 0.39, 0.14, head).rotation.z = s * Math.PI / 2;
       }
-      const bow = mat(accent, { emissive: accent, emissiveIntensity: 0.4 });
-      for (const s of [-1, 1]) {
-        const c = mesh(new THREE.ConeGeometry(0.1, 0.2, 12), bow, 0.24 + s * 0.1, 0.43, 0.14, head);
-        c.rotation.z = s * Math.PI / 2;
-      }
+      ball(0.045, mat("#ff8fab"), 0.22, 0.39, 0.14, head);
+      mesh(new THREE.CapsuleGeometry(0.19, 0.4, 8, 20), hair, 0, -0.28, -0.24, head).scale.z = 0.6;
     } else {
-      for (let i = 0; i < 3; i++) {
-        const tuft = mesh(new THREE.ConeGeometry(0.11, 0.26, 12), hairM, -0.14 + i * 0.14, 0.46, 0.08, head);
-        tuft.rotation.z = -0.35 + i * 0.1;
+      for (let i = 0; i < 6; i++) ball(0.13, hair, Math.cos(i * 1.7) * 0.17, 0.37 + (i % 2) * 0.04, Math.sin(i * 1.7) * 0.14 - 0.02, head, 1, 0.75, 1);
+      const phones = mat("#f2e8e0", { roughness: 0.3 });
+      mesh(new THREE.TorusGeometry(0.2, 0.028, 10, 32, Math.PI), phones, 0, 0.74, 0.07, body).rotation.x = Math.PI / 2;
+      for (const s of [-1, 1]) ball(0.085, phones, s * 0.2, 0.73, 0.09, body, 0.7, 1, 1);
+    }
+
+    // face
+    const onFace = (px, py, lift = 0) => V(px, py, Math.sqrt(R * R - px * px - py * py) + lift);
+    const eyes = [-1, 1].map((s) => {
+      const open = new THREE.Group(); open.position.copy(onFace(s * 0.135, -0.015)); head.add(open);
+      ball(0.058, dark, 0, 0, 0, open, 1, 1.3, 0.5);
+      ball(0.019, white, 0.018, 0.03, 0.03, open);
+      ball(0.009, white, -0.018, -0.024, 0.029, open);
+      if (isClaudia) for (const k of [0, 1]) {
+        const lash = mesh(new THREE.CapsuleGeometry(0.008, 0.045, 4, 8), dark, s * (0.062 + k * 0.004), 0.048 - k * 0.035, 0.012, open);
+        lash.rotation.z = s * (-0.95 - k * 0.4);
       }
-    }
-    /* chest emblem */
-    const glow = mat(accent, { emissive: accent, emissiveIntensity: 1.1 });
-    const emblem = new THREE.Group(); emblem.position.set(0, 1.38, -0.37); grp.add(emblem);
-    const front = new THREE.Group(); front.position.set(0, 1.38, 0.37); grp.add(front);
-    for (const e of [emblem, front]) {
-      if (isClaudia) e.add(heart(0.11, glow));
-      else for (let i = 0; i < 4; i++) {
-        const ray = mesh(new THREE.BoxGeometry(0.035, 0.24, 0.02), glow, 0, 0, 0, e);
-        ray.rotation.z = (i * Math.PI) / 4;
-      }
-    }
-    /* arms */
-    function arm(s) {
-      const pivot = new THREE.Group(); pivot.position.set(s * 0.43, 1.55, 0); grp.add(pivot);
-      mesh(new THREE.CapsuleGeometry(0.1, 0.55, 6, 12), cloth, 0, -0.33, 0, pivot);
-      mesh(new THREE.SphereGeometry(0.11, 16, 12), skin, 0, -0.72, 0, pivot);
-      return pivot;
-    }
-    return { grp, head, face, left: arm(-1), right: arm(1), lashes: isClaudia, turn };
+      const happy = mesh(new THREE.TorusGeometry(0.052, 0.013, 8, 20, Math.PI), dark, 0, 0, 0, head);
+      happy.position.copy(onFace(s * 0.135, -0.03, 0.008));
+      const brow = mesh(new THREE.CapsuleGeometry(0.011, 0.065, 4, 8), hair, 0, 0, 0, head);
+      brow.position.copy(onFace(s * 0.135, 0.11, 0.008)); brow.rotation.z = Math.PI / 2 - s * 0.1;
+      const blush = mesh(new THREE.CircleGeometry(0.062, 24), flat({ color: "#ff6f86", transparent: true, opacity: 0.38, depthWrite: false }), 0, 0, 0, head, false);
+      blush.position.copy(onFace(s * 0.23, -0.11, 0.008)); blush.lookAt(blush.position.clone().multiplyScalar(2));
+      blush.scale.y = 0.6;
+      return { open, happy };
+    });
+    const smile = mesh(new THREE.TorusGeometry(0.066, 0.013, 8, 24, Math.PI * 0.8), dark, 0, 0, 0, head);
+    smile.position.copy(onFace(0, -0.115, 0.01)); smile.rotation.z = Math.PI * 1.1;
+    const mouth = ball(0.045, mat("#7a2338"), 0, 0, 0, head, 1, 1, 0.35);
+    mouth.position.copy(onFace(0, -0.16, 0.002));
+
+    const arms = [-1, 1].map((s) => ({
+      s, shoulder: V(x + s * 0.25, 1.47, 0), upper: limb(0.095, cloth), lower: limb(0.078, cloth),
+      hand: ball(0.082, skin), pos: V(x + s * 0.2, 1.29, 0.62),
+    }));
+    return { x, side, head, body, eyes, smile, mouth, arms, isClaudia };
   }
 
-  function heart(size, material) {
-    const s = new THREE.Shape();
-    s.moveTo(0, -1);
-    s.bezierCurveTo(-1.6, 0.1, -0.9, 1.3, 0, 0.45);
-    s.bezierCurveTo(0.9, 1.3, 1.6, 0.1, 0, -1);
-    const m = new THREE.Mesh(keep(new THREE.ExtrudeGeometry(s, { depth: 0.35, bevelEnabled: true, bevelSize: 0.12, bevelThickness: 0.12, bevelSegments: 2 })), material);
-    m.scale.setScalar(size);
-    return m;
-  }
+  const claudia = character({ x: -0.82, side: 1, sweater: "#e2607c", hairColor: "#8a2f45", isClaudia: true });
+  const claude = character({ x: 0.82, side: -1, sweater: "#d9774f", hairColor: "#4a2a1e", isClaudia: false });
 
-  /* Both face the camera (+z), angled slightly toward each other. */
-  const claudia = character({ x: -1.75, turn: 0.32, body: "#d9596f", hair: "#7a2f3c", accent: "#ff8fab", isClaudia: true });
-  const claude = character({ x: 1.75, turn: -0.32, body: "#c96f4a", hair: "#3a2620", accent: "#ffb487", isClaudia: false });
-
-  /* holographic website that assembles above the desk */
-  const holo = new THREE.Group(); holo.position.set(0, 3.25, -0.6); scene.add(holo);
-  const blocks = [
-    [2.5, 0.16, 0, 0.62, "#ff8a65"], [2.5, 0.62, 0, 0.16, "#f48fb1"],
-    [0.77, 0.46, -0.86, -0.45, "#8fb3ff"], [0.77, 0.46, 0, -0.45, "#b39ddb"], [0.77, 0.46, 0.86, -0.45, "#80cbc4"],
-  ].map(([w, h, x, y, c], i) => {
-    const m = mesh(new THREE.BoxGeometry(w, h, 0.04), keep(new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0, depthWrite: false })), x, y, 0, holo);
-    m.castShadow = false;
-    return { m, x, y, i };
+  /* ---------- holographic website, hearts, sparks, dust ---------- */
+  const holo = new THREE.Group(); holo.position.set(0, 3.08, -0.5); scene.add(holo);
+  const blocks = [[1.5, 0.11, 0, 0.42, "#ff8a65"], [1.5, 0.42, 0, 0.11, "#f48fb1"], [0.46, 0.32, -0.52, -0.31, "#8fb3ff"], [0.46, 0.32, 0, -0.31, "#b39ddb"], [0.46, 0.32, 0.52, -0.31, "#80cbc4"]]
+    .map(([w, h, x, y, color], i) => ({ x, y, i, m: mesh(new THREE.BoxGeometry(w, h, 0.03), flat({ color, transparent: true, opacity: 0, depthWrite: false }), x, y, 0, holo, false) }));
+  const heartShape = new THREE.Shape();
+  heartShape.moveTo(0, -1);
+  heartShape.bezierCurveTo(-1.6, 0.1, -0.9, 1.3, 0, 0.45);
+  heartShape.bezierCurveTo(0.9, 1.3, 1.6, 0.1, 0, -1);
+  const heartGeo = keep(new THREE.ExtrudeGeometry(heartShape, { depth: 0.35, bevelEnabled: true, bevelSize: 0.14, bevelThickness: 0.14, bevelSegments: 3 }));
+  const heartMat = mat("#ff6f91", { emissive: "#ff3f70", emissiveIntensity: 0.8 });
+  const hearts = Array.from({ length: 18 }, (_, i) => {
+    const h = new THREE.Mesh(heartGeo, heartMat); h.visible = false; scene.add(h);
+    return { h, off: (i * 0.61) % 3, x: Math.sin(i * 7.3) * 1.5, z: Math.cos(i * 3.1) * 0.35 - 0.15, size: 0.035 + (i % 3) * 0.018 };
   });
-
-  /* hearts and dust */
-  const heartMat = mat("#ff6f91", { emissive: "#ff4d79", emissiveIntensity: 0.9 });
-  const hearts = Array.from({ length: 16 }, (_, i) => {
-    const h = heart(0.05 + (i % 3) * 0.025, heartMat);
-    h.visible = false; scene.add(h);
-    return { h, x: Math.sin(i * 7.3) * 1.3, z: Math.cos(i * 3.1) * 0.6, off: (i * 0.37) % 3 };
-  });
+  const sparks = Array.from({ length: 22 }, () => glow("#ffd58a", 0.16, 0, 0, 0, 0));
+  const flash = glow("#ffe2b0", 1.3, 0, 2.02, 0.5, 0);
+  const pts = new Float32Array(360 * 3);
+  for (let i = 0; i < 360; i++) pts.set([(Math.random() - 0.5) * 12, Math.random() * 6, Math.random() * 7 - 3.5], i * 3);
   const dustGeo = keep(new THREE.BufferGeometry());
-  const pts = new Float32Array(700 * 3);
-  for (let i = 0; i < 700; i++) {
-    pts[i * 3] = (Math.random() - 0.5) * 22;
-    pts[i * 3 + 1] = Math.random() * 10;
-    pts[i * 3 + 2] = (Math.random() - 0.6) * 18;
-  }
   dustGeo.setAttribute("position", new THREE.BufferAttribute(pts, 3));
-  const dust = new THREE.Points(dustGeo, keep(new THREE.PointsMaterial({ color: "#ffc9b0", size: 0.035, transparent: true, opacity: 0.7 })));
+  const dust = new THREE.Points(dustGeo, keep(new THREE.PointsMaterial({ color: "#ffd6bd", map: glowTex.t, size: 0.06, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending })));
   scene.add(dust);
 
-  /* screen painting */
-  function paintTerminal(t) {
-    const g = term.g;
-    g.fillStyle = "#14101c"; g.fillRect(0, 0, 768, 432);
-    g.fillStyle = "#231c2e"; g.fillRect(0, 0, 768, 40);
-    ["#ff5f57", "#febc2e", "#28c840"].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(24 + i * 26, 20, 8, 0, 7); g.fill(); });
-    g.font = "26px ui-monospace, Menlo, Consolas, monospace";
-    const shown = TERMINAL.filter(([at]) => t >= at).slice(-10);
-    let y = 80;
-    for (const [at, text] of shown) {
-      const typed = text.slice(0, Math.floor((t - at) * 32));
-      g.fillStyle = text[0] === "$" ? "#ffd8c4" : text[0] === "♥" ? "#ff8fab" : "#8ee6a8";
-      g.fillText(typed, 24, y);
-      y += 36;
+  /* ---------- acting ---------- */
+  function act(c, t, dt) {
+    const s = c.side; // +1: partner is to the right
+    const speaking = LINES.some(([a, b, who]) => who === (c.isClaudia ? "Claudia" : "Claude") && t > a && t < b - 0.5);
+    const partnerSpeaking = LINES.some(([a, b, who]) => who === (c.isClaudia ? "Claude" : "Claudia") && t > a && t < b);
+    const five = between(t, 19.7, 21.1, 0.4);
+    const love = smooth((t - 21.6) / 0.8);
+    const happy = love > 0.5 || (t > 20.3 && t < 21.4) || (partnerSpeaking && t > 12);
+    const blink = (t + (s > 0 ? 0 : 1.3)) % 3.2 < 0.12;
+    for (const e of c.eyes) {
+      e.open.visible = !happy; e.happy.visible = happy;
+      e.open.scale.y = blink ? 0.12 : 1;
     }
-    if (Math.floor(t * 2) % 2 === 0) { g.fillStyle = "#ffb487"; g.fillRect(24, y - 22, 14, 26); }
-    term.t.needsUpdate = true;
-  }
-  function paintCode(tex, t, hue) {
-    const g = tex.g;
-    g.fillStyle = "#17121f"; g.fillRect(0, 0, 512, 320);
-    const scroll = Math.floor(t * 4);
-    for (let i = 0; i < 13; i++) {
-      const n = i + scroll;
-      g.fillStyle = `hsl(${hue + (n % 4) * 45} 75% 70%)`;
-      g.fillRect(24 + ((n * 7) % 3) * 26, 18 + i * 23, 60 + ((n * 53) % 190), 9);
-      g.fillStyle = "#6d6480";
-      g.fillRect(330 - ((n * 31) % 60), 18 + i * 23, (n * 17) % 90, 9);
+    const talk = speaking ? Math.abs(Math.sin(t * 13) * Math.sin(t * 5.3)) : 0;
+    c.mouth.visible = talk > 0.15;
+    c.smile.visible = !c.mouth.visible;
+    c.mouth.scale.set(1, 0.25 + talk, 0.35);
+
+    const look = s * (0.55 * between(t, 11.9, 14.8, 0.6) * (c.isClaudia ? 1 : 0.6) + 0.55 * five + 0.3 * between(t, 15.3, 18.8, 0.8) + 0.18 * love);
+    const k = 1 - Math.exp(-dt * 7);
+    c.head.rotation.y += (look - c.head.rotation.y) * k;
+    c.head.rotation.z = Math.sin(t * 1.4 + s) * 0.03 - s * 0.17 * love;
+    c.head.position.x = c.x + s * 0.3 * love;
+    c.head.position.y = 2.02 + Math.sin(t * 2.1 + s) * 0.012 - love * 0.02;
+    c.body.rotation.z = -s * 0.13 * love;
+    c.body.scale.y = 1 + Math.sin(t * 2.1 + s) * 0.008;
+
+    for (const a of c.arms) {
+      const inner = a.s === s; // the arm next to the partner
+      const typing = t > 15.3 && t < 19.3;
+      const tap = typing ? Math.max(0, Math.sin(t * (17 + a.s * 3) + s)) * 0.06 : 0;
+      let goal = V(c.x + a.s * 0.19, 1.29 + tap, 0.64);
+      const wave = c.isClaudia && a.s === -1 ? between(t, 8.3, 10.6) : !c.isClaudia && a.s === 1 ? between(t, 12.1, 13.6) : 0;
+      goal.lerp(V(c.x + a.s * (0.62 + Math.sin(t * 10) * 0.11), 2.0, 0.3), wave);
+      if (inner) {
+        goal.lerp(V(-s * 0.09, 2.02, 0.42), five);
+        goal.lerp(V(-s * 0.075, 1.36, 0.72), love); // holding hands on the desk
+      }
+      a.pos.lerp(goal, k * 1.3 > 1 ? 1 : k * 1.3);
+      const elbow = a.shoulder.clone().lerp(a.pos, 0.5).add(V(a.s * 0.16, -0.14, -0.02));
+      a.upper(a.shoulder, elbow);
+      a.lower(elbow, a.pos);
+      a.hand.position.copy(a.pos);
     }
-    tex.t.needsUpdate = true;
   }
 
   resize = () => {
@@ -342,87 +460,81 @@ export function playCutscene(THREE, options = {}) {
   window.addEventListener("resize", resize);
   resize();
 
-  const a = new THREE.Vector3(), b = new THREE.Vector3(), look = new THREE.Vector3();
-  let t = 0, last = performance.now(), lastPaint = -1, subKey = -2;
+  const target = V();
+  let t = 0, last = performance.now(), painted = -1, line = -2;
 
-  function frame(now) {
-    if (finished) return;
-    t += Math.min(0.1, (now - last) / 1000);
-    last = now;
-
-    /* camera */
+  function draw(dt) {
     let i = SHOTS.length - 1;
-    while (i > 0 && t < SHOTS[i][0]) i--;
-    const [start, p0, p1, l0, l1, fov] = SHOTS[i];
-    const k = smooth((t - start) / ((SHOTS[i + 1] ? SHOTS[i + 1][0] : END) - start));
-    camera.position.copy(a.fromArray(p0).lerp(b.fromArray(p1), k));
-    look.fromArray(l0).lerp(b.fromArray(l1), k);
-    // portrait screens: pull back so both partners stay in frame
-    const narrow = Math.max(0, 1.35 - camera.aspect);
-    camera.position.sub(look).multiplyScalar(1 + narrow * (i === 0 || i >= 4 ? 1.35 : 0.45)).add(look);
-    camera.lookAt(look);
-    camera.fov = fov;
-    camera.updateProjectionMatrix();
+    while (i > 0 && t < SHOTS[i].at) i--;
+    const sh = SHOTS[i];
+    const k = smooth((t - sh.at) / ((SHOTS[i + 1] ? SHOTS[i + 1].at : END) - sh.at));
+    camera.position.fromArray(sh.p0).lerp(V().fromArray(sh.p1), k);
+    target.fromArray(sh.l0).lerp(V().fromArray(sh.l1), k);
+    // narrow screens: back away until the shot's subject fits
+    const offset = camera.position.clone().sub(target);
+    const need = sh.w / 2 / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
+    if (need > offset.length()) camera.position.copy(target).add(offset.setLength(need));
+    camera.lookAt(target);
 
-    /* acting */
-    const typing = t > 14.6 && t < 19;
-    for (const [c, from, to, dir] of [[claudia, 8, 11, 1], [claude, 11.4, 14.4, -1]]) {
-      const talking = t > from && t < to;
-      const together = t >= 19;
-      const blink = (t + (dir > 0 ? 0 : 1.3)) % 3.4 < 0.13;
-      drawFace(c.face, together ? "happy" : talking && Math.floor(t * 7) % 2 ? "talk" : "open", blink, c.lashes);
-      // turn toward each other while the partner speaks and at the finale
-      const toward = together ? 0.45 : (dir > 0 ? t > 11.4 && t < 14.4 : t > 8 && t < 11) ? 0.6 : 0;
-      c.head.rotation.y += (toward * dir - c.head.rotation.y) * 0.08;
-      c.head.rotation.z = Math.sin(t * 1.6 + dir) * 0.035 - (together ? 0.1 * dir : 0);
-      c.head.position.y = 2.14 + Math.sin(t * 2 + dir) * 0.015;
-      // negative x rotation swings the hands forward, over the keyboard
-      const reach = -0.95;
-      let lx = reach, rx = reach, lz = -0.08, rz = 0.08;
-      if (typing) { lx += Math.sin(t * 18) * 0.08; rx += Math.cos(t * 21) * 0.08; }
-      if (talking) {
-        const wave = 2.5 + Math.sin(t * 9) * 0.25;
-        if (dir > 0) { rx = 0; rz = wave; } else { lx = 0; lz = -wave; }
-      }
-      if (together) { if (dir > 0) { rx = 0; rz = 1.5; } else { lx = 0; lz = -1.5; } }
-      for (const [limb, x, z] of [[c.left, lx, lz], [c.right, rx, rz]]) {
-        limb.rotation.x += (x - limb.rotation.x) * 0.12;
-        limb.rotation.z += (z - limb.rotation.z) * 0.12;
-      }
-    }
+    act(claudia, t, dt);
+    act(claude, t, dt);
 
     blocks.forEach(({ m, x, y, i: n }) => {
-      const p = smooth((t - 15 - n * 0.45) / 0.9);
-      m.material.opacity = p * 0.78 * (1 - smooth((t - 19) / 1.5));
-      m.position.set(x * (1 + (1 - p) * 1.4), y + (1 - p) * (n % 2 ? 1.2 : -1.2), 0);
+      const p = smooth((t - 15.5 - n * 0.45) / 0.8);
+      m.material.opacity = p * 0.85 * (1 - smooth((t - 19.3) / 0.8));
+      m.position.set(x * (1 + (1 - p) * 1.6), y + (1 - p) * (n % 2 ? 0.8 : -0.8), 0);
     });
-    holo.rotation.y = Math.sin(t * 0.8) * 0.12;
-    hearts.forEach(({ h, x, z, off }) => {
-      h.visible = t > 19.2 + off * 0.3;
-      const life = (t * 0.45 + off) % 3;
-      h.position.set(x + Math.sin(t * 2 + off) * 0.12, 2.0 + life * 0.8, z + 0.3);
-      h.rotation.y = t + off;
+    holo.rotation.y = Math.sin(t * 0.9) * 0.14;
+    termPanel.position.y = 2.75 + Math.sin(t * 1.1) * 0.03;
+    filePanel.position.y = 2.75 + Math.sin(t * 1.1 + 2) * 0.03;
+
+    const burst = (t - 20.15) / 1.1;
+    flash.material.opacity = burst > 0 && burst < 1 ? (1 - burst) * 0.9 : 0;
+    sparks.forEach((sp, n) => {
+      const a = n * 2.39, r = Math.max(0, burst) * (0.5 + (n % 5) * 0.14);
+      sp.position.set(Math.cos(a) * r, 2.04 + Math.sin(a) * r - burst * burst * 0.25, 0.45);
+      sp.material.opacity = burst > 0 && burst < 1 ? 1 - burst : 0;
     });
-    dust.rotation.y = t * 0.015;
+    hearts.forEach(({ h, off, x, z, size }) => {
+      const age = t - 22 - off * 0.4;
+      h.visible = age > 0;
+      const life = (age * 0.5) % 2.4;
+      h.position.set(x + Math.sin(t * 2 + off) * 0.1, 2.3 + life * 0.75, z);
+      h.scale.setScalar(size * smooth(life * 3) * (1 - smooth((life - 1.8) / 0.6)));
+      h.rotation.y = Math.sin(t * 2 + off) * 0.6;
+    });
+    mugs.forEach(({ s, x, i: n }) => {
+      const life = (t * 0.4 + n / 3) % 1;
+      s.position.set(x + Math.sin(life * 6 + n) * 0.03, 1.46 + life * 0.45, 0.66);
+      s.material.opacity = Math.sin(life * Math.PI) * 0.16;
+    });
+    dust.position.y = Math.sin(t * 0.3) * 0.15;
+    dust.rotation.y = t * 0.012;
 
-    if (t - lastPaint > 1 / 20) { paintTerminal(t); paintCode(codeA, t, 340); paintCode(codeB, t, 20); lastPaint = t; }
+    if (Math.abs(t - painted) > 1 / 20) { paintPanels(t); painted = t; }
 
-    /* overlay */
-    const li = LINES.findIndex(([f, to]) => t >= f && t < to);
-    if (li !== subKey) {
-      subKey = li;
+    const li = LINES.findIndex(([a, b]) => t >= a && t < b);
+    if (li !== line) {
+      line = li;
       const sub = $(".cc-sub");
       sub.style.opacity = li < 0 ? "0" : "1";
       if (li >= 0) sub.innerHTML = (LINES[li][2] ? `<b>${LINES[li][2]}</b>` : "") + LINES[li][3];
     }
-    $(".cc-title").style.opacity = String(smooth((t - 19.6) / 1.2));
+    $(".cc-title").style.opacity = String(smooth((t - 22.4) / 1.2));
     $(".cc-progress").style.width = Math.min(100, (t / END) * 100) + "%";
-
     renderer.render(scene, camera);
+  }
+
+  function frame(now) {
+    if (finished) return;
+    const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
+    last = now;
+    t += dt;
+    draw(dt);
     if (t >= END) return finish();
     raf = requestAnimationFrame(frame);
   }
   raf = requestAnimationFrame(frame);
 
-  return { skip: finish, seek: (s) => { t = s; } };
+  return { skip: finish, seek: (s) => { t = s; if (!finished) draw(10); } };
 }

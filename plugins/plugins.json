@@ -1,29 +1,16 @@
 {
   "plugins": [
     {
-      "id": "scene-editor",
-      "name": "3D Scene Studio Editor",
-      "icon": "🎬",
-      "tagline": "Edit 3D scenes in the browser",
-      "description": "Add, move, rotate, scale and recolor objects, import and export .glb, and send the scene to your workspace.",
-      "tags": [
-        "3d",
-        "editor"
-      ],
-      "open": "/studio.html"
-    },
-    {
       "id": "3d-catalog",
       "name": "3D Plugin Library",
       "icon": "🧩",
-      "tagline": "274 Three.js addons and 26 libraries",
-      "description": "Loaded into Claudia automatically for 3D requests. Search and copy imports in the editor.",
+      "tagline": "274 addons, 26 libraries, 3,265 community packages",
+      "description": "Three.js addons and community 3D packages for scene editing. Claudia picks the ones your request needs and writes the code into your workspace, right from the chat.",
       "tags": [
         "3d",
         "plugins"
       ],
-      "skill": "3d-scene",
-      "open": "/studio.html"
+      "skill": "3d-scene"
     },
     {
       "id": "3d-scene-studio",

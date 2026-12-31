@@ -26,14 +26,15 @@
   "headers": [
     {
       "source": "/sdk/(.*)",
-      "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }]
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
     }
   ],
   "rewrites": [
-    {
-      "source": "/studio",
-      "destination": "/studio.html"
-    },
     {
       "source": "/login",
       "destination": "/login.html"

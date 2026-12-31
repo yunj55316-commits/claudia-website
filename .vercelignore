@@ -11,3 +11,6 @@ ui.log
 _*.py
 _*.log
 lib/
+
+cli
+scripts
