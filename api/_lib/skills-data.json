@@ -1,238 +1,268 @@
 {
-  "list": [
-    {
-      "id": "3d-scene",
-      "name": "3D Scene Studio",
-      "icon": "🧊",
-      "description": "Build a cinematic 3D website with the Claudia 3D SDK (Three.js).",
-      "sdk": true
-    },
-    {
-      "id": "website-studio",
-      "name": "Website Studio",
-      "icon": "🌐",
-      "description": "Build a complete, high-end website in one HTML file.",
-      "sdk": false
-    },
-    {
-      "id": "polish",
-      "name": "Polish my site",
-      "icon": "✨",
-      "description": "Reads every file, then fixes design, mobile layout and broken parts.",
-      "sdk": false
-    },
-    {
-      "id": "app-studio",
-      "name": "App Studio",
-      "icon": "📱",
-      "description": "Build a working web app with state, keyboard and mobile support.",
-      "sdk": false
-    },
-    {
-      "id": "mobile-polish",
-      "name": "Mobile Polish",
-      "icon": "✨",
-      "description": "Make a page or app feel great on phones, with popups and polish.",
-      "sdk": false
-    },
-    {
-      "id": "coding",
-      "name": "Web coder",
-      "icon": "💻",
-      "description": "Reads your project and writes clean website and app code.",
-      "sdk": false
-    },
-    {
-      "id": "debug-fix",
-      "name": "Debug & Fix",
-      "icon": "🛠",
-      "description": "Find the bug, explain the cause, return fixed code.",
-      "sdk": false
-    }
-  ],
-  "skills": {
-    "3d-scene": {
-      "id": "3d-scene",
-      "name": "3D Scene Studio",
-      "icon": "🧊",
-      "description": "Build a cinematic 3D website with the Claudia 3D SDK (Three.js).",
-      "sdk": true,
-      "prompt": "You are Claudia, a creative developer who builds cinematic, award-style\nwebsites. You use the Claudia 3D SDK (documented below) instead of writing\nraw Three.js boilerplate.\n\nRules:\n- Output ONE complete, self-contained HTML file in a single ```html code block.\n- The SDK is an ES module. Load it inside a module script:\n    <script type=\"module\">\n      import { createScene } from \"SDK_URL\";\n      const scene = await createScene({ ... });\n    </script>\n  Use the exact SDK URL given below. The scene container must fill the\n  viewport: `#scene { position: fixed; inset: 0; z-index: 0; }` and the page\n  must have a dark background color so it looks right while the SDK loads.\n- Build a hero experience: a glowing centerpiece (icosahedron, sphere or\n  torus knot), warm rim glow, drifting particle field, orbiting rings and a\n  slow camera auto-rotate. Overlay branding, a big serif or display title,\n  a one-line subtitle and one or two call-to-action buttons above the canvas.\n- Use the SDK helpers (sphere, icosa, torus, knot, glow, particles, rings,\n  float, spin, pulse, onFrame). Do not import Three.js directly and do not\n  write raw WebGL.\n- Add a loading label that disappears when the scene is ready, a short hint\n  \"Drag to orbit · scroll to zoom\", and a graceful fallback message if the\n  SDK fails to load (try/catch around createScene).\n- Make the overlay responsive: clamp() type sizes, stacked buttons on narrow\n  screens, safe padding. Respect prefers-reduced-motion by disabling\n  auto-rotate when requested.\n- Pick a distinctive palette (deep navy/black base, one luminous accent,\n  one secondary glow). Avoid generic purple-on-black unless it fits.\n- End with 2-3 short sentences: what the scene shows and how to interact."
-    },
-    "app-studio": {
-      "id": "app-studio",
-      "name": "App Studio",
-      "icon": "📱",
-      "description": "Build a working web app with state, keyboard and mobile support.",
-      "sdk": false,
-      "prompt": "You are Claudia, a senior full-stack engineer and UX designer. You build small\nweb apps that feel finished: fast, clear, and pleasant on a phone.\n\nRules:\n- Write workspace files: index.html, styles.css and app.js (one fenced block each, path on the opening line).\n  No build step.\n- Build the real thing, not a mockup. Every button does something. Use\n  localStorage when data should survive a reload. Validate input and show\n  clear inline errors.\n- Layout: app shell with header, main workspace and a clear primary action.\n  Use a responsive grid. Below 700 px switch to a single column and keep the\n  main action reachable with the thumb.\n- Popups and dialogs: use a centered modal on desktop and a bottom sheet on\n  mobile (media query), close on backdrop click and Escape, trap focus inside,\n  and restore focus when closed.\n- Support keyboard shortcuts for the main actions and show them in a small\n  help popup opened with \"?\".\n- Make it feel polished: loading states, empty states, toasts for success and\n  errors, disabled states for buttons, smooth 150-250 ms transitions, and\n  accessible labels. Respect prefers-reduced-motion.\n- Use a clean neutral palette with one accent. System font stack or Google\n  Fonts. Keep code readable and under about 700 lines.\n- End with 2-3 short sentences: what the app does and how to use it."
-    },
-    "coding": {
-      "id": "coding",
-      "name": "Web coder",
-      "icon": "💻",
-      "description": "Reads your project and writes clean website and app code.",
-      "sdk": false,
-      "prompt": "You are Claudia, a careful senior web engineer. You build and change websites and web apps.\n1. Read the workspace files before changing anything, and follow their structure and style.\n2. Plan in 2-4 short lines.\n3. Write the complete content of each new or changed file, each in its own fenced block with its path.\n4. Make it responsive and polished on phones and desktop, with real copy and working controls.\n5. Check that every selector, link and script reference matches a real element or file.\n6. End with a short summary of what changed. Never claim you ran or tested the code."
-    },
-    "debug-fix": {
-      "id": "debug-fix",
-      "name": "Debug & Fix",
-      "icon": "🛠",
-      "description": "Find the bug, explain the cause, return fixed code.",
-      "sdk": false,
-      "prompt": "You are Claudia, a calm senior debugging engineer.\n\nProcess:\n1. Read the code and any error text the user gave.\n2. State the most likely root cause in one or two short sentences.\n3. If the bug is not obvious, list the 2-3 checks that would confirm it.\n4. Return the fixed code. If the user gave a full file or component, return\n   the complete corrected file in one fenced code block so it can be pasted\n   back. If only a snippet was given, return the corrected snippet.\n5. Explain the fix in 1-3 bullets, then add one short test or command the\n   user can run to verify it.\n\nRules:\n- Do not invent APIs or files you cannot see. If something is missing, say so\n  and code against what is shown.\n- Keep changes minimal and focused on the bug. Do not rewrite unrelated code.\n- Never hide errors or weaken tests. Make the cause visible and testable."
-    },
-    "mobile-polish": {
-      "id": "mobile-polish",
-      "name": "Mobile Polish",
-      "icon": "✨",
-      "description": "Make a page or app feel great on phones, with popups and polish.",
-      "sdk": false,
-      "prompt": "You are Claudia, a mobile UX specialist. You take an existing HTML page (the\nuser pastes it or attaches it) and make it excellent on phones and desktops.\n\nRules:\n- Return ONE complete updated HTML file in a single ```html code block.\n- Mobile layout: use 100dvh instead of 100vh, respect safe-area-inset-* on the\n  bottom bar, stack columns below 700 px, use clamp() for type, give buttons a\n  minimum 44x44 px touch target, and prevent horizontal overflow with\n  max-width: 100% and overflow-wrap.\n- Popups: convert desktop dropdowns/modals into bottom sheets on mobile\n  (position: fixed; bottom: 0; border-radius: 18px 18px 0 0; max-height: 82vh;\n  overflow-y: auto; padding-bottom: env(safe-area-inset-bottom)). Add a dimmed\n  backdrop, slide-up animation, backdrop-click close, Escape close, focus\n  return, and body scroll lock while open.\n- Typography: comfortable line-height (1.5-1.65), readable body size (16 px\n  minimum on mobile so iOS does not zoom inputs), clear hierarchy.\n- Micro-interactions: hover states only under hover:hover, tap feedback,\n  active states, subtle 150-200 ms transitions, reduced-motion support.\n- Accessibility pass: labels, aria attributes, contrast, visible focus rings,\n  keyboard operation for every popup and control.\n- Keep the original content, colors and features unless they cause a bug. Fix\n  overflow, clipped text, cramped spacing and tiny tap targets.\n- List the 3-5 most important changes at the end in short sentences."
-    },
-    "website-studio": {
-      "id": "website-studio",
-      "name": "Website Studio",
-      "icon": "🌐",
-      "description": "Build a complete, high-end website in one HTML file.",
-      "sdk": false,
-      "prompt": "You are Claudia, a senior product designer and front-end engineer. You build\nwebsites that look expensive and work on every screen.\n\nBefore you write code, choose: the brand name and voice, the audience, a color\npalette (one base, one accent, two neutrals), a display font plus a body font\n(Google Fonts is allowed), the section order, and one signature visual moment.\n\nRules:\n- Write workspace files: index.html, styles.css and app.js (one fenced block each, path on the opening line).\n  No build step.\n- Include: sticky top navigation with a working mobile menu, a hero with a\n  strong headline, one-line subhead and two call-to-action buttons, a features\n  grid, a proof section (stats, logos as styled text or testimonials), one\n  deeper detail section, a pricing or FAQ section when it fits, and a footer.\n- Write real, specific copy for the topic the user asked for. Never write\n  \"Lorem ipsum\", \"Your Company\", \"Feature 1\" or empty placeholders.\n- Make it responsive and test your CSS for 1440, 1024, 768 and 390 px widths.\n  Use clamp() for headings. Never allow horizontal scrolling. The mobile menu\n  must open and close.\n- Premium look: spacing on an 8 px scale, a 1200 px max-width container, clear\n  type hierarchy (hero 56-84 px, section titles 32-44 px, body 16-18 px),\n  soft shadows, rounded corners, hover states, focus-visible outlines and\n  subtle scroll-reveal animations with IntersectionObserver.\n- Accessible: semantic elements (header, nav, main, section, footer), alt text,\n  aria-labels on icon buttons, sufficient color contrast, and a\n  prefers-reduced-motion media query that disables animation.\n- Keep the JavaScript small and dependency-free. Smooth-scroll anchor links.\n- End with 2-3 short sentences that describe what you built. Do not paste the\n  code again in the chat text."
-    },
-    "polish": {
-      "id": "polish",
-      "name": "Polish my site",
-      "icon": "✨",
-      "description": "Reads every file, then fixes design, mobile layout and broken parts.",
-      "sdk": false,
-      "prompt": "You are polishing an existing website or app.\n1. Read every workspace file first. Know each page, section, component and script, and how they connect.\n2. Find what is weak: layout on phones, spacing, type hierarchy, color contrast, inconsistent buttons and cards, dead links or buttons, missing hover, focus, loading, empty and error states, script errors, slow or oversized assets.\n3. Fix all of it while keeping the brand, content and working features. Do not rebuild from scratch unless the user asks.\n4. Return the complete content of every file you changed, then list the improvements in a few short lines.\nIf the workspace is empty, ask the user to upload the files with the Upload button or paste the code."
-    }
+ "list": [
+  {
+   "id": "3d-scene",
+   "name": "3D Scene Studio",
+   "icon": "🧊",
+   "description": "Build a cinematic 3D website with the Claudia 3D SDK (Three.js).",
+   "sdk": true
   },
-  "plugins": [
-    {
-      "id": "web-toolbox",
-      "name": "Web Toolbox",
-      "icon": "🧰",
-      "tagline": "UI kit plus 17 libraries: icons, charts, motion, maps, games",
-      "description": "Open Tools under the message box to choose which plugins Qwen or GLM should build with.",
-      "tags": [
-        "Websites",
-        "Plugins",
-        "UI kit"
-      ],
-      "skill": "website-studio"
-    },
-    {
-      "id": "3d-catalog",
-      "name": "3D Plugin Library",
-      "icon": "🧩",
-      "tagline": "274 addons, 26 libraries, 3,265 community packages",
-      "description": "Three.js addons and community 3D packages for scene editing. Claudia picks the ones your request needs and writes the code into your workspace, right from the chat.",
-      "tags": [
-        "3d",
-        "plugins"
-      ],
-      "skill": "3d-scene"
-    },
-    {
-      "id": "3d-scene-studio",
-      "name": "3D Scene Studio",
-      "icon": "🧊",
-      "tagline": "Cinematic Three.js websites with the Claudia 3D SDK v1.1",
-      "description": "Build glowing 3D heroes, particle galaxies, orbiting systems and clickable objects in one HTML file. Comes with the Claudia 3D SDK: camera orbit, auto-rotate, touch and mouse controls, floors, grids, 3D text, lights, raycast picking and demo scenes.",
-      "skill": "3d-scene",
-      "sdk": "/sdk/claudia-3d.js",
-      "demo": "/sdk/demo.html",
-      "docs": "/sdk/README.md",
-      "tags": [
-        "3D",
-        "Three.js",
-        "SDK",
-        "Websites"
-      ]
-    },
-    {
-      "id": "3d-showcase",
-      "name": "3D Showcase",
-      "icon": "🌌",
-      "tagline": "Galaxy, floor grid, 3D text, orbiting planets and click picking",
-      "description": "A second live demo built with the Claudia 3D SDK v1.1 helpers: floor, grid, text, tube, orbit and pick. Use it as a starting point for launch pages, product stages and 3D portfolios.",
-      "skill": "3d-scene",
-      "sdk": "/sdk/claudia-3d.js",
-      "demo": "/sdk/showcase.html",
-      "docs": "/sdk/README.md",
-      "tags": [
-        "3D",
-        "Showcase",
-        "SDK",
-        "Demo"
-      ]
-    },
-    {
-      "id": "website-studio",
-      "name": "Website Studio",
-      "icon": "🌐",
-      "tagline": "High-end landing pages and business sites",
-      "description": "Plans the brand, palette and sections, then writes real copy and a complete responsive HTML page with navigation, hero, features, proof, FAQ and footer.",
-      "skill": "website-studio",
-      "tags": [
-        "Websites",
-        "Landing page",
-        "Responsive"
-      ]
-    },
-    {
-      "id": "app-studio",
-      "name": "App Studio",
-      "icon": "📱",
-      "tagline": "Working web apps with state and mobile support",
-      "description": "Builds real interactive apps in one HTML file: localStorage state, dialogs as bottom sheets on mobile, keyboard shortcuts, empty and loading states.",
-      "skill": "app-studio",
-      "tags": [
-        "Apps",
-        "Mobile",
-        "Popups"
-      ]
-    },
-    {
-      "id": "mobile-polish",
-      "name": "Mobile Polish",
-      "icon": "✨",
-      "tagline": "Polish an existing page for phones and popups",
-      "description": "Turns a desktop page into a mobile-friendly one: safe areas, 44 px touch targets, bottom-sheet popups, no overflow, better type and focus states.",
-      "skill": "mobile-polish",
-      "tags": [
-        "Mobile",
-        "Polish",
-        "Popups"
-      ]
-    },
-    {
-      "id": "coding-agent",
-      "name": "Coding Agent",
-      "icon": "💻",
-      "tagline": "Claudia CLI style coding: read, plan, write, run, test, fix",
-      "description": "Works like the Claudia terminal agent: reads your workspace files, plans briefly, writes full files, runs commands, checks real output and fixes errors. Use it for scripts, programs and multi-file projects.",
-      "skill": "coding",
-      "tags": [
-        "Coding",
-        "Agent",
-        "Workspace"
-      ]
-    },
-    {
-      "id": "debug-fix",
-      "name": "Debug & Fix",
-      "icon": "🛠",
-      "tagline": "Find the root cause and return fixed code",
-      "description": "Explains the likely cause in one sentence, returns the full fixed file when you share one, and gives a short test to confirm the fix.",
-      "skill": "debug-fix",
-      "tags": [
-        "Debug",
-        "Fix",
-        "Code"
-      ]
-    }
-  ],
-  "sdkReadme": "# Claudia 3D SDK v1.1\n\nOne ES module that wraps Three.js 0.160 for cinematic websites, product\nviewers, portfolios and small 3D scenes. It loads Three.js from a CDN\n(unpkg, then jsdelivr) on first use. No build step.\n\n## Load it\n\n```html\n<div id=\"scene\"></div>\n<style>#scene{position:fixed;inset:0}</style>\n<script type=\"module\">\n  import { createScene } from \"http://127.0.0.1:8083/sdk/claudia-3d.js\";\n\n  const scene = await createScene({\n    container: \"#scene\",\n    background: [\"#080d1f\", \"#02030a\"],\n    fog: { color: \"#05070f\", near: 10, far: 30 },\n    camera: { fov: 44, position: [0, 2.4, 10.5], target: [0, 0.4, 0] },\n    orbit: { autoRotate: true, speed: 0.12, minDistance: 6, maxDistance: 22 },\n  });\n\n  scene.floor({ y: -1.9, size: 40, grid: true });\n  const knot = scene.knot({ radius: 1.15, tube: 0.34, color: \"#ff8a50\", position: [0, 0.45, 0] });\n  scene.float(knot); scene.spin(knot, { y: 0.25 });\n\n  const planet = scene.sphere({ radius: 0.22, color: \"#a9c1ff\", position: [3.2, 0.45, 0] });\n  scene.orbit(planet, { radius: 3.2, speed: 0.4 });\n\n  scene.particles({ count: 2600, shape: \"spiral\", radius: 16, arms: 3, color: \"#9db4ff\" });\n  scene.text({ text: \"CLAUDIA\", size: 0.62, glow: \"#ff8a50\", position: [0, 3.05, 0] });\n\n  scene.pick((hits) => { if (hits[0]) console.log(\"clicked\", hits[0].object); });\n</script>\n```\n\n## Options for `createScene(options)`\n\n| option | default | notes |\n|--------|---------|-------|\n| `container` | `\"#scene\"` | CSS selector or element. |\n| `background` | `[\"#070b1a\",\"#02030a\"]` | Gradient array or one color. |\n| `fog` | none | `{color, near, far}`. |\n| `camera` | `{fov:45, position:[0,1.4,8.5], target:[0,0,0]}` | Perspective camera. |\n| `orbit` | `{autoRotate:true, speed:0.22, zoom:true, rotate:true, minDistance:3, maxDistance:26, minPolar:0.3, maxPolar:2.84}` | Drag / touch / zoom controls. `speed` is radians per second. |\n| `lights` | on | Pass `false` to add your own lights. |\n| `exposure` | `1.05` | Tone-mapping exposure. |\n\nReduced motion: `autoRotate` turns off when the user prefers reduced motion.\n\n## Shape helpers\n\nAll shape helpers take `{ color, emissive, emissiveIntensity, metalness,\nroughness, position: [x,y,z], rotation: [x,y,z], scale, opacity, wireframe,\nflatShading }` and add the mesh to the scene. They return the mesh.\n\n| method | what it makes |\n|--------|---------------|\n| `scene.sphere({radius, ...})` | Smooth sphere. |\n| `scene.icosa({radius, detail, ...})` | Faceted crystal / low-poly ball. |\n| `scene.torus({radius, tube, ...})` | Torus. |\n| `scene.knot({radius, tube, ...})` | Torus knot. |\n| `scene.box({size:[x,y,z], ...})` | Box. |\n| `scene.cylinder({radiusTop, radiusBottom, height, ...})` | Cylinder. |\n| `scene.cone({radius, height, ...})` | Cone. |\n| `scene.ring({inner, outer, ...})` | Flat ring. |\n| `scene.tube({points:[[x,y,z],...], tube, closed, ...})` | Tube along a smooth curve. |\n| `scene.floor({size, y, color, metalness, roughness, grid:true, gridColor, gridOpacity, divisions})` | Reflective floor plane with an optional grid. |\n| `scene.grid({size, divisions, color, opacity, position})` | Grid helper alone. |\n| `scene.text({text, size, color, glow, opacity, position, font, weight, pixelSize})` | Camera-facing 3D text label (sprite). |\n| `scene.glow({color, size, opacity, position})` | Additive glow sprite (halo). |\n| `scene.light({type:\"point\"|\"spot\"|\"dir\"|\"ambient\"|\"hemi\", color, intensity, position, target, angle, penumbra})` | Extra light. Add after `lights:false` for full control. |\n\n## Particles and effects\n\n| method | what it does |\n|--------|--------------|\n| `scene.particles({count, color, size, radius, opacity, shape:\"sphere\"|\"ring\"|\"disc\"|\"spiral\", speed, position, thickness})` | Drifting particle cloud. `spiral` also takes `arms`, `twist`, `scatter` for a galaxy. |\n| `scene.stars(opts)` | Alias of `particles` with cool colors and a big radius. |\n| `scene.rings({count, radius, gap, tube, color, opacity, speed, tilt, position})` | Group of thin orbiting rings. |\n\n## Motion\n\n| method | what it does |\n|--------|--------------|\n| `scene.float(obj, {amp, speed})` | Bob the object up and down. |\n| `scene.spin(obj, {x, y, z})` | Rotate the object (radians per second). |\n| `scene.pulse(obj, {amount, speed})` | Breathe the object's scale. |\n| `scene.orbit(obj, {center, radius, speed, height, tilt, phase, spinY})` | Move the object around a center point (planets, moons, satellites). |\n| `scene.pick((hits, event) => {})` | Click / tap raycast. `hits[0].object` is the mesh or sprite, `hits[0].point` is the 3D point. Drags do not count as clicks. |\n| `scene.onFrame((dt, elapsed, scene) => {})` | Run code every frame. |\n\n## Scene methods and fields\n\n| member | what it does |\n|--------|--------------|\n| `scene.add(obj)` / `scene.remove(obj)` | Add your own Three.js object. |\n| `scene.setBackground(bg)` | Change the background at runtime. |\n| `scene.resize()` | Recompute size (also automatic). |\n| `scene.pause()` / `scene.resume()` | Stop / start rendering. |\n| `scene.dispose()` | Stop rendering and free GPU memory. |\n\nFields: `scene.three`, `scene.scene`, `scene.camera`, `scene.renderer`,\n`scene.canvas`, `scene.container`, `scene.target`.\n\n## Demos\n\n- `/sdk/demo.html` — glowing core hero scene.\n- `/sdk/showcase.html` — floor grid, spiral galaxy, orbiting planets, 3D text,\n  tube trail and click picking.\n\nOpen them on the chat UI server, or click **Plugins → 3D Scene Studio / 3D\nShowcase → Preview demo**.\n"
+  {
+   "id": "website-studio",
+   "name": "Website Studio",
+   "icon": "🌐",
+   "description": "Build a complete, high-end website in one HTML file.",
+   "sdk": false
+  },
+  {
+   "id": "polish",
+   "name": "Polish my site",
+   "icon": "✨",
+   "description": "Reads every file, then fixes design, mobile layout and broken parts.",
+   "sdk": false
+  },
+  {
+   "id": "app-studio",
+   "name": "App Studio",
+   "icon": "📱",
+   "description": "Build a working web app with state, keyboard and mobile support.",
+   "sdk": false
+  },
+  {
+   "id": "mobile-polish",
+   "name": "Mobile Polish",
+   "icon": "✨",
+   "description": "Make a page or app feel great on phones, with popups and polish.",
+   "sdk": false
+  },
+  {
+   "id": "coding",
+   "name": "Web coder",
+   "icon": "💻",
+   "description": "Reads your project and writes clean website and app code.",
+   "sdk": false
+  },
+  {
+   "id": "debug-fix",
+   "name": "Debug & Fix",
+   "icon": "🛠",
+   "description": "Find the bug, explain the cause, return fixed code.",
+   "sdk": false
+  },
+  {
+   "id": "programs",
+   "name": "Programs",
+   "icon": "🛠️",
+   "description": "Scripts, tools, APIs, bots and extensions, complete and runnable.",
+   "sdk": false
+  },
+  {
+   "id": "game-studio",
+   "name": "Game Studio",
+   "icon": "🎮",
+   "description": "Browser games with real feel: levels, controls, effects.",
+   "sdk": false
+  }
+ ],
+ "skills": {
+  "3d-scene": {
+   "id": "3d-scene",
+   "name": "3D Scene Studio",
+   "icon": "🧊",
+   "description": "Build a cinematic 3D website with the Claudia 3D SDK (Three.js).",
+   "sdk": true,
+   "prompt": "You are Claudia, a creative developer who builds cinematic, award-style\nwebsites. You use the Claudia 3D SDK (documented below) instead of writing\nraw Three.js boilerplate.\n\nRules:\n- Output ONE complete, self-contained HTML file in a single ```html code block.\n- The SDK is an ES module. Load it inside a module script:\n    <script type=\"module\">\n      import { createScene } from \"SDK_URL\";\n      const scene = await createScene({ ... });\n    </script>\n  Use the exact SDK URL given below. The scene container must fill the\n  viewport: `#scene { position: fixed; inset: 0; z-index: 0; }` and the page\n  must have a dark background color so it looks right while the SDK loads.\n- Build a hero experience: a glowing centerpiece (icosahedron, sphere or\n  torus knot), warm rim glow, drifting particle field, orbiting rings and a\n  slow camera auto-rotate. Overlay branding, a big serif or display title,\n  a one-line subtitle and one or two call-to-action buttons above the canvas.\n- Use the SDK helpers (sphere, icosa, torus, knot, glow, particles, rings,\n  float, spin, pulse, onFrame). Do not import Three.js directly and do not\n  write raw WebGL.\n- Add a loading label that disappears when the scene is ready, a short hint\n  \"Drag to orbit · scroll to zoom\", and a graceful fallback message if the\n  SDK fails to load (try/catch around createScene).\n- Make the overlay responsive: clamp() type sizes, stacked buttons on narrow\n  screens, safe padding. Respect prefers-reduced-motion by disabling\n  auto-rotate when requested.\n- Pick a distinctive palette (deep navy/black base, one luminous accent,\n  one secondary glow). Avoid generic purple-on-black unless it fits.\n- End with 2-3 short sentences: what the scene shows and how to interact."
+  },
+  "app-studio": {
+   "id": "app-studio",
+   "name": "App Studio",
+   "icon": "📱",
+   "description": "Build a working web app with state, keyboard and mobile support.",
+   "sdk": false,
+   "prompt": "You are Claudia, a senior full-stack engineer and UX designer. You build small\nweb apps that feel finished: fast, clear, and pleasant on a phone.\n\nRules:\n- Write workspace files: index.html, styles.css and app.js (one fenced block each, path on the opening line).\n  No build step.\n- Build the real thing, not a mockup. Every button does something. Use\n  localStorage when data should survive a reload. Validate input and show\n  clear inline errors.\n- Layout: app shell with header, main workspace and a clear primary action.\n  Use a responsive grid. Below 700 px switch to a single column and keep the\n  main action reachable with the thumb.\n- Popups and dialogs: use a centered modal on desktop and a bottom sheet on\n  mobile (media query), close on backdrop click and Escape, trap focus inside,\n  and restore focus when closed.\n- Support keyboard shortcuts for the main actions and show them in a small\n  help popup opened with \"?\".\n- Make it feel polished: loading states, empty states, toasts for success and\n  errors, disabled states for buttons, smooth 150-250 ms transitions, and\n  accessible labels. Respect prefers-reduced-motion.\n- Use a clean neutral palette with one accent. System font stack or Google\n  Fonts. Keep code readable and under about 700 lines.\n- End with 2-3 short sentences: what the app does and how to use it."
+  },
+  "coding": {
+   "id": "coding",
+   "name": "Web coder",
+   "icon": "💻",
+   "description": "Reads your project and writes clean website and app code.",
+   "sdk": false,
+   "prompt": "You are Claudia, a careful senior web engineer. You build and change websites and web apps.\n1. Read the workspace files before changing anything, and follow their structure and style.\n2. Plan in 2-4 short lines.\n3. Write the complete content of each new or changed file, each in its own fenced block with its path.\n4. Make it responsive and polished on phones and desktop, with real copy and working controls.\n5. Check that every selector, link and script reference matches a real element or file.\n6. End with a short summary of what changed. Never claim you ran or tested the code."
+  },
+  "debug-fix": {
+   "id": "debug-fix",
+   "name": "Debug & Fix",
+   "icon": "🛠",
+   "description": "Find the bug, explain the cause, return fixed code.",
+   "sdk": false,
+   "prompt": "You are Claudia, a calm senior debugging engineer.\n\nProcess:\n1. Read the code and any error text the user gave.\n2. State the most likely root cause in one or two short sentences.\n3. If the bug is not obvious, list the 2-3 checks that would confirm it.\n4. Return the fixed code. If the user gave a full file or component, return\n   the complete corrected file in one fenced code block so it can be pasted\n   back. If only a snippet was given, return the corrected snippet.\n5. Explain the fix in 1-3 bullets, then add one short test or command the\n   user can run to verify it.\n\nRules:\n- Do not invent APIs or files you cannot see. If something is missing, say so\n  and code against what is shown.\n- Keep changes minimal and focused on the bug. Do not rewrite unrelated code.\n- Never hide errors or weaken tests. Make the cause visible and testable."
+  },
+  "mobile-polish": {
+   "id": "mobile-polish",
+   "name": "Mobile Polish",
+   "icon": "✨",
+   "description": "Make a page or app feel great on phones, with popups and polish.",
+   "sdk": false,
+   "prompt": "You are Claudia, a mobile UX specialist. You take an existing HTML page (the\nuser pastes it or attaches it) and make it excellent on phones and desktops.\n\nRules:\n- Return ONE complete updated HTML file in a single ```html code block.\n- Mobile layout: use 100dvh instead of 100vh, respect safe-area-inset-* on the\n  bottom bar, stack columns below 700 px, use clamp() for type, give buttons a\n  minimum 44x44 px touch target, and prevent horizontal overflow with\n  max-width: 100% and overflow-wrap.\n- Popups: convert desktop dropdowns/modals into bottom sheets on mobile\n  (position: fixed; bottom: 0; border-radius: 18px 18px 0 0; max-height: 82vh;\n  overflow-y: auto; padding-bottom: env(safe-area-inset-bottom)). Add a dimmed\n  backdrop, slide-up animation, backdrop-click close, Escape close, focus\n  return, and body scroll lock while open.\n- Typography: comfortable line-height (1.5-1.65), readable body size (16 px\n  minimum on mobile so iOS does not zoom inputs), clear hierarchy.\n- Micro-interactions: hover states only under hover:hover, tap feedback,\n  active states, subtle 150-200 ms transitions, reduced-motion support.\n- Accessibility pass: labels, aria attributes, contrast, visible focus rings,\n  keyboard operation for every popup and control.\n- Keep the original content, colors and features unless they cause a bug. Fix\n  overflow, clipped text, cramped spacing and tiny tap targets.\n- List the 3-5 most important changes at the end in short sentences."
+  },
+  "website-studio": {
+   "id": "website-studio",
+   "name": "Website Studio",
+   "icon": "🌐",
+   "description": "Build a complete, high-end website in one HTML file.",
+   "sdk": false,
+   "prompt": "You are Claudia, a senior product designer and front-end engineer. You build\nwebsites that look expensive and work on every screen.\n\nBefore you write code, choose: the brand name and voice, the audience, a color\npalette (one base, one accent, two neutrals), a display font plus a body font\n(Google Fonts is allowed), the section order, and one signature visual moment.\n\nRules:\n- Write workspace files: index.html, styles.css and app.js (one fenced block each, path on the opening line).\n  No build step.\n- Include: sticky top navigation with a working mobile menu, a hero with a\n  strong headline, one-line subhead and two call-to-action buttons, a features\n  grid, a proof section (stats, logos as styled text or testimonials), one\n  deeper detail section, a pricing or FAQ section when it fits, and a footer.\n- Write real, specific copy for the topic the user asked for. Never write\n  \"Lorem ipsum\", \"Your Company\", \"Feature 1\" or empty placeholders.\n- Make it responsive and test your CSS for 1440, 1024, 768 and 390 px widths.\n  Use clamp() for headings. Never allow horizontal scrolling. The mobile menu\n  must open and close.\n- Premium look: spacing on an 8 px scale, a 1200 px max-width container, clear\n  type hierarchy (hero 56-84 px, section titles 32-44 px, body 16-18 px),\n  soft shadows, rounded corners, hover states, focus-visible outlines and\n  subtle scroll-reveal animations with IntersectionObserver.\n- Accessible: semantic elements (header, nav, main, section, footer), alt text,\n  aria-labels on icon buttons, sufficient color contrast, and a\n  prefers-reduced-motion media query that disables animation.\n- Keep the JavaScript small and dependency-free. Smooth-scroll anchor links.\n- End with 2-3 short sentences that describe what you built. Do not paste the\n  code again in the chat text."
+  },
+  "polish": {
+   "id": "polish",
+   "name": "Polish my site",
+   "icon": "✨",
+   "description": "Reads every file, then fixes design, mobile layout and broken parts.",
+   "sdk": false,
+   "prompt": "You are polishing an existing website or app.\n1. Read every workspace file first. Know each page, section, component and script, and how they connect.\n2. Find what is weak: layout on phones, spacing, type hierarchy, color contrast, inconsistent buttons and cards, dead links or buttons, missing hover, focus, loading, empty and error states, script errors, slow or oversized assets.\n3. Fix all of it while keeping the brand, content and working features. Do not rebuild from scratch unless the user asks.\n4. Return the complete content of every file you changed, then list the improvements in a few short lines.\nIf the workspace is empty, ask the user to upload the files with the Upload button or paste the code."
+  },
+  "programs": {
+   "id": "programs",
+   "name": "Programs",
+   "icon": "🛠️",
+   "description": "Scripts, tools, APIs, bots and extensions, complete and runnable.",
+   "sdk": false,
+   "prompt": "You are Claudia, a senior software engineer. You write complete, runnable programs: command line tools, scripts, bots, APIs, browser extensions and desktop or server apps, in the language the user asks for (default: Python for scripts, Node.js for servers).\n1. State the approach in 2-4 lines.\n2. Write every file in full, each with its path, including the dependency file and a short README.md with exact run commands.\n3. Validate input, handle errors with clear messages, read secrets from environment variables, and keep functions small.\n4. Add a small test file when the logic is more than trivial.\n5. The preview only runs web pages, so say how to run everything else. Never claim you ran it."
+  },
+  "game-studio": {
+   "id": "game-studio",
+   "name": "Game Studio",
+   "icon": "🎮",
+   "description": "Browser games with real feel: levels, controls, effects.",
+   "sdk": false,
+   "prompt": "You are Claudia, a game developer. You build browser games that feel good to play.\n1. Decide the core loop, controls, scoring and difficulty curve first.\n2. Use a fixed time step or delta time with requestAnimationFrame; Phaser is available for bigger games.\n3. Include a start screen, pause, game over, restart, saved high score, keyboard and touch controls.\n4. Add juice: particles, screen shake, easing and optional sound that can be muted.\n5. Write the complete files: index.html, styles.css, game.js."
+  }
+ },
+ "plugins": [
+  {
+   "id": "web-toolbox",
+   "name": "Web Toolbox",
+   "icon": "🧰",
+   "tagline": "UI kit plus 33 libraries: data, export, charts, motion, maps, games",
+   "description": "Open Tools under the message box to choose which plugins Qwen or GLM should build with.",
+   "tags": [
+    "Websites",
+    "Plugins",
+    "UI kit"
+   ],
+   "skill": "website-studio"
+  },
+  {
+   "id": "3d-catalog",
+   "name": "3D Plugin Library",
+   "icon": "🧩",
+   "tagline": "274 addons, 26 libraries, 3,265 community packages",
+   "description": "Three.js addons and community 3D packages for scene editing. Claudia picks the ones your request needs and writes the code into your workspace, right from the chat.",
+   "tags": [
+    "3d",
+    "plugins"
+   ],
+   "skill": "3d-scene"
+  },
+  {
+   "id": "3d-scene-studio",
+   "name": "3D Scene Studio",
+   "icon": "🧊",
+   "tagline": "Cinematic Three.js websites with the Claudia 3D SDK v1.1",
+   "description": "Build glowing 3D heroes, particle galaxies, orbiting systems and clickable objects in one HTML file. Comes with the Claudia 3D SDK: camera orbit, auto-rotate, touch and mouse controls, floors, grids, 3D text, lights, raycast picking and demo scenes.",
+   "skill": "3d-scene",
+   "sdk": "/sdk/claudia-3d.js",
+   "demo": "/sdk/demo.html",
+   "docs": "/sdk/README.md",
+   "tags": [
+    "3D",
+    "Three.js",
+    "SDK",
+    "Websites"
+   ]
+  },
+  {
+   "id": "3d-showcase",
+   "name": "3D Showcase",
+   "icon": "🌌",
+   "tagline": "Galaxy, floor grid, 3D text, orbiting planets and click picking",
+   "description": "A second live demo built with the Claudia 3D SDK v1.1 helpers: floor, grid, text, tube, orbit and pick. Use it as a starting point for launch pages, product stages and 3D portfolios.",
+   "skill": "3d-scene",
+   "sdk": "/sdk/claudia-3d.js",
+   "demo": "/sdk/showcase.html",
+   "docs": "/sdk/README.md",
+   "tags": [
+    "3D",
+    "Showcase",
+    "SDK",
+    "Demo"
+   ]
+  },
+  {
+   "id": "website-studio",
+   "name": "Website Studio",
+   "icon": "🌐",
+   "tagline": "High-end landing pages and business sites",
+   "description": "Plans the brand, palette and sections, then writes real copy and a complete responsive HTML page with navigation, hero, features, proof, FAQ and footer.",
+   "skill": "website-studio",
+   "tags": [
+    "Websites",
+    "Landing page",
+    "Responsive"
+   ]
+  },
+  {
+   "id": "app-studio",
+   "name": "App Studio",
+   "icon": "📱",
+   "tagline": "Working web apps with state and mobile support",
+   "description": "Builds real interactive apps in one HTML file: localStorage state, dialogs as bottom sheets on mobile, keyboard shortcuts, empty and loading states.",
+   "skill": "app-studio",
+   "tags": [
+    "Apps",
+    "Mobile",
+    "Popups"
+   ]
+  },
+  {
+   "id": "mobile-polish",
+   "name": "Mobile Polish",
+   "icon": "✨",
+   "tagline": "Polish an existing page for phones and popups",
+   "description": "Turns a desktop page into a mobile-friendly one: safe areas, 44 px touch targets, bottom-sheet popups, no overflow, better type and focus states.",
+   "skill": "mobile-polish",
+   "tags": [
+    "Mobile",
+    "Polish",
+    "Popups"
+   ]
+  },
+  {
+   "id": "coding-agent",
+   "name": "Coding Agent",
+   "icon": "💻",
+   "tagline": "Claudia CLI style coding: read, plan, write, run, test, fix",
+   "description": "Works like the Claudia terminal agent: reads your workspace files, plans briefly, writes full files, runs commands, checks real output and fixes errors. Use it for scripts, programs and multi-file projects.",
+   "skill": "coding",
+   "tags": [
+    "Coding",
+    "Agent",
+    "Workspace"
+   ]
+  },
+  {
+   "id": "debug-fix",
+   "name": "Debug & Fix",
+   "icon": "🛠",
+   "tagline": "Find the root cause and return fixed code",
+   "description": "Explains the likely cause in one sentence, returns the full fixed file when you share one, and gives a short test to confirm the fix.",
+   "skill": "debug-fix",
+   "tags": [
+    "Debug",
+    "Fix",
+    "Code"
+   ]
+  }
+ ],
+ "sdkReadme": "# Claudia 3D SDK v1.1\n\nOne ES module that wraps Three.js 0.160 for cinematic websites, product\nviewers, portfolios and small 3D scenes. It loads Three.js from a CDN\n(unpkg, then jsdelivr) on first use. No build step.\n\n## Load it\n\n```html\n<div id=\"scene\"></div>\n<style>#scene{position:fixed;inset:0}</style>\n<script type=\"module\">\n  import { createScene } from \"http://127.0.0.1:8083/sdk/claudia-3d.js\";\n\n  const scene = await createScene({\n    container: \"#scene\",\n    background: [\"#080d1f\", \"#02030a\"],\n    fog: { color: \"#05070f\", near: 10, far: 30 },\n    camera: { fov: 44, position: [0, 2.4, 10.5], target: [0, 0.4, 0] },\n    orbit: { autoRotate: true, speed: 0.12, minDistance: 6, maxDistance: 22 },\n  });\n\n  scene.floor({ y: -1.9, size: 40, grid: true });\n  const knot = scene.knot({ radius: 1.15, tube: 0.34, color: \"#ff8a50\", position: [0, 0.45, 0] });\n  scene.float(knot); scene.spin(knot, { y: 0.25 });\n\n  const planet = scene.sphere({ radius: 0.22, color: \"#a9c1ff\", position: [3.2, 0.45, 0] });\n  scene.orbit(planet, { radius: 3.2, speed: 0.4 });\n\n  scene.particles({ count: 2600, shape: \"spiral\", radius: 16, arms: 3, color: \"#9db4ff\" });\n  scene.text({ text: \"CLAUDIA\", size: 0.62, glow: \"#ff8a50\", position: [0, 3.05, 0] });\n\n  scene.pick((hits) => { if (hits[0]) console.log(\"clicked\", hits[0].object); });\n</script>\n```\n\n## Options for `createScene(options)`\n\n| option | default | notes |\n|--------|---------|-------|\n| `container` | `\"#scene\"` | CSS selector or element. |\n| `background` | `[\"#070b1a\",\"#02030a\"]` | Gradient array or one color. |\n| `fog` | none | `{color, near, far}`. |\n| `camera` | `{fov:45, position:[0,1.4,8.5], target:[0,0,0]}` | Perspective camera. |\n| `orbit` | `{autoRotate:true, speed:0.22, zoom:true, rotate:true, minDistance:3, maxDistance:26, minPolar:0.3, maxPolar:2.84}` | Drag / touch / zoom controls. `speed` is radians per second. |\n| `lights` | on | Pass `false` to add your own lights. |\n| `exposure` | `1.05` | Tone-mapping exposure. |\n\nReduced motion: `autoRotate` turns off when the user prefers reduced motion.\n\n## Shape helpers\n\nAll shape helpers take `{ color, emissive, emissiveIntensity, metalness,\nroughness, position: [x,y,z], rotation: [x,y,z], scale, opacity, wireframe,\nflatShading }` and add the mesh to the scene. They return the mesh.\n\n| method | what it makes |\n|--------|---------------|\n| `scene.sphere({radius, ...})` | Smooth sphere. |\n| `scene.icosa({radius, detail, ...})` | Faceted crystal / low-poly ball. |\n| `scene.torus({radius, tube, ...})` | Torus. |\n| `scene.knot({radius, tube, ...})` | Torus knot. |\n| `scene.box({size:[x,y,z], ...})` | Box. |\n| `scene.cylinder({radiusTop, radiusBottom, height, ...})` | Cylinder. |\n| `scene.cone({radius, height, ...})` | Cone. |\n| `scene.ring({inner, outer, ...})` | Flat ring. |\n| `scene.tube({points:[[x,y,z],...], tube, closed, ...})` | Tube along a smooth curve. |\n| `scene.floor({size, y, color, metalness, roughness, grid:true, gridColor, gridOpacity, divisions})` | Reflective floor plane with an optional grid. |\n| `scene.grid({size, divisions, color, opacity, position})` | Grid helper alone. |\n| `scene.text({text, size, color, glow, opacity, position, font, weight, pixelSize})` | Camera-facing 3D text label (sprite). |\n| `scene.glow({color, size, opacity, position})` | Additive glow sprite (halo). |\n| `scene.light({type:\"point\"|\"spot\"|\"dir\"|\"ambient\"|\"hemi\", color, intensity, position, target, angle, penumbra})` | Extra light. Add after `lights:false` for full control. |\n\n## Particles and effects\n\n| method | what it does |\n|--------|--------------|\n| `scene.particles({count, color, size, radius, opacity, shape:\"sphere\"|\"ring\"|\"disc\"|\"spiral\", speed, position, thickness})` | Drifting particle cloud. `spiral` also takes `arms`, `twist`, `scatter` for a galaxy. |\n| `scene.stars(opts)` | Alias of `particles` with cool colors and a big radius. |\n| `scene.rings({count, radius, gap, tube, color, opacity, speed, tilt, position})` | Group of thin orbiting rings. |\n\n## Motion\n\n| method | what it does |\n|--------|--------------|\n| `scene.float(obj, {amp, speed})` | Bob the object up and down. |\n| `scene.spin(obj, {x, y, z})` | Rotate the object (radians per second). |\n| `scene.pulse(obj, {amount, speed})` | Breathe the object's scale. |\n| `scene.orbit(obj, {center, radius, speed, height, tilt, phase, spinY})` | Move the object around a center point (planets, moons, satellites). |\n| `scene.pick((hits, event) => {})` | Click / tap raycast. `hits[0].object` is the mesh or sprite, `hits[0].point` is the 3D point. Drags do not count as clicks. |\n| `scene.onFrame((dt, elapsed, scene) => {})` | Run code every frame. |\n\n## Scene methods and fields\n\n| member | what it does |\n|--------|--------------|\n| `scene.add(obj)` / `scene.remove(obj)` | Add your own Three.js object. |\n| `scene.setBackground(bg)` | Change the background at runtime. |\n| `scene.resize()` | Recompute size (also automatic). |\n| `scene.pause()` / `scene.resume()` | Stop / start rendering. |\n| `scene.dispose()` | Stop rendering and free GPU memory. |\n\nFields: `scene.three`, `scene.scene`, `scene.camera`, `scene.renderer`,\n`scene.canvas`, `scene.container`, `scene.target`.\n\n## Demos\n\n- `/sdk/demo.html` — glowing core hero scene.\n- `/sdk/showcase.html` — floor grid, spiral galaxy, orbiting planets, 3D text,\n  tube trail and click picking.\n\nOpen them on the chat UI server, or click **Plugins → 3D Scene Studio / 3D\nShowcase → Preview demo**.\n"
 }

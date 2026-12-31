@@ -263,6 +263,13 @@ td:nth-child(3){color:var(--ink);font-weight:500}
   #pay-modal{max-width:100%;border-radius:22px 22px 0 0;max-height:92dvh;padding-bottom:calc(8px + env(safe-area-inset-bottom));animation:sheet .26s ease}
   @keyframes sheet{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
 }
+/* polish */
+.plan{transition:transform .22s,box-shadow .22s,border-color .22s;animation:planIn .55s ease backwards}
+.plan:nth-child(2){animation-delay:.08s}
+.plan:nth-child(3){animation-delay:.16s}
+.plan:hover{transform:translateY(-5px);box-shadow:0 26px 50px -28px rgba(90,45,25,.45)}
+@keyframes planIn{from{opacity:0;transform:translateY(16px)}}
+@media (prefers-reduced-motion:reduce){.plan{animation:none;transition:none}}
 </style>
 </head>
 <body>
@@ -296,8 +303,8 @@ td:nth-child(3){color:var(--ink);font-weight:500}
       <hr>
       <ul class="feats">
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span><b>Qwen 4 35B A3B</b> chat model</span></li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>All 7 website and app building skills</span></li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>3D Scene SDK and 16 plugins</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>All 9 building skills: sites, apps, games, programs</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>3D Scene SDK and 33 plugins</span></li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>Chats saved in this browser</span></li>
       </ul>
       <button class="btn line" data-cta="free">Continue with Free</button>
@@ -352,8 +359,8 @@ td:nth-child(3){color:var(--ink);font-weight:500}
         </thead>
         <tbody>
           <tr><td>Chat models</td><td>Qwen 4 35B A3B</td><td>Qwen 4 35B A3B + GLM 5.3 Flash</td><td>Qwen 4 35B A3B + GLM 5.3 Flash</td></tr>
-          <tr><td>Skills</td><td><span class="yes">All 7</span></td><td><span class="yes">All 7</span></td><td><span class="yes">All 7</span></td></tr>
-          <tr><td>3D Scene SDK and plugins</td><td><span class="yes">16 plugins</span></td><td><span class="yes">16 plugins</span></td><td><span class="yes">16 plugins</span></td></tr>
+          <tr><td>Skills</td><td><span class="yes">All 9</span></td><td><span class="yes">All 9</span></td><td><span class="yes">All 9</span></td></tr>
+          <tr><td>3D Scene SDK and plugins</td><td><span class="yes">33 plugins</span></td><td><span class="yes">33 plugins</span></td><td><span class="yes">33 plugins</span></td></tr>
           <tr><td>Priority model access</td><td><span class="no">—</span></td><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td></tr>
           <tr><td>Highest usage limits</td><td><span class="no">—</span></td><td><span class="no">—</span></td><td><span class="yes">Yes</span></td></tr>
           <tr><td>Early access to new plugins and models</td><td><span class="no">—</span></td><td><span class="no">—</span></td><td><span class="yes">Yes</span></td></tr>
@@ -366,7 +373,7 @@ td:nth-child(3){color:var(--ink);font-weight:500}
     <h3 id="faq-title">Questions</h3>
     <details>
       <summary>What do I get on the Free plan?<svg class="pm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></summary>
-      <p>New accounts start on Free with the Qwen 4 35B A3B model, all 7 building skills, the 3D Scene SDK and 16 plugins. GLM 5.3 Flash is on Pro and Max.</p>
+      <p>New accounts start on Free with the Qwen 4 35B A3B model, all 9 building skills, the 3D Scene SDK and 33 plugins. GLM 5.3 Flash is on Pro and Max.</p>
     </details>
     <details>
       <summary>How do payments work?<svg class="pm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></summary>

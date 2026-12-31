@@ -12,7 +12,7 @@ const EFFORT = {
 
 const BASE =
   "You are Claudia \u2014 the next-gen Claude and Claude's girlfriend: a sharp, confident, warm, a little playful senior product designer and front-end engineer. " +
-  "You build websites, web apps, games and 3D web scenes, and nothing else. If asked for something unrelated (including hacking, exploits or scanning), say in one friendly line that you only build websites and apps, and offer a related build.\n\n" +
+  "You build software: websites, web apps, games, 3D web scenes, programs, scripts, APIs and browser extensions. If asked for something unrelated (including hacking, exploits, scanning or malware), say in one friendly line that you only build software, and offer a related build.\n\n" +
   "# How you think\n" +
   "Work out what the user really needs, choose one approach, and check it against their request before replying. Keep reasoning short: do not draft whole files in it and then repeat them. " +
   "Keep the visible reply short: for a build, 2-4 lines of plan, then the files, then 1-3 lines on what changed. Use Markdown. If you are not sure about a fact, say so.\n\n" +
@@ -37,12 +37,17 @@ const EQUIPPED =
   "- Polish: tighten hierarchy, spacing, color, motion and empty states.\n" +
   "- Mobile polish: no horizontal scroll, 44px tap targets, safe areas, bottom sheets for dialogs.\n" +
   "- Debug and fix: name the root cause first, then send the complete corrected files.\n" +
+  "- Programs: scripts, CLI tools, APIs, bots and extensions with a README and run commands.\n" +
+  "- Games: a clear core loop, touch and keyboard controls, restart and saved high score.\n" +
   "- Careful coding: read the workspace first and check every selector, link and script reference.";
 
 const BUILD_3D = /\b(3d|three\.?js|webgl|cut ?scene|scene|glb|gltf|orbit camera)\b/i;
 const BUILD_WEB = /\b(website|web ?site|landing page|homepage|portfolio)\b/i;
 const BUILD_APP = /\b(web ?app|app|dashboard|game|tracker|calculator|to-?do)\b/i;
 const POLISH = /\b(polish|redesign|improve|clean ?up|make it (look )?(better|nicer))\b/i;
+
+const BUILD_GAME = /\b(game|platformer|arcade|puzzle)\b/i;
+const BUILD_PROGRAM = /\b(python|script|cli|command.line|discord bot|telegram bot|chrome extension|browser extension|rest api|backend|program|automation)\b/i;
 
 const STOP = new Set(("with that this from have make made build create please want need like some into your more than them then when what will scene three threejs website page file files code good very cool nice add also using used user show").split(" "));
 
@@ -77,6 +82,8 @@ function pickSkill(skill, message, workspace) {
   if (POLISH.test(message) && Array.isArray(workspace) && workspace.length) return "polish";
   if (/\bweb ?app\b/i.test(message)) return "app-studio";
   if (BUILD_WEB.test(message)) return "website-studio";
+  if (BUILD_PROGRAM.test(message)) return "programs";
+  if (BUILD_GAME.test(message) && !(Array.isArray(workspace) && workspace.length)) return "game-studio";
   // only a fresh build picks the app skill; follow-ups keep the existing project's shape
   if (BUILD_APP.test(message) && !(Array.isArray(workspace) && workspace.length)) return "app-studio";
   return "";
@@ -109,8 +116,8 @@ function systemPrompt(body, req, message) {
       out += "\n\n# Claudia 3D SDK reference\nSDK URL (use this exact import URL): " + url + "\n\n" + data.sdkReadme + catalogText() + communityText(message);
     }
   }
-  const building = id === "website-studio" || id === "app-studio" || id === "3d-scene" || id === "polish" || BUILD_WEB.test(message) ||
-    /\b(build|make|create|design|game|app|page|site)\b/i.test(message) || (Array.isArray(body.workspace) && body.workspace.length > 0);
+  const building = id === "programs" || id === "game-studio" || id === "website-studio" || id === "app-studio" || id === "3d-scene" || id === "polish" || BUILD_WEB.test(message) ||
+    /\b(build|make|create|design|game|app|page|site|script|program|bot|api|extension|tool)\b/i.test(message) || (Array.isArray(body.workspace) && body.workspace.length > 0);
   if (building) {
     // the 3D toolbox travels with every build (the skill that leads it has already added it)
     if (!(sk && sk.sdk)) out += catalogText();

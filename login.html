@@ -64,7 +64,7 @@ h1{font-family:var(--serif);font-weight:500;font-size:30px;letter-spacing:-.2px;
 .alert{margin:0 0 16px;padding:10px 12px;border-radius:10px;font-size:13.5px;line-height:1.45;background:var(--danger-bg);border:1px solid var(--danger-line);color:var(--danger)}
 .alert.info{background:#f2f5ef;border-color:#ccd8c8;color:#2e4a2b}
 .field{display:block;margin-bottom:14px}
-.field span{display:block;font-size:13px;font-weight:500;color:var(--ink2);margin-bottom:6px}
+.field>span:not(.pw-wrap){display:block;font-size:13px;font-weight:500;color:var(--ink2);margin-bottom:6px}
 .field input{width:100%;height:46px;border-radius:11px;border:1px solid var(--line2);background:#fff;padding:0 14px;font:inherit;font-size:15px;color:var(--ink);outline:none;transition:border-color .12s ease, box-shadow .12s ease}
 .field input::placeholder{color:var(--ink3)}
 .field input:focus{border-color:var(--clay);box-shadow:0 0 0 3px rgba(217,119,87,.16)}
@@ -95,6 +95,13 @@ h1{font-family:var(--serif);font-weight:500;font-size:30px;letter-spacing:-.2px;
   .auth-card{border-radius:20px;padding:26px 20px 22px;margin-top:6px}
   h1{font-size:26px}
 }
+.pw-wrap{position:relative;display:block}
+.field .pw-wrap input{padding-right:64px}
+.pw-toggle{position:absolute;right:6px;top:7px;height:32px;padding:0 9px;border-radius:8px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.pw-toggle:hover{background:var(--cream)}
+.auth-card{animation:cardIn .6s cubic-bezier(.2,1,.3,1) backwards}
+@keyframes cardIn{from{opacity:0;transform:translateY(18px)}}
+@media (prefers-reduced-motion:reduce){.auth-card{animation:none}}
 </style>
 </head>
 <body>
@@ -132,7 +139,7 @@ h1{font-family:var(--serif);font-weight:500;font-size:30px;letter-spacing:-.2px;
         </label>
         <label class="field">
           <span>Password</span>
-          <input id="in-password" type="password" name="password" autocomplete="current-password" placeholder="At least 8 characters" required minlength="8">
+          <span class="pw-wrap"><input id="in-password" type="password" name="password" autocomplete="current-password" placeholder="At least 8 characters" required minlength="8"><button type="button" class="pw-toggle" id="pw-toggle" aria-label="Show password">Show</button></span>
         </label>
         <button class="btn-primary" id="auth-submit" type="submit">Log in</button>
       </form>
@@ -240,5 +247,13 @@ h1{font-family:var(--serif);font-weight:500;font-size:30px;letter-spacing:-.2px;
 </script>
 <script src="/intro/boot.js"></script>
 <script src="/js/scene3d.js"></script>
+<script>
+document.getElementById("pw-toggle").addEventListener("click", function () {
+  var input = document.getElementById("in-password"), show = input.type === "password";
+  input.type = show ? "text" : "password";
+  this.textContent = show ? "Hide" : "Show";
+  this.setAttribute("aria-label", (show ? "Hide" : "Show") + " password");
+});
+</script>
 </body>
 </html>

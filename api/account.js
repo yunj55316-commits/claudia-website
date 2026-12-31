@@ -1,4 +1,5 @@
 const C = require("./_lib/claudia");
+const Agents = require("./_lib/agents");
 
 async function models(req, res) {
   let user = null;
@@ -7,7 +8,7 @@ async function models(req, res) {
     user = C.userFromDb(db, C.sessionToken(req));
   } catch (e) {}
   const plan = C.planOf(user);
-  const keySet = !!process.env.NVIDIA_API_KEY;
+  const keySet = Agents.AGENTS.some(Agents.ready);
   return C.json(res, 200, {
     configured: keySet,
     models: C.chatModels(plan),

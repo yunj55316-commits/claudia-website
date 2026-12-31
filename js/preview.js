@@ -29,6 +29,15 @@
       if (e.message) report(e.message);
     });
     window.addEventListener("unhandledrejection", function (e) { report("Unhandled promise: " + ((e.reason && e.reason.message) || e.reason)); });
+    ["log", "info", "warn"].forEach(function (level) {
+      var real = console[level], sent = 0;
+      console[level] = function () {
+        if (sent++ < 200) send({ type: "log", level: level, message: Array.prototype.map.call(arguments, function (a) {
+          try { return typeof a === "object" ? JSON.stringify(a) : String(a); } catch (e) { return String(a); }
+        }).join(" ").slice(0, 400) });
+        real.apply(console, arguments);
+      };
+    });
     var log = console.error;
     console.error = function () { report(Array.prototype.join.call(arguments, " ")); log.apply(console, arguments); };
     // window listeners run after the page's own handlers, so single-page routers keep working

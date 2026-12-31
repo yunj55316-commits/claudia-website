@@ -46,7 +46,28 @@
   var seq = 0;
 
   function steps(text) {
-    return String(text || "").split(/\n\s*\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+    var out = [];
+    String(text || "").split(/\n\s*\n/).forEach(function (block) {
+      block = block.trim();
+      // one very long paragraph reads better as a few shorter thoughts
+      while (block.length > 420) {
+        var cut = block.slice(0, 420).lastIndexOf(". ");
+        if (cut < 120) break;
+        out.push(block.slice(0, cut + 1));
+        block = block.slice(cut + 2).trim();
+      }
+      if (block) out.push(block);
+    });
+    return out;
+  }
+
+  /* a short headline for each thought, with the rest underneath */
+  function headline(step) {
+    var flat = step.replace(/[*_`#>]+/g, "").replace(/\s+/g, " ").trim();
+    var m = /^(.{12,80}?[.:?!])(\s|$)/.exec(flat);
+    var head = m ? m[1].replace(/[.:]$/, "") : flat.slice(0, 72) + (flat.length > 72 ? "…" : "");
+    var rest = m ? flat.slice(m[0].length) : (flat.length > 72 ? flat : "");
+    return { head: head, rest: rest };
   }
 
   function thinking(seg) {
@@ -56,18 +77,52 @@
     var list = steps(seg.text);
     var secs = running ? Math.max(0, Math.floor((Date.now() - (seg.started || Date.now())) / 1000)) : (seg.seconds || 1);
     var label = running
-      ? '<span class="shimmer" style="' + phase(1800) + '">Thinking</span> <span class="think-time" data-since="' + (seg.started || Date.now()) + '">' + secs + "s</span>"
+      ? '<span class="shimmer" style="' + phase(1800) + '">Thinking it through</span>'
       : "Thought for " + secs + (secs === 1 ? " second" : " seconds");
-    var peek = running && list.length ? list[list.length - 1].replace(/\s+/g, " ").slice(-160) : "";
+    var count = list.length ? list.length + (list.length === 1 ? " thought" : " thoughts") : "Reading your request";
+    var clock = running ? '<span class="think-time" data-since="' + (seg.started || Date.now()) + '">' + secs + "s</span>" : "";
+    var live = "";
+    if (running && list.length) {
+      live = '<ul class="think-live">' + list.slice(-3).map(function (s, i, a) {
+        var last = i === a.length - 1;
+        var text = last ? s.replace(/\s+/g, " ").slice(-170) : headline(s).head;
+        return '<li class="' + (last ? "now" : "") + '"><bdi dir="ltr">' + esc(text) + "</bdi></li>";
+      }).join("") + "</ul>";
+    }
     return '<div class="tool-card think' + (running ? " live" : "") + (seg.expanded ? "" : " closed") + '" data-toolcard="think">'
       + '<button class="tool-head" data-toggle-tool="think" data-think="' + seg.tid + '" aria-expanded="' + !!seg.expanded + '">'
       + '<span class="think-orb">' + cube("", running ? phase(3200) : "") + "</span>"
-      + '<span class="tool-label">' + label + "</span>"
-      + '<span class="tool-state">' + (list.length ? list.length + (list.length === 1 ? " step" : " steps") : "") + ' <span class="chev">⌄</span></span></button>'
-      + (peek ? '<div class="think-peek"><bdi dir="ltr">' + esc(peek) + "</bdi></div>" : "")
-      + '<div class="tool-body"><div class="think-scroll" data-tid="' + seg.tid + '"><ol>'
-      + list.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("")
+      + '<span class="think-title"><span class="tool-label">' + label + "</span><small>" + count + "</small></span>"
+      + '<span class="tool-state">' + clock + '<span class="chev">⌄</span></span></button>'
+      + live
+      + '<div class="tool-body"><div class="think-scroll" data-tid="' + seg.tid + '"><ol class="think-line">'
+      + list.map(function (s) {
+        var h = headline(s);
+        return "<li><b>" + esc(h.head) + "</b>" + (h.rest ? "<p>" + esc(h.rest) + "</p>" : "") + "</li>";
+      }).join("")
       + "</ol></div></div></div>";
+  }
+
+  /* Think → Build → Finish tracker above a reply that is still streaming */
+  function progress(msg) {
+    var segs = (msg && msg.segs) || [];
+    var thought = false, files = 0, open = false;
+    segs.forEach(function (s) {
+      if (s.t === "think") thought = true;
+      if (s.t === "artifact") files++;
+      if (s.t === "text" && s.text && root.ClaudiaWorkspace) {
+        root.ClaudiaWorkspace.parse(s.text).parts.forEach(function (p) {
+          if (p.type === "file") { files++; if (p.file.open) open = true; }
+        });
+      }
+    });
+    if (!thought && !files) return "";
+    var at = !files ? 0 : open ? 1 : 2;
+    var names = ["Think", "Build", "Finish"];
+    var notes = ["Planning the approach", "Writing file " + files, files + (files === 1 ? " file written" : " files written")];
+    return '<div class="flow-steps" role="status">' + names.map(function (n, i) {
+      return '<span class="' + (i < at ? "done" : i === at ? "on" : "") + '"><i>' + (i < at ? "✓" : i + 1) + "</i>" + n + "</span>";
+    }).join("<em></em>") + '<small>' + notes[at] + "</small></div>";
   }
 
   function toggleThinking(tid) {
@@ -84,7 +139,9 @@
   }
 
   function waiting(text) {
-    return '<div class="think-wait"><span class="think-orb">' + cube("", phase(3200)) + "</span>" + esc(text) + "</div>";
+    return '<div class="think-wait"><span class="think-orb">' + cube("", phase(3200)) + "</span>"
+      + '<span class="shimmer" style="' + phase(1800) + '">' + esc(text) + "</span>"
+      + '<span class="wait-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>';
   }
 
   setInterval(function () {
@@ -107,17 +164,21 @@
     ["🧊", "3D scene", "Build a 3D landing page with a floating hero scene that reacts to touch and mouse, as index.html, styles.css and app.js."],
   ];
 
+  var CARD = [
+    ["Hero, pricing, FAQ", "#f6a27a"], ["Projects and contact", "#c8a2f0"], ["Cart and checkout", "#f29cb8"], ["Charts and tables", "#8fc1f5"],
+    ["Feels like a phone app", "#8fd6bd"], ["Menu, hours, booking", "#f3c46b"], ["Levels and high score", "#b7d36f"], ["Floating 3D hero", "#9fb0ff"],
+  ];
+
   function home(recent) {
-    return '<div class="home-hero" aria-hidden="true"><div class="home-ring"></div>' + cube("big", phase(12000)) + "</div>"
-      + "<h2>Your workspace</h2><p>Files and live previews appear here as Claudia builds.</p>"
-      + '<div class="home-grid">' + IDEAS.map(function (i, n) {
-        return '<button data-idea="' + n + '"><b>' + i[0] + " " + i[1] + "</b><span>Start this build →</span></button>";
+    return '<div class="home-head"><div class="home-hero" aria-hidden="true"><div class="home-ring"></div>' + cube("big", phase(12000)) + "</div>"
+      + "<h2>What will we make?</h2><p>Pick a starting point. Files and a live preview appear here as Claudia builds.</p></div>"
+      + (recent.length ? '<div class="home-label">Jump back in</div><div class="home-recents">' + recent.map(function (r) {
+        return '<button class="home-recent" data-chat="' + esc(r.id) + '"><span>' + esc(r.title) + "</span><small>" + r.count + (r.count === 1 ? " file" : " files") + " →</small></button>";
+      }).join("") + "</div>" : "")
+      + '<div class="home-label">Start a build</div><div class="home-grid">' + IDEAS.map(function (i, n) {
+        return '<button data-idea="' + n + '" style="--tint:' + CARD[n][1] + ";--n:" + n + '"><i aria-hidden="true">' + i[0] + "</i><b>" + i[1] + "</b><span>" + CARD[n][0] + "</span></button>";
       }).join("") + "</div>"
-      + '<div class="home-tools"><button data-pro="upload">⬆ Upload files</button><button data-pro="new">＋ New file</button></div>'
-      + (recent.length ? '<div class="home-label">Recent builds</div>' + recent.map(function (r) {
-        return '<button class="home-recent" data-chat="' + esc(r.id) + '"><span>' + esc(r.title) + "</span><small>" + r.count + (r.count === 1 ? " file" : " files") + "</small></button>";
-      }).join("") : "")
-      + '<button class="home-intro" data-intro>▶ Replay intro with sound</button>';
+      + '<div class="home-tools"><button data-pro="upload">⬆ Upload files</button><button data-pro="new">＋ New file</button><button class="home-intro" data-intro>▶ Replay intro</button></div>';
   }
 
   function stats(files) {
@@ -178,6 +239,6 @@
     thinking: thinking, toggleThinking: toggleThinking, redraw: redraw, waiting: waiting,
     docked: function () { return dockQuery.matches; },
     onDockChange: function (fn) { dockQuery.addEventListener("change", fn); },
-    home: home, formats: IDEAS, stats: stats, setupPanel: setupPanel,
+    home: home, progress: progress, formats: IDEAS, stats: stats, setupPanel: setupPanel,
   };
 })(window);

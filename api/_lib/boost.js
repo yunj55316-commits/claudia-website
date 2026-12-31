@@ -21,6 +21,27 @@ const KIT =
   "Parts: .card (.featured) .btn (.btn-ghost) .icon .badge .eyebrow .lead .muted .gradient-text .stat>b .price ul.list .faq>details>summary+p form.form>label>input footer.footer\n" +
   "Behaviour by attribute: class=\"reveal\" (scroll animation), data-toast=\"text\", data-open=\"id\" opens <dialog class=\"ck-modal\" id=\"id\">, data-close, data-theme-toggle, <form class=\"form\" data-demo=\"Thank you!\">, <span data-year>.";
 
+const ENGINEERING =
+  "\n\n# Engineering standards\n" +
+  "- Structure: separate data, state, rendering and events. One render function per view, event delegation for lists, no copy-pasted blocks.\n" +
+  "- State: keep one source of truth. Persist it safely (try/catch) and load sensible sample data on first run.\n" +
+  "- Robustness: validate input, handle empty, loading and error cases, never use eval, never insert user text with innerHTML without escaping.\n" +
+  "- Apps: full add, edit, delete and search, confirm destructive actions, keyboard support, toasts for feedback.\n" +
+  "- Secrets: never put API keys in front-end code. If a real server is needed, write the server files and say how to run them.\n\n" +
+  "# Design standards\n" +
+  "- Pick a direction that fits the subject (not the default purple gradient). Define color, space, radius and shadow tokens in :root.\n" +
+  "- Type: a display and a body font, fluid headings with clamp(), 1.5-1.7 line height, lines under 70 characters.\n" +
+  "- Depth and life: layered backgrounds, scroll reveals, hover and press states, one signature animation. Respect prefers-reduced-motion.\n" +
+  "- Detail: favicon, page title, meta description, focus rings, custom empty states, a real footer.";
+
+const REVIEW =
+  "\n\n# Before you send (check silently, then fix what fails)\n" +
+  "1. Every id and class used in JS or CSS exists, and every linked file is included.\n" +
+  "2. Every button, link and form does something.\n" +
+  "3. It works at 360px wide with no horizontal scroll.\n" +
+  "4. No syntax errors, no undefined names, no unfinished parts.\n" +
+  "5. It looks designed, not like a template.";
+
 /* Every plugin is always equipped; the model picks what the project needs. */
 function pluginText() {
   const list = web.plugins.filter((p) => p.id !== "kit");
@@ -29,7 +50,7 @@ function pluginText() {
 }
 
 function boostText(is3d) {
-  return PLAYBOOK + (is3d ? "" : KIT) + pluginText();
+  return PLAYBOOK + ENGINEERING + (is3d ? "" : KIT) + pluginText() + REVIEW;
 }
 
 /* ---------- auto-continue ---------- */

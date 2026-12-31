@@ -143,6 +143,134 @@
    "about": "Game sounds and music.",
    "tags": "3D & games",
    "usage": "<script src=\"https://cdn.jsdelivr.net/npm/howler@2/dist/howler.min.js\"></script>"
+  },
+  {
+   "id": "dexie",
+   "name": "Dexie database",
+   "icon": "🗄️",
+   "about": "Saved app data in IndexedDB, far bigger than localStorage.",
+   "tags": "Data",
+   "usage": "<script src=\"https://cdn.jsdelivr.net/npm/dexie@4/dist/dexie.min.js\"></script> then new Dexie(\"db\")"
+  },
+  {
+   "id": "zod",
+   "name": "Zod validation",
+   "icon": "🛡️",
+   "about": "Validate forms and imported data.",
+   "tags": "Data",
+   "usage": "import { z } from \"https://cdn.jsdelivr.net/npm/zod@3/+esm\""
+  },
+  {
+   "id": "fuse",
+   "name": "Fuse.js search",
+   "icon": "🔎",
+   "about": "Fuzzy search over lists.",
+   "tags": "Data",
+   "usage": "<script src=\"https://cdn.jsdelivr.net/npm/fuse.js@7/dist/fuse.min.js\"></script>"
+  },
+  {
+   "id": "papaparse",
+   "name": "PapaParse CSV",
+   "icon": "📑",
+   "about": "Import and export CSV.",
+   "tags": "Data",
+   "usage": "<script src=\"https://cdn.jsdelivr.net/npm/papaparse@5/papaparse.min.js\"></script>"
+  },
+  {
+   "id": "supabase",
+   "name": "Supabase",
+   "icon": "⚡",
+   "about": "Real backend with accounts and database (needs the user keys).",
+   "tags": "Data",
+   "usage": "<script src=\"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2\"></script>"
+  },
+  {
+   "id": "mathjs",
+   "name": "math.js",
+   "icon": "➗",
+   "about": "Safe maths and unit conversion without eval.",
+   "tags": "Data",
+   "usage": "<script src=\"https://cdn.jsdelivr.net/npm/mathjs@13/lib/browser/math.js\"></script>"
+  },
+  {
+   "id": "dompurify",
+   "name": "DOMPurify",
+   "icon": "🧼",
+   "about": "Clean any user HTML before inserting it.",
+   "tags": "Safety",
+   "usage": "<script src=\"https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js\"></script>"
+  },
+  {
+   "id": "jspdf",
+   "name": "jsPDF",
+   "icon": "📄",
+   "about": "Export invoices and reports as PDF.",
+   "tags": "Export",
+   "usage": "<script src=\"https://cdn.jsdelivr.net/npm/jspdf@2/dist/jspdf.umd.min.js\"></script> then window.jspdf.jsPDF"
+  },
+  {
+   "id": "html2canvas",
+   "name": "html2canvas",
+   "icon": "📸",
+   "about": "Save part of a page as an image.",
+   "tags": "Export",
+   "usage": "<script src=\"https://cdn.jsdelivr.net/npm/html2canvas@1/dist/html2canvas.min.js\"></script>"
+  },
+  {
+   "id": "qrcode",
+   "name": "QR codes",
+   "icon": "🔳",
+   "about": "Generate QR codes.",
+   "tags": "Export",
+   "usage": "<script src=\"https://cdn.jsdelivr.net/npm/qrcode-generator@1/qrcode.js\"></script>"
+  },
+  {
+   "id": "prism",
+   "name": "Prism highlighting",
+   "icon": "🖍️",
+   "about": "Syntax colours for code blocks.",
+   "tags": "Design",
+   "usage": "<script src=\"https://cdn.jsdelivr.net/npm/prismjs@1/prism.min.js\"></script>"
+  },
+  {
+   "id": "lenis",
+   "name": "Lenis smooth scroll",
+   "icon": "🌊",
+   "about": "Smooth scrolling for showcase sites.",
+   "tags": "Motion",
+   "usage": "<script src=\"https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js\"></script>"
+  },
+  {
+   "id": "splittype",
+   "name": "SplitType",
+   "icon": "🔠",
+   "about": "Animate headlines letter by letter.",
+   "tags": "Motion",
+   "usage": "<script src=\"https://cdn.jsdelivr.net/npm/split-type@0.3/umd/index.min.js\"></script>"
+  },
+  {
+   "id": "tilt",
+   "name": "Vanilla Tilt",
+   "icon": "🃏",
+   "about": "3D tilt on cards.",
+   "tags": "Motion",
+   "usage": "<script src=\"https://cdn.jsdelivr.net/npm/vanilla-tilt@1/dist/vanilla-tilt.min.js\"></script>"
+  },
+  {
+   "id": "phaser",
+   "name": "Phaser game engine",
+   "icon": "🕹️",
+   "about": "2D games with physics, sprites and scenes.",
+   "tags": "Games",
+   "usage": "<script src=\"https://cdn.jsdelivr.net/npm/phaser@3/dist/phaser.min.js\"></script>"
+  },
+  {
+   "id": "tone",
+   "name": "Tone.js",
+   "icon": "🎹",
+   "about": "Synthesised music and sound effects.",
+   "tags": "Games",
+   "usage": "<script src=\"https://cdn.jsdelivr.net/npm/tone@15/build/Tone.js\"></script>"
   }
  ]
 }

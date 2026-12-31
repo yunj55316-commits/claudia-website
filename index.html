@@ -468,6 +468,7 @@ body.dark .sb-search input::placeholder,body.dark .composer textarea::placeholde
 <link rel="stylesheet" href="/css/topbar.css">
 <link rel="stylesheet" href="/css/flow.css">
 <link rel="stylesheet" href="/css/scene.css">
+<link rel="stylesheet" href="/css/alive.css">
 </head>
 <body>
 <div id="app">
@@ -608,11 +609,12 @@ body.dark .sb-search input::placeholder,body.dark .composer textarea::placeholde
           </div>
         </div>
         <div class="starters" aria-label="Quick starts">
-          <button type="button" data-start="0">Landing page</button>
-          <button type="button" data-start="1">Portfolio</button>
-          <button type="button" data-start="7">3D scene</button>
-          <button type="button" data-start="6">Mini game</button>
+          <button type="button" data-start="0" style="--n:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 14h8"/></svg><b>Landing page</b><small>Launch something</small></button>
+          <button type="button" data-start="4" style="--n:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="3"/><path d="M10 17h4"/></svg><b>Web app</b><small>Track, save, search</small></button>
+          <button type="button" data-start="7" style="--n:2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><b>3D scene</b><small>Interactive hero</small></button>
+          <button type="button" data-start="6" style="--n:3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="5"/><path d="M8 11v4M6 13h4M16 12h.01M18 14h.01"/></svg><b>Mini game</b><small>Play in the browser</small></button>
         </div>
+        <div class="composer-hint" aria-hidden="true"><kbd>/</kbd> for templates <span>·</span> <kbd>Enter</kbd> to send <span>·</span> <kbd>Shift</kbd>+<kbd>Enter</kbd> new line</div>
         <div id="disclaimer">Claudia is AI and can make mistakes.</div>
       </div>
     </div>
@@ -701,8 +703,7 @@ body.dark .sb-search input::placeholder,body.dark .composer textarea::placeholde
   let currentId = null;
   let models = MODEL_FALLBACK.slice();
   let model = localStorage.getItem(LS_MODEL) || DEFAULT_MODEL;
-  if(!String(model).startsWith("nvidia:")) model = DEFAULT_MODEL;
-  if(!MODEL_FALLBACK.concat(models).includes(model)) model = DEFAULT_MODEL;
+  if(!String(model).includes(":")) model = DEFAULT_MODEL;
   let effort = localStorage.getItem(LS_EFFORT) || "Medium";
   if(!EFFORTS.includes(effort)) effort = "Medium";
   let streaming = false;
@@ -967,7 +968,7 @@ body.dark .sb-search input::placeholder,body.dark .composer textarea::placeholde
     if(!c) return;
     if(streaming) stopStream();
     currentId = id;
-    if(c.model && String(c.model).startsWith("nvidia:")) model = c.model;
+    if(c.model && String(c.model).includes(":")) model = c.model;
     if(c.effort && EFFORTS.includes(c.effort)) effort = c.effort;
     renderChips();
     renderMessages();
@@ -1064,6 +1065,7 @@ body.dark .sb-search input::placeholder,body.dark .composer textarea::placeholde
     let html;
     if(msg.segs && msg.segs.length) html = segsHtml(msg.segs, streaming);
     else html = renderMarkdown(msg.content || "");
+    if(streaming) html = ClaudiaStudio.progress(msg) + html;
     if(streaming) html += '<span class="typing"></span>';
     if(msg.error) html += '<div class="err-msg">' + esc(msg.error) + '</div>';
     return html;
@@ -1438,7 +1440,7 @@ body.dark .sb-search input::placeholder,body.dark .composer textarea::placeholde
       html += '<div class="mm-sep"></div>';
       html += '<button class="mm-row" data-mmv="models">More models<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="margin-left:auto"><path d="M9 6l6 6-6 6"/></svg></button>';
       html += '<div class="mm-sep"></div>';
-      html += '<div class="mm-note">Free plan: Qwen 4 35B A3B. Pro and Max add GLM 5.3 Flash. <a href="/upgrade">Compare plans</a></div>';
+      html += '<div class="mm-note">Every agent builds with all skills and plugins. <a href="/upgrade">Compare plans</a></div>';
     } else if(menuView === "effort"){
       html += '<button class="mm-back" data-mmv="main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 6l-6 6 6 6"/></svg> Effort</button>';
       for(const ef of EFFORTS){
@@ -1448,7 +1450,7 @@ body.dark .sb-search input::placeholder,body.dark .composer textarea::placeholde
       html += '<button class="mm-back" data-mmv="main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 6l-6 6 6 6"/></svg> More models</button><div class="mm-scroll">';
       let lastGroup = "";
       for(const id of models){
-        const grp = String(id).startsWith("nvidia:") ? "Models — Qwen and GLM" : "";
+        const grp = String(id).includes(":") ? "Agents" : "";
         if(grp && grp !== lastGroup) html += '<div class="mm-sep"></div><div class="mm-note"><b>' + esc(grp) + '</b></div>';
         lastGroup = grp;
         const locked = modelAccess[id] === false;
@@ -2586,6 +2588,7 @@ document.querySelector(".starters").addEventListener("click", function (e) {
   if (b) ClaudiaApp.fill(ClaudiaStudio.formats[b.dataset.start][2]);
 });
 </script>
+<script src="/js/alive.js"></script>
 <script src="/js/scene3d.js"></script>
 </body>
 </html>

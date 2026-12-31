@@ -3,16 +3,16 @@ const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 
-const FREE_MODEL = "nvidia:qwen/qwen4-35b-a3b";
-const PRO_MODEL = "nvidia:z-ai/glm-5.3-flash";
-const MODELS = [
-  { id: FREE_MODEL, label: "Qwen 4 35B A3B" },
-  { id: PRO_MODEL, label: "GLM 5.3 Flash" },
-];
+const Agents = require("./agents");
+
+const FREE_MODEL = Agents.AGENTS[0].id;
+const MODELS = Agents.AGENTS.map((a) => ({ id: a.id, label: a.label }));
+const RANK = { free: 0, pro: 1, max: 2 };
+const modelsFor = (plan) => Agents.AGENTS.filter((a) => RANK[a.plan] <= RANK[plan]).map((a) => a.id);
 const PLANS = {
-  free: { id: "free", name: "Free", price: 0, tag: "For new accounts", desc: "Start with Claudia for free.", models: [FREE_MODEL] },
-  pro: { id: "pro", name: "Pro", price: 20, tag: "For daily building", desc: "More models for daily work.", models: [FREE_MODEL, PRO_MODEL] },
-  max: { id: "max", name: "Max", price: 100, tag: "For heavy work", desc: "The highest limits for big projects.", models: [FREE_MODEL, PRO_MODEL] },
+  free: { id: "free", name: "Free", price: 0, tag: "For new accounts", desc: "Start with Claudia for free.", models: modelsFor("free") },
+  pro: { id: "pro", name: "Pro", price: 20, tag: "For daily building", desc: "More models for daily work.", models: modelsFor("pro") },
+  max: { id: "max", name: "Max", price: 100, tag: "For heavy work", desc: "The highest limits for big projects.", models: modelsFor("max") },
 };
 const PLAN_ORDER = ["free", "pro", "max"];
 const SESSION_DAYS = 30;
@@ -256,8 +256,8 @@ function plansList() {
 
 function chatModels(plan) {
   const allowed = PLANS[planOf({ plan })].models;
-  const keySet = !!process.env.NVIDIA_API_KEY;
-  return MODELS.map((m) => {
+  return Agents.AGENTS.map((m) => {
+    const keySet = Agents.ready(m);
     let need = "free";
     for (const pid of PLAN_ORDER) {
       if (PLANS[pid].models.includes(m.id)) { need = pid; break; }
@@ -266,7 +266,7 @@ function chatModels(plan) {
     return {
       id: m.id,
       name: "Claudia \u00b7 " + m.label,
-      desc: "Claudia model" + (keySet ? "" : " \u00b7 API key needed") + (ok ? "" : " \u00b7 " + PLANS[need].name + " plan"),
+      desc: m.blurb + (keySet ? "" : " \u00b7 API key needed") + (ok ? "" : " \u00b7 " + PLANS[need].name + " plan"),
       configured: keySet,
       available: ok,
       planRequired: need,
@@ -275,17 +275,14 @@ function chatModels(plan) {
 }
 
 function pickModel(req) {
-  const aliases = {
-    qwen: "qwen/qwen4-35b-a3b", qwen4: "qwen/qwen4-35b-a3b", "qwen4-35b": "qwen/qwen4-35b-a3b",
-    glm: "z-ai/glm-5.3-flash", "glm-5.3-flash": "z-ai/glm-5.3-flash",
-  };
-  let model = String((req && req.model) || "").trim();
-  if (model.startsWith("nvidia:")) model = model.slice(7);
-  model = aliases[model.toLowerCase()] || model;
-  const known = MODELS.map((m) => m.id.slice(7));
-  if (known.includes(model)) return "nvidia:" + model;
-  if (model && model.includes("/") && model.length < 120) return "nvidia:" + model;
-  return FREE_MODEL;
+  const aliases = { qwen: "qwen4", glm: "glm" };
+  const asked = String((req && req.model) || "").trim();
+  if (!asked) return FREE_MODEL;
+  if (Agents.find(asked)) return asked;
+  const low = asked.toLowerCase();
+  const key = aliases[low] || low;
+  const hit = Agents.AGENTS.find((a) => Agents.modelName(a).toLowerCase() === key || a.id.toLowerCase().includes("/" + key));
+  return hit ? hit.id : FREE_MODEL;
 }
 
 /* ---------- Solana ---------- */
@@ -594,7 +591,7 @@ async function autoCheckOrder(order) {
 }
 
 module.exports = {
-  FREE_MODEL, PRO_MODEL, MODELS, PLANS, PLAN_ORDER, SESSION_DAYS, ORDER_TTL, EMAIL_RE,
+  FREE_MODEL, MODELS, PLANS, PLAN_ORDER, SESSION_DAYS, ORDER_TTL, EMAIL_RE,
   SOLANA_CLUSTER,
   loadDb, saveDb, json, readBody, parseCookies, sessionToken, sessionCookie,
   hashPassword, checkPassword, planOf, publicUser, addSession, userFromDb, currentUser, currentUserOrError,

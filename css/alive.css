@@ -1,0 +1,164 @@
+/* Alive layer: layout and detail on top of flow.css. Loaded last. */
+
+/* ---------- motion ---------- */
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@keyframes ringPulse{0%{box-shadow:0 0 0 0 rgba(217,119,87,.45)}100%{box-shadow:0 0 0 8px rgba(217,119,87,0)}}
+@keyframes sheen{to{background-position:-200% 0}}
+.row{animation:rise .35s ease both}
+
+/* ---------- quick starts ---------- */
+.starters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.starters button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:96px;padding:12px;border-radius:16px;text-align:left;border:1px solid var(--line);background:radial-gradient(160px circle at var(--mx,50%) var(--my,-40px),rgba(217,119,87,.13),transparent 70%),color-mix(in srgb,var(--card) 80%,transparent);animation:rise .5s calc(var(--n,0) * 70ms) backwards}
+.starters button svg{width:22px;height:22px;color:var(--clay);margin-bottom:auto}
+.starters button b{font-size:13.5px;font-weight:600;color:var(--ink)}
+.starters button small{font-size:12px;color:var(--ink2);line-height:1.3}
+body.has-chat .starters{display:none}
+@media (min-width:901px){ body:not(.ws-slid):has(#artifact-panel.is-home:not([hidden])) .starters{display:none} }
+.composer-hint{margin-top:8px;text-align:center;font-size:11.5px;color:var(--ink3)}
+.composer-hint kbd{font:600 10.5px var(--mono);padding:1px 5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:var(--card)}
+.composer-hint span{margin:0 4px}
+body.has-chat .composer-hint{display:none}
+@media (hover:none),(max-width:900px){ .composer-hint{display:none} }
+
+/* ---------- slash menu, next steps, jump button ---------- */
+.zone-inner{position:relative}
+#slash-menu{position:absolute;left:0;right:0;bottom:calc(100% + 6px);z-index:40;max-height:min(320px,42vh);overflow-y:auto;padding:6px;border-radius:16px;border:1px solid var(--line);background:var(--card);box-shadow:0 18px 50px -18px rgba(50,30,20,.4);animation:rise .18s ease}
+#slash-menu button{display:flex;gap:10px;align-items:center;width:100%;padding:8px 10px;border-radius:10px;text-align:left}
+#slash-menu button.on,#slash-menu button:hover{background:var(--hover)}
+#slash-menu i{font-style:normal;width:24px;text-align:center;flex:none}
+#slash-menu span{min-width:0;flex:1}
+#slash-menu b{display:block;font-size:13.5px}
+#slash-menu small{display:block;font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.next-steps{display:flex;gap:6px;overflow-x:auto;padding:0 0 8px;scrollbar-width:none}
+.next-steps button{flex:none;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:12.5px;font-weight:500;color:var(--ink2);animation:rise .35s ease backwards;transition:transform .18s,border-color .18s,color .18s}
+.next-steps button:hover{transform:translateY(-2px);color:var(--ink);border-color:var(--clay)}
+#composer-zone{position:relative}
+#jump-down{position:absolute;left:50%;top:-44px;transform:translateX(-50%);width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);box-shadow:0 8px 20px -10px rgba(50,30,20,.5);font-size:16px;animation:rise .2s ease}
+body:not(.has-chat) #jump-down{display:none}
+.spark{position:fixed;z-index:200;width:7px;height:7px;border-radius:2px;pointer-events:none;animation:spark 1s cubic-bezier(.15,.7,.4,1) forwards}
+@keyframes spark{to{transform:translate(var(--x),var(--y)) rotate(320deg) scale(.3);opacity:0}}
+
+/* ---------- Think → Build → Finish ---------- */
+.flow-steps{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 12px;padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 70%,transparent);font:500 12.5px var(--sans);color:var(--ink3)}
+.flow-steps span{display:inline-flex;align-items:center;gap:6px}
+.flow-steps i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--line);font-style:normal;font-size:11px}
+.flow-steps span.done{color:var(--ink2)}
+.flow-steps span.done i{background:#3f9d6b;border-color:#3f9d6b;color:#fff}
+.flow-steps span.on{color:var(--ink);font-weight:650}
+.flow-steps span.on i{background:var(--clay);border-color:var(--clay);color:#fff;animation:ringPulse 1.4s ease-out infinite}
+.flow-steps em{width:22px;height:2px;border-radius:2px;background:var(--line)}
+.flow-steps small{margin-left:auto;font-size:12px;color:var(--ink2)}
+
+/* ---------- thinking box ---------- */
+.a-body .tool-card.think,.a-body .tool-card.think.live,body.dark .a-body .tool-card.think{margin:4px 0 14px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--card) 75%,transparent);overflow:hidden;font-family:var(--sans);transition:border-color .3s,box-shadow .3s}
+.a-body .tool-card.think.live,body.dark .a-body .tool-card.think.live{border-color:rgba(217,119,87,.4);box-shadow:0 14px 34px -24px rgba(217,119,87,.9);position:relative}
+.tool-card.think.live::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--clay),var(--purple),transparent) 0 0/200% 100%;animation:sheen 1.8s linear infinite}
+.think .tool-head{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;min-height:54px}
+.think .tool-head:hover{background:var(--hover)}
+.think-title{display:flex;flex-direction:column;align-items:flex-start;line-height:1.3;min-width:0;flex:1;text-align:left}
+.think-title .tool-label{font-size:13.5px;font-weight:600;color:var(--ink)}
+.think-title small{font-size:11.5px;color:var(--ink3)}
+.think .tool-state{margin-left:auto;display:flex;align-items:center;gap:10px}
+.think-time{font:600 12px var(--mono);padding:2px 8px;border-radius:999px;background:var(--hover);color:var(--ink2);font-variant-numeric:tabular-nums}
+.think .chev{display:inline-block;transition:transform .2s}
+.think:not(.closed) .chev{transform:rotate(180deg)}
+.think-live{list-style:none;margin:0;padding:0 14px 12px 52px;font-size:12.5px;line-height:1.5;color:var(--ink3)}
+.a-body .think-live li{margin:0 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a-body .think-live li.now{color:var(--ink2);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.think:not(.closed) .think-live{display:none}
+.a-body .think .tool-body{margin:0;padding:0;border:0;border-top:1px solid var(--line)}
+.think.closed .tool-body{display:none}
+.a-body .think-scroll{display:block;max-height:300px;overflow-y:auto;padding:12px 14px}
+.think-scroll ol.think-line li{border:0;white-space:normal}
+.think-scroll ol.think-line li::before{left:0;top:0;width:22px;height:22px;background:var(--bubble);box-shadow:none}
+.a-body ol.think-line{list-style:none;margin:0;padding:0;counter-reset:th}
+.a-body ol.think-line li{position:relative;counter-increment:th;margin:0;padding:0 0 12px 34px;font-size:13px;line-height:1.5}
+.think-line li::before{content:counter(th);position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:650;background:var(--bubble);color:var(--ink2)}
+.think-line li::after{content:"";position:absolute;left:10.5px;top:25px;bottom:3px;width:1px;background:var(--line)}
+.think-line li:last-child{padding-bottom:0}
+.think-line li:last-child::after{display:none}
+.think-line b{font-weight:600}
+.a-body .think-line p{margin:2px 0 0;color:var(--ink2)}
+.think-wait{display:flex;align-items:center;gap:10px;font:500 13.5px var(--sans);color:var(--ink2)}
+.wait-dots{display:inline-flex;gap:3px}
+.wait-dots i{width:4px;height:4px;border-radius:50%;background:var(--clay);animation:blink 1.2s infinite}
+.wait-dots i:nth-child(2){animation-delay:.15s}
+.wait-dots i:nth-child(3){animation-delay:.3s}
+
+/* ---------- replies ---------- */
+.a-body .artifact-card,body.dark .a-body .artifact-card{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px 12px;margin:8px 0;transition:transform .18s,border-color .18s,box-shadow .18s}
+.a-body .artifact-card:hover{transform:translateY(-1px);border-color:rgba(217,119,87,.45);box-shadow:0 12px 26px -20px rgba(80,40,20,.6)}
+.bubble{border-bottom-right-radius:5px}
+
+/* ---------- workspace start screen ---------- */
+.ap-home .home-head{text-align:center}
+.ap-home .home-hero{height:92px}
+.ap-home h2{margin:6px 0 4px;font-family:var(--serif);font-size:25px}
+.ap-home p{max-width:360px;margin:0 auto}
+.ap-home .home-label{width:100%;max-width:520px;margin:20px auto 8px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.ap-home .home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:520px;margin:0 auto}
+.ap-home .home-grid button,body.dark .ap-home .home-grid button{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:11px;align-items:center;text-align:left;padding:11px;border-radius:15px;border:1px solid var(--line);background:radial-gradient(180px circle at var(--mx,-50px) var(--my,-50px),color-mix(in srgb,var(--tint) 30%,transparent),transparent 70%),var(--card);animation:rise .45s calc(var(--n) * 45ms) backwards;transition:transform .18s,border-color .18s,box-shadow .18s}
+.ap-home .home-grid button:hover,body.dark .ap-home .home-grid button:hover{transform:translateY(-2px);border-color:var(--tint);box-shadow:0 14px 28px -20px rgba(60,35,20,.7)}
+.ap-home .home-grid i{grid-row:1/3;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;font-style:normal;font-size:19px;background:color-mix(in srgb,var(--tint) 24%,transparent)}
+.ap-home .home-grid b{font-size:13.5px}
+.ap-home .home-grid span{display:block;font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-home .home-recents{width:100%;max-width:520px;margin:0 auto;display:grid;gap:6px}
+.ap-home .home-recents .home-recent{width:100%;margin:0}
+.ap-home .home-tools{margin-top:18px}
+.ap-home .home-tools button{border:1px solid var(--line);min-height:36px;padding:0 13px;margin:0;width:auto;background:transparent;color:var(--ink);box-shadow:none}
+.ap-home .home-tools button:hover{background:var(--hover)}
+#artifact-panel{container-type:inline-size}
+@container (max-width:430px){ .ap-home .home-grid{grid-template-columns:1fr} }
+
+/* ---------- workspace: tabs, code, status, console ---------- */
+.ap-filechips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+.ap-filechips button{flex:none;height:30px;padding:0 11px;display:inline-flex;align-items:center;gap:6px}
+.ap-filechips button::before{content:"";width:7px;height:7px;border-radius:2px;background:#9a978f}
+.ap-filechips button[title$=".html" i]::before{background:#e4764f}
+.ap-filechips button[title$=".css" i]::before{background:#4f8fe4}
+.ap-filechips button[title$=".js" i]::before{background:#e3bd3c}
+.ap-filechips button[title$=".py" i]::before{background:#4fae8b}
+.ap-body.show-code #ap-code{display:flex;align-items:flex-start;padding:0}
+#ap-code .gutter{position:sticky;left:0;flex:none;min-width:48px;padding:14px 10px 14px 12px;text-align:right;white-space:pre;user-select:none;color:var(--ink3);background:#faf9f7;border-right:1px solid var(--line)}
+#ap-code code{flex:1;padding:14px 16px;white-space:pre;font:inherit}
+body.dark #ap-code .gutter{background:#1f1e1c}
+.hl-c{color:#8b877d;font-style:italic}.hl-s{color:#2f7d4f}.hl-t{color:#b3512f}.hl-k{color:#7146c2;font-weight:600}.hl-n{color:#1d6fb8}
+body.dark .hl-s{color:#8fd19e}body.dark .hl-t{color:#f2a07b}body.dark .hl-k{color:#c3a6ff}body.dark .hl-n{color:#8cc4ff}
+#ap-console-btn,#ap-pop{flex:none;min-height:26px;padding:0 8px;border-radius:7px;font-size:12px;color:var(--ink2)}
+#ap-console-btn:hover,#ap-pop:hover{background:var(--hover);color:var(--ink)}
+#ap-console-btn b{font-size:10.5px;padding:0 5px;border-radius:999px;background:var(--bubble)}
+#ap-console-btn b:empty{display:none}
+#ap-console-btn.bad b{background:#b3261e;color:#fff}
+#artifact-panel.is-home #ap-console-btn,#artifact-panel.is-home #ap-pop,#artifact-panel.is-home #ap-console{display:none}
+#ap-console{flex:none;height:150px;overflow:auto;border-top:1px solid var(--line);background:#1d1c1a;color:#e8e6e1;font:12px/1.5 var(--mono)}
+#ap-console div{padding:3px 12px;border-bottom:1px solid rgba(255,255,255,.06);white-space:pre-wrap;word-break:break-word}
+#ap-console .error{color:#ffb4ab;background:rgba(179,38,30,.18)}
+#ap-console .warn{color:#ffd58a}
+#ap-console .muted{color:#98958c}
+.ap-devices button.on{background:var(--hover);border-radius:7px}
+#artifact-panel[data-device="phone"] .ap-body:not(.show-code):not(.show-files):not(.show-home),#artifact-panel[data-device="tablet"] .ap-body:not(.show-code):not(.show-files):not(.show-home){background:radial-gradient(var(--line) 1px,transparent 1px) 0 0/16px 16px}
+
+/* ---------- sidebar and buttons ---------- */
+.nav-row,.rec-row,.icon-btn{transition:background-color .15s,transform .15s}
+.nav-row:hover{transform:translateX(2px)}
+.icon-btn:active,.next-steps button:active,.starters button:active{transform:scale(.96)}
+#btn-new{border:1px solid var(--line)}
+.rec-row.sel::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--clay)}
+#send-btn:not([hidden]){animation:rise .2s ease}
+.pro-bar button{transition:background-color .15s,border-color .15s,transform .15s}
+.pro-bar button:hover{transform:translateY(-1px)}
+
+@media (max-width:640px){
+  .starters{grid-template-columns:1fr 1fr;gap:8px}
+  .starters button{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:10px;align-items:center;min-height:54px;padding:9px 11px}
+  .starters button svg{grid-row:1/3;margin:0}
+  .starters button small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .flow-steps{gap:6px}
+  .flow-steps em{width:10px}
+  .flow-steps small{width:100%;margin:0}
+  .think-live{padding-left:14px}
+}
+@media (max-height:700px) and (max-width:900px){ body:not(.has-chat) .starters button small{display:none} }
+@media (max-height:540px){ .starters{display:none} }
+@media (prefers-reduced-motion:reduce){ .row,.starters button,.ap-home .home-grid button,.next-steps button,#slash-menu,.tool-card.think.live::before,.flow-steps span.on i,.wait-dots i{animation:none !important} }

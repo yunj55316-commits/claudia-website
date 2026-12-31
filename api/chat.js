@@ -1,19 +1,20 @@
 const C = require("./_lib/claudia");
 const P = require("./_lib/prompt");
 const B = require("./_lib/boost");
+const Agents = require("./_lib/agents");
 
-const NVIDIA_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
-
-function callNvidia(nvModel, messages, maxTokens, signal, temperature) {
-  const body = { model: nvModel, messages, stream: true };
+function callAgent(agent, messages, maxTokens, signal, temperature) {
+  const body = { model: Agents.modelName(agent), messages, stream: true };
+  if (temperature === undefined) temperature = agent.temperature;
+  if (maxTokens && agent.maxTokens) maxTokens = Math.min(maxTokens, agent.maxTokens);
   // lower temperature keeps small models from breaking code
   if (temperature !== undefined) body.temperature = temperature;
   if (maxTokens) body.max_tokens = maxTokens;
-  return fetch(NVIDIA_URL, {
+  return fetch(agent.url, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: "Bearer " + (process.env.NVIDIA_API_KEY || ""),
+      Authorization: "Bearer " + (process.env[agent.keyEnv] || ""),
       Accept: "text/event-stream",
     },
     body: JSON.stringify(body),
@@ -80,7 +81,7 @@ async function fullReply(first, again, emit, started) {
     finish = await pipeReply(r, emit, started, out, before);
     if (out.text.length === before.length) break;
   }
-  if (!out.text) emit({ type: "error", message: "NVIDIA returned an empty reply." });
+  if (!out.text) emit({ type: "error", message: "The model returned an empty reply. Please try again." });
   else if (finish === "length") emit({ type: "error", message: "The reply hit the length limit. Send \"continue\" to finish." });
 }
 
@@ -103,8 +104,8 @@ module.exports = async function handler(req, res) {
 
   const body = await C.readBody(req);
   const modelId = C.pickModel(body);
-  const nvModel = modelId.startsWith("nvidia:") ? modelId.slice(7) : "";
-  if (!nvModel) return C.json(res, 400, { error: "Unknown model. Pick Qwen 4 35B A3B or GLM 5.3 Flash." });
+  const agent = Agents.find(modelId);
+  if (!agent) return C.json(res, 400, { error: "Unknown model. Pick one from the model menu." });
 
   const plan = C.planOf(user);
   if (!C.PLANS[plan].models.includes(modelId)) {
@@ -112,7 +113,7 @@ module.exports = async function handler(req, res) {
     for (const pid of C.PLAN_ORDER) {
       if (C.PLANS[pid].models.includes(modelId)) { need = pid; break; }
     }
-    const label = modelId === C.PRO_MODEL ? "GLM 5.3 Flash" : modelId.split(":").slice(1).join(":");
+    const label = agent.label;
     return C.json(res, 403, {
       error: label + " is on the " + C.PLANS[need].name + " plan. Upgrade to use it.",
       upgrade: true,
@@ -133,9 +134,8 @@ module.exports = async function handler(req, res) {
     try { res.write("data: " + JSON.stringify(ev) + "\n\n"); } catch (e) {}
   };
   const started = Date.now();
-  const key = process.env.NVIDIA_API_KEY || "";
-  if (!key) {
-    emit({ type: "error", message: "NVIDIA_API_KEY is not set on Vercel." });
+  if (!Agents.ready(agent)) {
+    emit({ type: "error", message: agent.keyEnv + " is not set on the server." });
     res.end();
     return;
   }
@@ -174,27 +174,27 @@ module.exports = async function handler(req, res) {
   res.on("close", () => ctl.abort()); // stop paying for replies nobody is reading
   const temp = built.building ? 0.4 : undefined;
   try {
-    let r = await callNvidia(nvModel, msgs, built.maxTokens, ctl.signal, temp);
+    let r = await callAgent(agent, msgs, built.maxTokens, ctl.signal, temp);
     if (!r.ok && images.length && (r.status === 400 || r.status === 422)) {
       emit({ type: "status", text: "This model cannot read images. Sending text only." });
       msgs.splice(0, msgs.length, ...msgsTextOnly);
-      r = await callNvidia(nvModel, msgs, built.maxTokens, ctl.signal, temp);
+      r = await callAgent(agent, msgs, built.maxTokens, ctl.signal, temp);
     }
     // some models reject a large output budget: retry with their default
-    if (!r.ok && (r.status === 400 || r.status === 422)) r = await callNvidia(nvModel, msgs, 0, ctl.signal);
+    if (!r.ok && (r.status === 400 || r.status === 422)) r = await callAgent(agent, msgs, 0, ctl.signal);
     if (!r.ok) {
       let txt = "";
       try { txt = (await r.text()).slice(0, 300); } catch (e) {}
-      emit({ type: "error", message: "NVIDIA API error " + r.status + ": " + txt });
+      emit({ type: "error", message: "Model API error " + r.status + ": " + txt });
     } else {
-      const again = (soFar) => callNvidia(nvModel,
+      const again = (soFar) => callAgent(agent,
         msgs.concat({ role: "assistant", content: soFar }, { role: "user", content: B.CONTINUE_PROMPT }),
         built.maxTokens, ctl.signal, temp);
       await fullReply(r, again, emit, started);
       emit({ type: "done", model: modelId, seconds: Number(((Date.now() - started) / 1000).toFixed(1)) });
     }
   } catch (e) {
-    emit({ type: "error", message: "NVIDIA request failed: " + (e && e.message ? e.message : String(e)) });
+    emit({ type: "error", message: "Model request failed: " + (e && e.message ? e.message : String(e)) });
   }
   try { res.end(); } catch (e) {}
 };
