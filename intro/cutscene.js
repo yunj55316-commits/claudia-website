@@ -49,7 +49,10 @@ const CSS = `
 .cc-title h1{margin:0;font-weight:500;font-size:clamp(34px,7vw,72px);letter-spacing:-.02em;text-shadow:0 0 34px #ff6f91aa,0 2px 8px #000}
 .cc-title p{margin:4px 0 0;font-size:clamp(13px,2vw,18px);color:#ffe0d3;text-shadow:0 2px 8px #000}
 .cc-skip{position:absolute;right:16px;top:calc(7vh + 12px);z-index:2;border:1px solid #ffffff50;background:#0008;color:#fff;border-radius:999px;padding:9px 18px;font:13px ui-sans-serif,system-ui,sans-serif;cursor:pointer}
-.cc-skip:hover{background:#fff3}
+.cc-skip:hover,.cc-sound:hover{background:#fff3}
+.cc-sound{position:absolute;left:16px;top:calc(7vh + 12px);z-index:2;border:1px solid #ffffff50;background:#0008;color:#fff;border-radius:999px;padding:9px 18px;font:13px ui-sans-serif,system-ui,sans-serif;cursor:pointer}
+.cc-sound.ask{border-color:#ffab87;background:#d97757;font-weight:600}
+.cc-sound:focus-visible{outline:2px solid #ffab87;outline-offset:2px}
 .cc-skip:focus-visible{outline:2px solid #ffab87;outline-offset:2px}
 .cc-progress{position:absolute;left:0;bottom:7vh;height:2px;width:0;background:linear-gradient(90deg,#ff8a65,#f48fb1)}
 @media (max-width:620px){.cc-title{top:calc(7vh + 66px)}}
@@ -58,6 +61,114 @@ const CSS = `
 const clamp = (x) => Math.min(1, Math.max(0, x));
 const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
 const between = (t, a, b, fade = 0.35) => smooth((t - a) / fade) * (1 - smooth((t - b) / fade));
+
+/* ---------- sound: synthesised in the browser, no audio files ---------- */
+const MUTE_KEY = "claudia_intro_muted_v1";
+
+function createSoundtrack() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  let ctx;
+  try { ctx = new AC(); } catch (e) { return null; }
+  let muted = false;
+  try { muted = localStorage.getItem(MUTE_KEY) === "1"; } catch (e) {}
+
+  const master = ctx.createGain();
+  master.gain.value = muted ? 0 : 2.2;
+  master.connect(ctx.createDynamicsCompressor()).connect(ctx.destination);
+  const noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  const data = noise.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+
+  const hz = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
+  function envelope(at, dur, peak, attack) {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(peak, at + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    g.connect(master);
+    return g;
+  }
+  function tone(freq, dur, peak, { type = "sine", delay = 0, attack = 0.01, to } = {}) {
+    const at = ctx.currentTime + delay, o = ctx.createOscillator();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, at);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, at + dur);
+    o.connect(envelope(at, dur, peak, attack));
+    o.start(at); o.stop(at + dur + 0.05);
+  }
+  function hiss(dur, peak, freq, { delay = 0, attack = 0.005, to } = {}) {
+    const at = ctx.currentTime + delay, src = ctx.createBufferSource(), f = ctx.createBiquadFilter();
+    src.buffer = noise;
+    f.type = "bandpass"; f.Q.value = 1.2;
+    f.frequency.setValueAtTime(freq, at);
+    if (to) f.frequency.exponentialRampToValueAtTime(to, at + dur);
+    src.connect(f).connect(envelope(at, dur, peak, attack));
+    src.start(at); src.stop(at + dur + 0.05);
+  }
+
+  /* score, timed to the shots, subtitles and terminal */
+  const cues = [];
+  const cue = (at, play) => cues.push({ at, play });
+  const chords = [[48, 55, 64, 71], [45, 52, 60, 67], [41, 48, 57, 64], [43, 50, 59, 66], [48, 55, 64, 74], [41, 48, 57, 67], [48, 55, 64, 72]];
+  SHOTS.forEach((shot, i) => {
+    const dur = (SHOTS[i + 1] ? SHOTS[i + 1].at : END) - shot.at + 0.8;
+    cue(shot.at, () => chords[i].forEach((n) => tone(hz(n), dur, 0.045, { type: "triangle", attack: 0.9 })));
+    if (i) cue(shot.at, () => hiss(0.7, 0.05, 300, { to: 2400, attack: 0.35 }));
+    for (let k = 0, at = shot.at + 0.5; at < shot.at + dur - 1.2; k++, at += 0.55) {
+      const note = chords[i][[1, 2, 3, 2][k % 4]] + 12;
+      cue(at, () => tone(hz(note), 0.9, 0.035));
+    }
+  });
+  // a soft "voice" for each character: short pitched syllables
+  LINES.forEach(([at, , who, text]) => {
+    if (!who || who === "claudia-cli") return;
+    const base = who === "Claudia" ? 520 : 250;
+    const count = Math.min(14, Math.ceil(text.length / 4));
+    for (let i = 0; i < count; i++) {
+      const pitch = base * [1, 1.12, 0.94, 1.26, 1.06][(i * 3 + text.length) % 5];
+      cue(at + i * 0.12, () => tone(pitch, 0.1, 0.09, { type: "triangle", to: pitch * 0.92 }));
+    }
+  });
+  TERMINAL.forEach(([at, text]) => {
+    for (let i = 0; i < Math.min(text.length, 26); i += 2) cue(at + i / 34, () => hiss(0.03, 0.09, 2600 + Math.random() * 1400));
+  });
+  FILES.forEach(([at], i) => cue(at, () => tone(hz(76 + i * 2), 0.18, 0.07, { to: hz(83 + i * 2) })));
+  for (let i = 0; i < 5; i++) cue(15.5 + i * 0.45, () => { tone(hz(60 + [0, 4, 7, 11, 12][i]), 0.5, 0.11); hiss(0.2, 0.05, 900); });
+  cue(20.15, () => { // high five
+    hiss(0.16, 0.5, 1500);
+    tone(150, 0.2, 0.25, { to: 70 });
+    [84, 88, 91, 96].forEach((n, i) => tone(hz(n), 0.8, 0.07, { delay: 0.06 + i * 0.07 }));
+  });
+  [72, 76, 79, 84, 88].forEach((n, i) => cue(22 + i * 0.28, () => tone(hz(n), 1.8, 0.09)));
+  cue(23.6, () => [60, 67, 76, 83].forEach((n) => tone(hz(n), 3.2, 0.06, { type: "triangle", attack: 0.6 })));
+  cues.sort((a, b) => a.at - b.at);
+
+  let next = 0;
+  return {
+    get running() { return ctx.state === "running"; },
+    get muted() { return muted; },
+    onChange(fn) { ctx.addEventListener("statechange", fn); },
+    resume() { return ctx.resume(); },
+    toggle() {
+      muted = !muted;
+      try { localStorage.setItem(MUTE_KEY, muted ? "1" : "0"); } catch (e) {}
+      master.gain.setTargetAtTime(muted ? 0 : 2.2, ctx.currentTime, 0.05);
+    },
+    rewind() { next = 0; },
+    /* play whatever is due at scene time t; skip anything already well in the past */
+    update(t) {
+      while (next < cues.length && cues[next].at <= t) {
+        const c = cues[next++];
+        if (ctx.state === "running" && t - c.at < 0.4) c.play();
+      }
+    },
+    stop() {
+      master.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
+      setTimeout(() => ctx.close().catch(() => {}), 700);
+    },
+  };
+}
 
 export function playCutscene(THREE, options = {}) {
   const host = options.container || document.body;
@@ -68,16 +179,19 @@ export function playCutscene(THREE, options = {}) {
   root.innerHTML = `<style>${CSS}</style><div class="cc-bar" style="top:0"></div><div class="cc-bar" style="bottom:0"></div>
     <div class="cc-title"><h1>Claudia &amp; Claude</h1><p>Partners, side by side.</p></div>
     <div class="cc-sub" aria-live="polite"></div><div class="cc-progress"></div>
+    <button type="button" class="cc-sound" hidden></button>
     <button type="button" class="cc-skip">Skip intro ›</button>`;
   host.appendChild(root);
   const $ = (s) => root.querySelector(s);
 
   let renderer = null, raf = 0, finished = false, resize = () => {};
+  const sound = createSoundtrack();
   const disposables = [];
   const keep = (x) => { disposables.push(x); return x; };
   function finish() {
     if (finished) return;
     finished = true;
+    if (sound) sound.stop();
     cancelAnimationFrame(raf);
     window.removeEventListener("resize", resize);
     window.removeEventListener("keydown", onKey, true);
@@ -531,10 +645,34 @@ export function playCutscene(THREE, options = {}) {
     last = now;
     t += dt;
     draw(dt);
+    if (sound) sound.update(t);
     if (t >= END) return finish();
     raf = requestAnimationFrame(frame);
   }
   raf = requestAnimationFrame(frame);
+
+  /* Browsers block audio until the visitor interacts, so ask for one tap, then start over with sound. */
+  if (sound) {
+    const button = $(".cc-sound");
+    const label = () => {
+      if (finished) return;
+      button.hidden = false;
+      button.classList.toggle("ask", !sound.running);
+      button.textContent = !sound.running ? "🔊 Tap for sound" : sound.muted ? "🔇 Sound off" : "🔊 Sound on";
+    };
+    const enable = () => sound.resume().then(() => {
+      if (sound.muted) sound.toggle();
+      t = 0; line = -2; painted = -1; sound.rewind(); label();
+    });
+    button.addEventListener("click", () => {
+      if (!sound.running) return enable();
+      sound.toggle(); label();
+    });
+    renderer.domElement.addEventListener("click", () => { if (!sound.running) enable(); });
+    sound.onChange(label);
+    sound.resume().catch(() => {});
+    setTimeout(label, 250);
+  }
 
   return { skip: finish, seek: (s) => { t = s; if (!finished) draw(10); } };
 }

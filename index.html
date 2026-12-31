@@ -496,6 +496,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
 }
 @keyframes sheetUp{from{transform:translateY(18px);opacity:0}to{transform:translateY(0);opacity:1}}
 </style>
+<link rel="stylesheet" href="/css/studio.css">
 </head>
 <body>
 <div id="app">
@@ -652,6 +653,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
   </main>
 
   <aside id="artifact-panel" hidden>
+    <div class="ap-resize" id="ap-resize" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize workspace"></div>
     <div class="ap-head">
       <div class="ap-tabs">
         <button class="on" data-tab="preview" id="ap-tab-preview">Preview</button>
@@ -680,6 +682,17 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
         <pre id="ap-code"><code></code></pre>
       </div>
       <div class="ap-files" id="ap-files"></div>
+      <div class="ap-home" id="ap-home"></div>
+    </div>
+    <div class="ap-status" id="ap-status">
+      <span id="ap-stats" aria-live="polite"></span>
+      <span class="ap-devices">
+        <button class="on" data-device="desktop">Desktop</button>
+        <button data-device="tablet">Tablet</button>
+        <button data-device="phone">Phone</button>
+        <button id="ap-reload" title="Reload preview" aria-label="Reload preview">↻</button>
+      </span>
+      <button id="ap-expand" title="Full-screen workspace" aria-label="Full-screen workspace">⤢</button>
     </div>
   </aside>
 </div>
@@ -693,6 +706,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
 <div id="toast"></div>
 
 <script src="/js/workspace.js"></script>
+<script src="/js/studio.js"></script>
 <script src="/intro/boot.js"></script>
 <script>
 (function(){
@@ -1051,7 +1065,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
   function artifactCardHtml(s){
     const aid = artifactId(s);
     let html = '<div class="artifact-card">';
-    html += '<span class="art-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3.5h7l5 5V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/><path d="M13 3.5V9h5"/></svg></span>';
+    html += ClaudiaStudio.doneIcon();
     html += '<div class="art-meta"><div class="art-title">' + esc(s.title || "Artifact") + '</div><div class="art-sub">' + esc(langLabel(s.lang)) + ' · Artifact</div></div>';
     if(s.url) html += '<a class="art-link" href="' + esc(s.url) + '" target="_blank" rel="noopener">Live preview ↗</a>';
     html += '<button class="art-open" data-open-artifact="' + aid + '">' + (previewableLang(s.lang) ? "Preview" : "View code") + '</button>';
@@ -1059,8 +1073,8 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
     return html;
   }
   function writingCardHtml(f){
-    const lines = f.code.split("\n").length;
-    return '<div class="artifact-card"><div class="art-meta"><div class="art-title">' + esc(f.path) + '</div><div class="art-sub">' + (f.open ? "Writing to workspace… " : "In workspace · ") + lines + ' lines</div></div>' + (f.open ? '<span class="spinner-b"></span>' : '✓') + '</div>';
+    if(f.open) return ClaudiaStudio.building(f);
+    return '<div class="artifact-card">' + ClaudiaStudio.doneIcon() + '<div class="art-meta"><div class="art-title">' + esc(f.path) + '</div><div class="art-sub">In workspace · ' + f.code.split("\n").length + ' lines</div></div>✓</div>';
   }
   /* moves finished code out of the reply text and into the chat's workspace */
   function fileReply(chat, msg){
@@ -1098,9 +1112,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
       } else if(s.t === "artifact"){
         html += artifactCardHtml(s);
       } else if(s.t === "think"){
-        const running = !s.done;
-        const cls = s.expanded ? "" : " closed";
-        html += '<div class="tool-card think' + cls + '" data-toolcard="think"><button class="tool-head" data-toggle-tool="think" data-think="1"><span class="tool-ico">' + toolIcon("think") + '</span><span class="tool-label">' + esc(running ? "Thinking…" : ("Thought for " + (s.seconds || 1) + (s.seconds === 1 ? " second" : " seconds"))) + '</span><span class="tool-state">' + (running ? '<span class="spinner-b"></span>' : '') + '</span></button><div class="tool-body"><div class="tool-out"><pre>' + esc(s.text || '') + '</pre></div></div></div>';
+        html += ClaudiaStudio.thinking(s);
       }
     }
     return html;
@@ -1146,7 +1158,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
   }
   $("#messages").addEventListener("click", (e) => {
     const tt = e.target.closest("[data-toggle-tool]");
-    if(tt && tt.dataset.think && thinkingNow){ thinkingNow.expanded = !thinkingNow.expanded; }
+    if(tt && tt.dataset.think){ ClaudiaStudio.toggleThinking(tt.dataset.think); }
     if(tt){ const card = tt.closest(".tool-card"); if(card) card.classList.toggle("closed"); return; }
     const oa = e.target.closest("[data-open-artifact]");
     if(oa){ const item = artifactStore.get(oa.dataset.openArtifact); if(item) openArtifact(item); return; }
@@ -1370,8 +1382,8 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
     setArtifactTab(tab || prefer);
   }
   function refreshOpenArtifact(){
-    if(!currentArtifact) return;
     if($("#artifact-panel").hidden) return;
+    if(!currentArtifact){ if(ClaudiaStudio.docked()) dockWorkspace(); return; }
     const list = workspaceList();
     const sel = selectedFile || currentArtifact;
     let f = sel;
@@ -1386,12 +1398,13 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
     if(item.path){ const hit = list.find(f => f.path === item.path); if(hit && hit.code) target = hit; }
     const same = !!(currentArtifact && target.path && currentArtifact.path && currentArtifact.path === target.path);
     const panel = $("#artifact-panel");
-    panel.hidden = false;
-    document.body.classList.add("panel-open");
+    showPanel();
+    panel.classList.remove("is-home");
     apSelectFile(target, same ? (apTab || null) : null);
   }
   function apTabState(tab){
     const body = $("#ap-body");
+    body.classList.remove("show-home");
     body.classList.toggle("show-code", tab === "code");
     body.classList.toggle("show-files", tab === "files");
     $("#ap-tab-preview").classList.toggle("on", tab === "preview");
@@ -1404,6 +1417,37 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
     if(tab === "files"){ const list = workspaceList(); apRenderFiles(list, apEntry(list)); }
     if(tab === "preview" && selectedFile){ apShowPreview(selectedFile, workspaceList()); }
     apTabState(tab);
+    updateStats();
+  }
+  function showPanel(){
+    $("#artifact-panel").hidden = false;
+    document.body.classList.toggle("panel-open", !ClaudiaStudio.docked() || window.innerWidth < 1500);
+  }
+  function updateStats(){
+    $("#ap-status").classList.remove("busy");
+    $("#ap-stats").textContent = ClaudiaStudio.stats(workspaceList());
+  }
+  function showBuildStatus(msg){
+    const last = [...msg.segs].reverse().find(s => s.t === "text" && s.text);
+    const part = last && ClaudiaWorkspace.parse(last.text).parts.find(p => p.type === "file" && p.file.open);
+    if(!part){ if($("#ap-status").classList.contains("busy")) updateStats(); return; }
+    $("#ap-status").classList.add("busy");
+    $("#ap-stats").textContent = "Building " + part.file.path + " · " + part.file.code.split("\n").length + " lines";
+  }
+  /* desktop: the workspace never closes. It shows this chat's files, or the start screen. */
+  function dockWorkspace(){
+    showPanel();
+    const list = workspaceList().filter(f => f.code);
+    if(list.length){ openArtifact(apEntry(list) || list[0]); return; }
+    const recent = chats.slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+      .filter(c => (c.workspaceFiles || []).length).slice(0, 4)
+      .map(c => ({id: c.id, title: c.title || "Untitled", count: c.workspaceFiles.length}));
+    $("#artifact-panel").classList.add("is-home");
+    $("#ap-title").textContent = "";
+    $("#ap-home").innerHTML = ClaudiaStudio.home(recent);
+    $("#ap-body").classList.remove("show-code", "show-files");
+    $("#ap-body").classList.add("show-home");
+    updateStats();
   }
   function closeArtifact(){
     currentArtifact = null; selectedFile = null; apTab = "preview";
@@ -1411,6 +1455,9 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
     document.body.classList.remove("panel-open");
     setFrameHtml("");
     apTabState("preview");
+    document.body.classList.remove("ws-full");
+    $("#ap-expand").textContent = "⤢";
+    if(ClaudiaStudio.docked()) dockWorkspace();
   }
   function apFileAt(i){
     const list = workspaceList();
@@ -1635,9 +1682,11 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
     const acts = $(".a-actions", row);
     const tools = new Map();
     function curTextSeg(){ const last = msg.segs[msg.segs.length-1]; if(last && last.t === "text") return last; const s = {t:"text", text:""}; msg.segs.push(s); return s; }
-    function rerender(){ body.innerHTML = renderAssistantBody(msg, true); scrollBottom(); }
+    function rerender(){ ClaudiaStudio.redraw(body, renderAssistantBody(msg, true)); showBuildStatus(msg); scrollBottom(); }
     function anyContent(){ return msg.segs.some(s => (s.t === "text" && s.text.trim()) || s.t === "tool" || s.t === "artifact" || s.t === "think"); }
     function finish(){
+      for(const s of msg.segs){ if(s.t === "think" && !s.done){ s.done = true; s.seconds = Math.max(1, Math.round((Date.now() - (s.started || Date.now())) / 1000)); } }
+      ClaudiaStudio.resetBuilds(); updateStats();
       body.innerHTML = renderAssistantBody(msg, false);
       acts.style.display = ""; acts.innerHTML = actionButtonsHtml(); wireActions(acts, assistantContent(msg));
       chat.messages.push(msg); chat.updatedAt = Date.now(); saveChats();
@@ -1678,11 +1727,11 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
           let ev; try { ev = JSON.parse(line.slice(6)); } catch(e){ continue; }
           if(ev.type === "text"){ curTextSeg().text += (ev.delta || ""); rerender(); }
           else if(ev.type === "text_start"){ msg.segs.push({t:"text", text:""}); rerender(); }
-          else if(ev.type === "thinking_start"){ thinkingNow = {t:"think", text:"", done:false, seconds:0}; msg.segs.push(thinkingNow); rerender(); }
+          else if(ev.type === "thinking_start"){ thinkingNow = {t:"think", text:"", done:false, seconds:0, started: Date.now()}; msg.segs.push(thinkingNow); rerender(); }
           else if(ev.type === "thinking"){ const s = [...msg.segs].reverse().find(x => x.t === "think"); if(s) s.text += (ev.delta || ""); rerender(); }
           else if(ev.type === "thinking_end"){ const s = [...msg.segs].reverse().find(x => x.t === "think"); if(s){ s.done = true; s.seconds = ev.seconds || 1; } rerender(); }
           else if(ev.type === "chat"){ if(ev.chat_id){ chat.providerChatId = ev.chat_id; saveChats(); } }
-          else if(ev.type === "status"){ if(!anyContent()){ body.innerHTML = '<p style="color:var(--ink2);font-family:var(--sans);font-size:14px">' + esc(ev.text || "Thinking…") + '</p>'; } }
+          else if(ev.type === "status"){ if(!anyContent()){ body.innerHTML = ClaudiaStudio.waiting(ev.text || "Thinking…"); } }
           else if(ev.type === "tool_start"){
             const seg = {t:"tool", id: ev.id, name: ev.name, label: ev.label || ev.name, code:"", lang:"", output:"", status:"running"};
             tools.set(ev.id, seg); msg.segs.push(seg); rerender();
@@ -2097,7 +2146,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
       closeMenus(); $("#overlay").hidden = true;
       const ae = document.activeElement;
       const typing = ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA");
-      if(!typing && $("#slash-menu").hidden && !$("#artifact-panel").hidden) closeArtifact();
+      if(!typing && $("#slash-menu").hidden && !$("#artifact-panel").hidden && !ClaudiaStudio.docked()) closeArtifact();
     }
   });
 
@@ -2280,7 +2329,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
     return false;
   }
   function openLastArtifact(){
-    if(!$("#artifact-panel").hidden){ closeArtifact(); return; }
+    if(!$("#artifact-panel").hidden && !ClaudiaStudio.docked()){ closeArtifact(); return; }
     let c = cur();
     if(!c){
       // no chat open: find the most recent chat that has a build
@@ -2689,6 +2738,13 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
   const mHash = location.hash.match(/^#chat=(.+)$/);
   if(mHash){ const id = decodeURIComponent(mHash[1]); if(chats.some(c => c.id === id)) openChat(id); }
   syncSidebarAria();
+  ClaudiaStudio.setupPanel($("#artifact-panel"), {
+    reload: () => { if(selectedFile){ setFrameHtml(""); apShowPreview(selectedFile, workspaceList()); } },
+    idea: (text) => { input.value = text; autoGrow(); updateSend(); input.focus(); },
+    open: openChat
+  });
+  if(ClaudiaStudio.docked() && !currentArtifact) dockWorkspace();
+  ClaudiaStudio.onDockChange(() => { if(ClaudiaStudio.docked()){ if(!currentArtifact) dockWorkspace(); else showPanel(); } else closeArtifact(); });
   if(!isCoarse()) input.focus();
   if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "127.0.0.1" || location.hostname === "localhost")){
     navigator.serviceWorker.register("/sw.js").catch(() => {});
