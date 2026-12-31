@@ -264,7 +264,6 @@ td:nth-child(3){color:var(--ink);font-weight:500}
   @keyframes sheet{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
 }
 </style>
-<link rel="stylesheet" href="/css/ui.css">
 </head>
 <body>
 <header class="top">
@@ -400,7 +399,6 @@ td:nth-child(3){color:var(--ink);font-weight:500}
 </div>
 <div id="toast" role="status"></div>
 
-<script src="/js/dialog.js"></script>
 <script>
 (function(){
   "use strict";
@@ -557,7 +555,7 @@ td:nth-child(3){color:var(--ink);font-weight:500}
   }
 
   async function toFree(){
-    if(!await ClaudiaDialog.confirm("Switch to Free?", {text: "GLM 5.3 Flash will be locked.", ok: "Switch plan", danger: true})) return;
+    if(!confirm("Switch back to the Free plan? GLM 5.3 Flash will be locked.")) return;
     try {
       const res = await fetch("/api/billing/cancel", {method: "POST"});
       let d = {}; try { d = await res.json(); } catch(e2){}

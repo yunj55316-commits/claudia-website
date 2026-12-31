@@ -61,7 +61,7 @@ h1{font-family:var(--serif);font-weight:500;font-size:30px;letter-spacing:-.2px;
 .alert{margin:0 0 16px;padding:10px 12px;border-radius:10px;font-size:13.5px;line-height:1.45;background:var(--danger-bg);border:1px solid var(--danger-line);color:var(--danger)}
 .alert.info{background:#f2f5ef;border-color:#ccd8c8;color:#2e4a2b}
 .field{display:block;margin-bottom:14px}
-.field>span:first-child{display:block;font-size:13px;font-weight:500;color:var(--ink2);margin-bottom:6px}
+.field span{display:block;font-size:13px;font-weight:500;color:var(--ink2);margin-bottom:6px}
 .field input{width:100%;height:46px;border-radius:11px;border:1px solid var(--line2);background:#fff;padding:0 14px;font:inherit;font-size:15px;color:var(--ink);outline:none;transition:border-color .12s ease, box-shadow .12s ease}
 .field input::placeholder{color:var(--ink3)}
 .field input:focus{border-color:var(--clay);box-shadow:0 0 0 3px rgba(217,119,87,.16)}
@@ -85,7 +85,6 @@ h1{font-family:var(--serif);font-weight:500;font-size:30px;letter-spacing:-.2px;
   h1{font-size:26px}
 }
 </style>
-<link rel="stylesheet" href="/css/ui.css">
 </head>
 <body>
 <div class="page">
@@ -121,7 +120,7 @@ h1{font-family:var(--serif);font-weight:500;font-size:30px;letter-spacing:-.2px;
         </label>
         <label class="field">
           <span>Password</span>
-          <span class="pw-wrap"><input id="in-password" type="password" name="password" autocomplete="current-password" placeholder="At least 8 characters" required minlength="8"><button type="button" class="pw-toggle" id="pw-toggle" aria-controls="in-password" aria-pressed="false">Show</button></span>
+          <input id="in-password" type="password" name="password" autocomplete="current-password" placeholder="At least 8 characters" required minlength="8">
         </label>
         <button class="btn-primary" id="auth-submit" type="submit">Log in</button>
       </form>
@@ -140,13 +139,6 @@ h1{font-family:var(--serif);font-weight:500;font-size:30px;letter-spacing:-.2px;
 (function(){
   "use strict";
   const $ = (s) => document.querySelector(s);
-  $("#pw-toggle").addEventListener("click", (e) => {
-    e.preventDefault();
-    const input = $("#in-password"), show = input.type === "password";
-    input.type = show ? "text" : "password";
-    e.currentTarget.textContent = show ? "Hide" : "Show";
-    e.currentTarget.setAttribute("aria-pressed", String(show));
-  });
   const params = new URLSearchParams(location.search);
 
   function safeNext(v){

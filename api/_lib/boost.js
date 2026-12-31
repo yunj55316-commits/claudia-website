@@ -7,10 +7,9 @@ const PLAYBOOK =
   "2. Split the project into small files: index.html, styles.css, app.js (add data.js or more pages such as about.html when it helps). Write index.html first.\n" +
   "3. Fill every section with real, specific text. No lorem ipsum, no TODOs, no empty buttons, no links to pages you did not create.\n" +
   "4. Every button, link, form and menu must do something. In-page links use #ids that exist.\n" +
-  "5. Make it look premium: a clear type scale, generous spacing, rounded buttons with hover, press and focus states, and styled popups (never alert, confirm or prompt).\\n" +
-  "6. Design for a 360px phone first: one column, 16px inputs, 44px tap targets, no horizontal scrolling. Then widen with media queries.\n" +
-  "7. Every querySelector must match an element you wrote. Guard null elements. Keep quotes, braces and tags balanced.\n" +
-  "8. For follow-up edits, change only the files that need it, and keep everything that already worked.";
+  "5. Design for a 360px phone first: one column, 16px inputs, 44px tap targets, no horizontal scrolling. Then widen with media queries.\n" +
+  "6. Every querySelector must match an element you wrote. Guard null elements. Keep quotes, braces and tags balanced.\n" +
+  "7. For follow-up edits, change only the files that need it, and keep everything that already worked.";
 
 const KIT =
   "\n\n# Claudia UI Kit (built in: use it for a polished result with little code)\n" +
@@ -23,14 +22,16 @@ const KIT =
   "Behaviour by attribute: class=\"reveal\" (scroll animation), data-toast=\"text\", data-open=\"id\" opens <dialog class=\"ck-modal\" id=\"id\">, data-close, data-theme-toggle, <form class=\"form\" data-demo=\"Thank you!\">, <span data-year>.";
 
 /* Plugins the user ticked in the Tools panel. */
-/* Every plugin is always on: there is no picker in the app. */
-function pluginText() {
-  return "\n\n# Plugins available (all on; add only the ones this project really needs, with exactly these URLs, and never mix Tailwind with the UI Kit)\n" +
-    web.plugins.filter((p) => p.id !== "kit").map((p) => "- " + p.name + " (" + p.about + "): " + p.usage).join("\n");
+function pluginText(ids) {
+  const picked = web.plugins.filter((p) => Array.isArray(ids) && ids.includes(p.id) && p.id !== "kit");
+  if (!picked.length) return "";
+  return "\n\n# Plugins the user turned on (add only the ones this project needs, with exactly these URLs, and never mix Tailwind with the UI Kit)\n" +
+    picked.map((p) => "- " + p.name + " (" + p.about + "): " + p.usage).join("\n");
 }
 
 function boostText(body, is3d) {
-  return PLAYBOOK + (is3d ? "" : KIT) + pluginText();
+  const ids = Array.isArray(body.plugins) ? body.plugins.slice(0, 40) : web.plugins.map((p) => p.id);
+  return PLAYBOOK + (!is3d && ids.includes("kit") ? KIT : "") + pluginText(ids);
 }
 
 /* ---------- auto-continue ---------- */

@@ -1,4 +1,4 @@
-/* Studio extras: build status, thinking line and the workspace panel. */
+/* Studio extras: 3D building scene, thinking box and the always-open workspace. */
 (function (root) {
   "use strict";
   var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
@@ -15,10 +15,6 @@
   var births = new Map(); // file path -> time each floor first appeared
   var MAX_FLOORS = 7;
 
-  var KINDS = { html: "Page structure", htm: "Page structure", css: "Styling", js: "Interactions", mjs: "Interactions", ts: "Interactions", json: "Data", svg: "Artwork", md: "Notes", py: "Logic" };
-  var STARS = [[8, 18], [16, 42], [27, 12], [38, 30], [61, 10], [70, 34], [82, 20], [93, 45], [52, 22], [88, 8]];
-  var SKY = [34, 52, 26, 66, 40, 20, 30, 18, 24, 46, 70, 32, 56, 38];
-
   function building(file) {
     var lines = file.code.split("\n").length;
     var want = Math.min(MAX_FLOORS, 1 + Math.floor(lines / 14));
@@ -29,25 +25,16 @@
     var floors = list.slice(0, want).map(function (born, i) {
       return '<div class="floor" style="--i:' + i + ";animation-delay:" + (born - now) + 'ms"><b class="top"></b><b class="front"></b><b class="side"></b></div>';
     }).join("");
-    var stars = STARS.map(function (s, i) {
-      return '<i style="left:' + s[0] + "%;top:" + s[1] + "%;" + phase(2400 + i * 170) + '"></i>';
-    }).join("");
-    var skyline = SKY.map(function (h) { return '<i style="height:' + h + 'px"></i>'; }).join("");
-    var kind = KINDS[String(file.path).split(".").pop().toLowerCase()] || "Project file";
     var last = file.code.trimEnd().split("\n").pop() || "";
     return '<div class="build-card" role="status" aria-label="Building ' + esc(file.path) + '">'
-      + '<div class="build-stage" aria-hidden="true">'
-      + '<div class="build-stars">' + stars + '</div><div class="build-moon"></div><div class="build-skyline">' + skyline + "</div>"
-      + '<span class="build-badge"><i style="' + phase(1200) + '"></i>Live build</span>'
-      + '<div class="build-world" style="' + phase(9000) + '">'
+      + '<div class="build-stage" aria-hidden="true"><div class="build-world" style="' + phase(9000) + '">'
       + '<div class="ground"></div>' + floors
       + '<div class="ghost" style="--i:' + want + ";" + phase(1400) + '"></div>'
       + '<div class="crane" style="' + phase(4200) + '"><b></b></div>'
       + "</div></div>"
-      + '<div class="build-bar" aria-hidden="true"><i style="' + phase(1600) + '"></i></div>'
-      + '<div class="build-info"><div class="build-head"><div class="build-title"><span class="shimmer" style="' + phase(1800) + '">Building</span> ' + esc(file.path) + '</div><span class="build-kind">' + kind + "</span></div>"
-      + '<div class="build-sub">' + lines + (lines === 1 ? " line" : " lines") + " · " + want + (want === 1 ? " floor" : " floors") + " up</div>"
-      + '<code class="build-line">' + esc(last.trim().slice(0, 90) || "…") + "</code></div></div>";
+      + '<div class="build-info"><div class="build-title"><span class="shimmer" style="' + phase(1800) + '">Building</span> ' + esc(file.path) + "</div>"
+      + '<div class="build-sub">' + lines + " lines · " + want + (want === 1 ? " floor" : " floors") + "</div>"
+      + '<code class="build-line">' + esc(last.trim().slice(0, 90)) + "</code></div></div>";
   }
 
   function doneIcon() {
@@ -126,7 +113,7 @@
       + '<div class="home-grid">' + IDEAS.map(function (i, n) {
         return '<button data-idea="' + n + '"><b>' + i[0] + " " + i[1] + "</b><span>Start this build →</span></button>";
       }).join("") + "</div>"
-      + '<div class="home-tools"><button data-pro="upload">⬆ Upload files</button><button data-pro="new">＋ New file</button></div>'
+      + '<div class="home-tools"><button data-pro="upload">⬆ Upload files</button><button data-pro="new">＋ New file</button><button data-pro="tools">🧰 Plugins</button></div>'
       + (recent.length ? '<div class="home-label">Recent builds</div>' + recent.map(function (r) {
         return '<button class="home-recent" data-chat="' + esc(r.id) + '"><span>' + esc(r.title) + "</span><small>" + r.count + (r.count === 1 ? " file" : " files") + "</small></button>";
       }).join("") : "")
@@ -189,8 +176,7 @@
   root.ClaudiaStudio = {
     building: building, doneIcon: doneIcon, resetBuilds: function () { births.clear(); },
     thinking: thinking, toggleThinking: toggleThinking, redraw: redraw, waiting: waiting,
-    /* The workspace stays closed until there is something to show or it is asked for. */
-    docked: function () { return false; },
+    docked: function () { return dockQuery.matches; },
     onDockChange: function (fn) { dockQuery.addEventListener("change", fn); },
     home: home, formats: IDEAS, stats: stats, setupPanel: setupPanel,
   };

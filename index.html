@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
 <title>Claudia</title>
 <meta name="description" content="Claudia — the next-gen Claude. Claude's girlfriend. Local AI chat for websites, apps, games and 3D web scenes.">
-<meta name="theme-color" content="#faf9f5">
+<meta name="theme-color" content="#fcfcfb">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke='%23D97757' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M12 3v18M4.2 7.5l15.6 9M19.8 7.5L4.2 16.5'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 @font-face{font-family:"Anthropic Sans";src:url(/fonts/AnthropicSans_Roman_Web-s.p.050e7498.woff2) format("woff2");font-style:normal;font-display:swap}
@@ -499,8 +499,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
 <link rel="stylesheet" href="/css/studio.css">
 <link rel="stylesheet" href="/css/pro.css">
 <link rel="stylesheet" href="/css/topbar.css">
-<link rel="stylesheet" href="/css/ui.css">
-<link rel="stylesheet" href="/css/clean.css">
+<link rel="stylesheet" href="/css/flow.css">
 </head>
 <body>
 <div id="app">
@@ -534,6 +533,10 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
       <button class="nav-row" id="btn-library">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/></svg>
         Your library
+      </button>
+      <button class="nav-row" id="btn-plugins">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14.5 4.5l2.2 4.6 5 .7-3.6 3.6.9 5-4.5-2.4-4.5 2.4.9-5L7.3 9.8l5-.7z"/></svg>
+        Plugins
       </button>
     </nav>
     <div class="recents-head">
@@ -626,7 +629,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
         <div id="skill-active" hidden></div>
         <div id="attachments"></div>
         <div class="composer" id="composer">
-          <textarea id="input" rows="1" placeholder="Describe a website or app, or type / for skills" aria-label="Message"></textarea>
+          <textarea id="input" rows="1" placeholder="Type / for skills" aria-label="Message"></textarea>
           <div class="composer-row">
             <button class="icon-btn" id="attach-btn" aria-label="Add files" title="Add files">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
@@ -967,7 +970,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
     if(has){
       $("#input").placeholder = "Reply";
     } else {
-      $("#input").placeholder = "Describe a website or app, or type / for skills";
+      $("#input").placeholder = "Type / for skills";
     }
   }
   function renderChips(){
@@ -1718,7 +1721,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
       const resp = await fetch("/api/chat", {
         method: "POST",
         headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({ model: chat.model || model, effort: chat.effort || effort, message: text, history: history, file_context: fileCtx, images: images || [], skill: skill || undefined, workspace: workspace, sdk_url: location.origin + "/sdk/claudia-3d.js" }),
+        body: JSON.stringify({ model: chat.model || model, effort: chat.effort || effort, message: text, history: history, file_context: fileCtx, images: images || [], skill: skill || undefined, workspace: workspace, sdk_url: location.origin + "/sdk/claudia-3d.js", plugins: ClaudiaPro.plugins() }),
         signal: abortCtl.signal
       });
       if(!resp.ok || !resp.body){
@@ -2186,8 +2189,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
   function showModal(title, html){ closeMenus(); $("#modal-title").textContent = title; $("#modal-body").innerHTML = html; $("#overlay").hidden = false; return $("#modal-body"); }
   function applyTheme(){ darkModeNow = darkOn; document.body.classList.toggle("dark", darkOn); try { localStorage.setItem("claude_ui_theme_v1", darkOn ? "dark" : "light"); } catch(e){} }
   function applyUser(){
-    let custom = ""; try { custom = localStorage.getItem("claude_ui_user_v1") || ""; } catch(e){}
-    const nm = custom || (account ? (account.name || account.email || "J") : userName);
+    const nm = account ? (account.name || account.email || "J") : userName;
     const n = $(".u-name"); if(n) n.textContent = nm;
     const a = $(".avatar"); if(a) a.textContent = ((nm || "J")[0] || "J").toUpperCase();
     const p = $(".u-plan"); if(p) p.textContent = "· " + (account ? (account.planName || "Free") : "Free");
@@ -2205,13 +2207,13 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
     m.innerHTML = items.map((it, i) => '<button data-i="' + i + '" style="display:block;width:100%;text-align:left;padding:7px 10px;border-radius:7px' + (it.danger ? ";color:#b3261e" : "") + '">' + esc(it.label) + '</button>').join("");
     const r = anchor.getBoundingClientRect();
     m.style.left = Math.max(8, Math.min(window.innerWidth - 200, r.left)) + "px";
-        m.querySelectorAll("button").forEach((b, i) => {
+    m.style.top = Math.max(8, Math.min(window.innerHeight - (items.length * 34 + 20), r.bottom + 4)) + "px";
+    m.querySelectorAll("button").forEach((b, i) => {
       b.addEventListener("mouseenter", () => b.style.background = "rgba(128,128,128,.15)");
       b.addEventListener("mouseleave", () => b.style.background = "");
       b.addEventListener("click", () => { m.remove(); if(items[i].onClick) items[i].onClick(); });
     });
     document.body.appendChild(m);
-    m.style.top = Math.max(8, Math.min(window.innerHeight - m.offsetHeight - 8, r.bottom + 4)) + "px";
     setTimeout(() => document.addEventListener("click", function hide(ev){ if(!m.contains(ev.target)){ m.remove(); document.removeEventListener("click", hide); } }), 0);
     return m;
   }
@@ -2251,17 +2253,55 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
     }
     draw();
   }
+  function openPlugins(){
+    const body = showModal("Plugins & tools", '<div class="sb-empty">Loading…</div>');
+    fetch("/api/plugins").then(r => r.json()).then(d => {
+      const plugs = (d && Array.isArray(d.plugins)) ? d.plugins : [];
+      let html = "";
+      let lastGrp = "";
+      for(const p of plugs){
+        const grp = skillGroup(p.skill);
+        if(grp !== lastGrp){ html += '<div class="mm-sep"></div><div class="mm-note"><b>' + esc(grp) + '</b></div>'; lastGrp = grp; }
+        html += '<div class="plugin-card"><div class="pc-head"><span class="ic">' + esc(p.icon || "🧩") + '</span><div style="flex:1;min-width:0"><div class="nm">' + esc(p.name || p.id) + '</div><div class="ds">' + esc(p.tagline || p.description || "") + '</div></div></div>';
+        if(p.tagline && p.description) html += '<div class="ds" style="margin-top:8px">' + esc(p.description) + '</div>';
+        if(Array.isArray(p.tags) && p.tags.length) html += '<div class="pc-tags">' + p.tags.map(t => '<span class="pc-tag">' + esc(t) + '</span>').join("") + '</div>';
+        if(p.skill || p.sdk || p.demo || p.docs || p.open){
+          html += '<div class="pc-actions">';
+          if(p.skill) html += '<button class="primary" data-use-skill="' + esc(p.skill) + '">Use skill</button>';
+          if(p.open) html += '<a href="' + esc(p.open) + '">Open editor</a>';
+          if(p.demo) html += '<button data-plugin-demo="' + esc(p.demo) + '" data-plugin-title="' + esc((p.name || "3D") + " · demo") + '">Preview demo</button>';
+          if(p.sdk) html += '<a href="' + esc(p.sdk) + '" download>Download SDK</a>';
+          if(p.docs) html += '<button data-plugin-docs="' + esc(p.docs) + '">Docs</button>';
+          html += '</div>';
+        }
+        html += '</div>';
+      }
+      html += '<div class="mm-sep"></div><div class="mm-note"><b>Built in with Claudia:</b><br>Web search · Web fetch · Python, Node and TypeScript runner · Workspace files · Live artifacts and previews · Claudia 3D SDK</div>';
+      html += '<label class="lib-row" style="cursor:pointer"><span class="nm"><b style="font-weight:550">Snow effect</b><div style="font-size:12px;color:var(--ink2)">Falling snow and snow pile on the new chat page</div></span><input type="checkbox" data-plug="snow" ' + (snowOn ? "checked" : "") + '></label>';
+      html += '<label class="lib-row" style="cursor:pointer"><span class="nm"><b style="font-weight:550">Dark theme</b><div style="font-size:12px;color:var(--ink2)">Use the dark colors</div></span><input type="checkbox" data-plug="dark" ' + (darkOn ? "checked" : "") + '></label>';
+      html += '<div class="lib-row"><span class="nm"><b style="font-weight:550">Opening cutscene</b><div style="font-size:12px;color:var(--ink2)">Claudia and Claude, side by side</div></span><button data-intro="1">Replay</button></div>';
+      body.innerHTML = html;
+      body.querySelector("[data-intro]").addEventListener("click", () => { $("#overlay").hidden = true; window.ClaudiaIntro && window.ClaudiaIntro.play(); });
+      body.querySelectorAll("input[data-plug]").forEach(cb => cb.addEventListener("change", () => {
+        if(cb.dataset.plug === "snow"){ if(cb.checked !== snowOn) toggleSnow(); }
+        else if(cb.dataset.plug === "dark"){ darkOn = cb.checked; applyTheme(); }
+      }));
+      body.querySelectorAll("[data-use-skill]").forEach(b => b.addEventListener("click", () => { setSkill(b.dataset.useSkill); $("#overlay").hidden = true; toast("Skill selected"); }));
+      body.querySelectorAll("[data-plugin-docs]").forEach(b => b.addEventListener("click", () => openDocs(b.dataset.pluginDocs)));
+      body.querySelectorAll("[data-plugin-demo]").forEach(b => b.addEventListener("click", () => previewDemo(b.dataset.pluginDemo, b.dataset.pluginTitle)));
+    }).catch(() => { body.innerHTML = '<div class="sb-empty">Could not load plugins.</div>'; });
+  }
   function openSettings(){
     const body = showModal("Settings", "");
     function draw(){
       body.innerHTML = '<div class="lib-row"><span class="nm"><b style="font-weight:550">Theme</b><div style="font-size:12px;color:var(--ink2)">Light or dark colors</div></span><button id="set-theme">' + (darkOn ? "Dark" : "Light") + '</button></div>'
         + '<div class="lib-row"><span class="nm"><b style="font-weight:550">Snow effect</b><div style="font-size:12px;color:var(--ink2)">Winter snow on the new chat page</div></span><button id="set-snow">' + (snowOn ? "On" : "Off") + '</button></div>'
-        + '<div class="lib-row"><span class="nm"><b style="font-weight:550">Your name</b><div style="font-size:12px;color:var(--ink2)">' + esc($("#user-name").textContent) + '</div></span><button id="set-name">Change</button></div>'
+        + '<div class="lib-row"><span class="nm"><b style="font-weight:550">Your name</b><div style="font-size:12px;color:var(--ink2)">' + esc(userName) + '</div></span><button id="set-name">Change</button></div>'
         + '<div class="lib-row"><span class="nm"><b style="font-weight:550">Clear all chats</b><div style="font-size:12px;color:var(--ink2)">Delete chats stored on this PC</div></span><button id="set-clear" style="color:#b3261e">Clear</button></div>';
       const st = body.querySelector("#set-theme"); if(st) st.addEventListener("click", () => { darkOn = !darkOn; applyTheme(); draw(); });
       const ss = body.querySelector("#set-snow"); if(ss) ss.addEventListener("click", () => { toggleSnow(); draw(); });
-      const sn = body.querySelector("#set-name"); if(sn) sn.addEventListener("click", async () => { const n = await ClaudiaDialog.prompt("Your name", $("#user-name").textContent, {ok: "Save"}); if(n && n.trim()){ userName = n.trim(); try { localStorage.setItem("claude_ui_user_v1", userName); } catch(e){} applyUser(); draw(); } });
-      const sc = body.querySelector("#set-clear"); if(sc) sc.addEventListener("click", async () => { if(await ClaudiaDialog.confirm("Delete all chats?", {text: "Every chat on this device will be removed. This cannot be undone.", ok: "Delete all", danger: true})){ chats = []; saveChats(); $("#overlay").hidden = true; newChat(); toast("All chats cleared"); } });
+      const sn = body.querySelector("#set-name"); if(sn) sn.addEventListener("click", async () => { const n = await ClaudiaDialog.prompt("Your name", userName); if(n && n.trim()){ userName = n.trim(); try { localStorage.setItem("claude_ui_user_v1", userName); } catch(e){} applyUser(); draw(); } });
+      const sc = body.querySelector("#set-clear"); if(sc) sc.addEventListener("click", async () => { if(await ClaudiaDialog.confirm("Delete all chats?", {text: "This removes every chat on this device.", ok: "Delete all", danger: true})){ chats = []; saveChats(); $("#overlay").hidden = true; newChat(); toast("All chats cleared"); } });
     }
     draw();
   }
@@ -2419,7 +2459,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
     ctx.fillStyle = "#e5873b"; ctx.beginPath(); ctx.moveTo(s.x + s.dir * hr * 0.45, hy - hr * 0.02); ctx.lineTo(s.x + s.dir * hr * 1.45, hy + hr * 0.08); ctx.lineTo(s.x + s.dir * hr * 0.45, hy + hr * 0.24); ctx.closePath(); ctx.fill();
   }
   function drawDrift(ctx){
-    if(!drift) return;
+    return; /* no snow pile over the message box */
     const pts = [];
     for(let i = 0; i < drift.n; i++) pts.push([drift.left + i * drift.step, drift.top - drift.depth[i]]);
     const bottom = drift.top + 4;
@@ -2599,8 +2639,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
   window.addEventListener("pointermove", snowPointerMove, {capture: true, passive: false});
   window.addEventListener("pointerup", snowPointerUp, true);
   window.addEventListener("pointercancel", snowPointerUp, true);
-  /* the chat column also changes width when the workspace or sidebar opens */
-  if(window.ResizeObserver) new ResizeObserver(() => { snowResize(); if(snowIsActive()) ensureDrift(); }).observe($("#main"));
+  if(window.ResizeObserver) new ResizeObserver(() => { snowResize(); }).observe($("#main"));
   window.addEventListener("resize", () => {
     snowResize(); if(snowIsActive()) ensureDrift();
     if(!isMobile()){
@@ -2635,6 +2674,7 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
     if(id === "btn-menu"){ setSidebarOpen(!document.body.classList.contains("sb-open")); }
     else if(id === "btn-skills"){ closeSidebar(); openSkills(); }
     else if(id === "btn-projects"){ closeSidebar(); openProjects(); }
+    else if(id === "btn-plugins"){ closeSidebar(); openPlugins(); }
     else if(id === "btn-share"){ openShare(); }
     else if(id === "btn-activity"){ openActivity(); }
     else if(id === "btn-theme"){ darkOn = !darkOn; applyTheme(); toast(darkOn ? "Dark theme on" : "Light theme on"); }
@@ -2670,7 +2710,8 @@ body.dark .skill-card,body.dark .plugin-card{background:#30302e;border-color:var
       popMenu(b, [
         {label: paid ? "Manage plan" : "Upgrade plan", onClick: () => { if(paid) location.href = "/upgrade"; else ClaudiaUpgrade.open(); }},
         {label: "Settings", onClick: openSettings},
-        {label: "Clear all chats", danger: true, onClick: async () => { if(await ClaudiaDialog.confirm("Delete all chats?", {text: "Every chat on this device will be removed. This cannot be undone.", ok: "Delete all", danger: true})){ chats = []; saveChats(); newChat(); toast("All chats cleared"); } }},
+        {label: "Plugins & tools", onClick: openPlugins},
+        {label: "Clear all chats", danger: true, onClick: async () => { if(await ClaudiaDialog.confirm("Delete all chats?", {text: "This removes every chat on this device.", ok: "Delete all", danger: true})){ chats = []; saveChats(); newChat(); toast("All chats cleared"); } }},
         {label: "Log out", onClick: () => { fetch("/api/auth/logout", {method: "POST"}).catch(() => {}).then(() => { location.href = "/login"; }); }},
         {label: "About", onClick: openAbout}
       ]);
