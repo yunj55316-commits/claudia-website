@@ -19,7 +19,7 @@ function checkModule(name, code) {
   if (r.status === 0) console.log("ok   ", name);
   else { bad++; console.log("FAIL ", name, "-", (r.stderr || "").split("\n").find((l) => /Error/.test(l)) || "syntax error"); }
 }
-for (const f of ["intro/cutscene.js", "sdk/claudia-3d.js", "cli/claudia-intro.mjs", "scripts/build-3d-catalog.mjs", "scripts/scrape-3d-plugins.mjs"]) {
+for (const f of ["intro/cutscene.js", "js/cosmos/stage.js", "js/cosmos/galaxy.js", "js/cosmos/core.js", "js/cosmos/debris.js", "js/cosmos/effects.js", "js/cosmos/shaders.js", "sdk/claudia-3d.js", "cli/claudia-intro.mjs", "scripts/build-3d-catalog.mjs", "scripts/scrape-3d-plugins.mjs"]) {
   const p = path.join(root, f);
   if (!fs.existsSync(p)) { console.log("miss ", f); continue; }
   checkModule(f, fs.readFileSync(p, "utf8"));
@@ -38,7 +38,7 @@ for (const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) check("index.htm
 for (const page of ["login.html", "upgrade.html"]) {
   const h = fs.readFileSync(path.join(root, page), "utf8");
   let k = 0;
-  for (const m of h.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) check(page + " inline #" + (++k), m[1]);
+  for (const m of h.matchAll(/<script(?![^>]*\b(?:src|type)=)[^>]*>([\s\S]*?)<\/script>/g)) check(page + " inline #" + (++k), m[1]);
 }
 for (const f of ["plugins/web-plugins.json", "plugins/plugins.json", "plugins/3d-catalog.json", "plugins/3d-community.json", "api/_lib/skills-data.json", "vercel.json", "manifest.webmanifest"]) {
   try { JSON.parse(fs.readFileSync(path.join(root, f), "utf8")); console.log("ok   ", f); } catch (e) { bad++; console.log("FAIL ", f, "-", e.message); }

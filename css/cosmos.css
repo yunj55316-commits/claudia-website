@@ -1,0 +1,25 @@
+/* Deep-space styling for the new chat and login screens. It only applies while the
+   3D scene is running (body.has-3d), so the flat design stays as the fallback. */
+
+/* new chat */
+body.has-3d:not(.has-chat) #main{background:#07050d}
+body.has-3d:not(.has-chat) :is(#topbar,#empty-state,#composer-zone){
+  --ink:rgba(255,255,255,.94);--ink2:rgba(255,255,255,.72);--ink3:rgba(255,255,255,.52);
+  --line:rgba(255,255,255,.15);--hover:rgba(255,255,255,.09);--active:rgba(255,255,255,.14);
+  --bg:#07050d;--card:#17121f;--bubble:#241d30;color:var(--ink)}
+body.has-3d:not(.has-chat) #composer-zone{background:transparent}
+body.has-3d:not(.has-chat) :is(.greeting,.tagline){color:var(--ink);text-shadow:0 0 18px #07050d,0 0 6px #07050d,0 2px 3px #000}
+body.has-3d:not(.has-chat) .composer{background:rgba(23,18,32,.66);border-color:rgba(255,157,112,.28);box-shadow:0 0 0 1px rgba(255,255,255,.03) inset,0 0 46px -14px rgba(233,100,150,.55)}
+body.has-3d:not(.has-chat) .composer:focus-within{border-color:rgba(255,157,112,.7);box-shadow:0 0 0 4px rgba(217,119,87,.18),0 0 60px -10px rgba(233,100,150,.7)}
+body.has-3d:not(.has-chat) .composer textarea{color:var(--ink)}
+body.has-3d:not(.has-chat) :is(.plan-pill,#btn-panel){background:rgba(23,18,32,.72);border-color:var(--line);color:var(--ink)}
+body.has-3d:not(.has-chat) .starters button{background:rgba(23,18,32,.62);border-color:var(--line);color:var(--ink2)}
+body.has-3d:not(.has-chat) .starters button:hover{color:#fff;border-color:rgba(255,157,112,.75);box-shadow:0 0 24px -6px rgba(233,100,150,.8)}
+
+/* login: the sign-in card stays light so the form keeps its contrast */
+body.has-3d:has(.auth-wrap){background:#07050d}
+body.has-3d:has(.auth-wrap) .page>*{position:relative;z-index:1}
+body.has-3d:has(.auth-wrap) :is(.top,.hero){--ink:rgba(255,255,255,.94);--ink2:rgba(255,255,255,.72);--ink3:rgba(255,255,255,.52);--line:rgba(255,255,255,.18);color:var(--ink)}
+body.has-3d:has(.auth-wrap) .top a{color:var(--ink)}
+body.has-3d .hero-line{text-shadow:0 0 16px #07050d,0 2px 3px #000}
+body.has-3d:has(.auth-wrap) .auth-card{background:#fffdf9;box-shadow:0 0 80px -20px rgba(233,100,150,.55),0 30px 60px -30px #000}

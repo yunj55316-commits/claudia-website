@@ -3,8 +3,8 @@
 (function () {
   var KEY = "claudia_intro_seen_v1";
   var THREE_URLS = [
-    "https://unpkg.com/three@0.188.0/build/three.module.js",
     "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+    "https://unpkg.com/three@0.188.0/build/three.module.js",
   ];
   var busy = false;
 
@@ -22,6 +22,7 @@
     if (busy) return;
     busy = true;
     var cover = document.createElement("div");
+    cover.className = "cc-cover";
     cover.style.cssText = "position:fixed;inset:0;z-index:2147482999;background:#0b0810;color:#e9c9bd;display:grid;place-items:center;font:14px system-ui";
     cover.textContent = "Opening the workspace…";
     document.body.appendChild(cover);
